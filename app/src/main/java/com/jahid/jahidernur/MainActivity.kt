@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +20,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.lang.ref.WeakReference
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Jahider Noor — a simple full-screen WebView wrapper.
@@ -31,6 +33,12 @@ import java.util.Locale
  *  - startAutoRecord()   -> start the GPS trip-recording foreground service
  *  - stopAutoRecord()    -> stop it
  *  - isAutoRecording()   -> whether it is currently running
+ *  - setHourlyAlerts(on) -> hourly road-situation notifications (see
+ *                           HourlyAlerts); asks for the Android 13+
+ *                           notification permission when switched on
+ *  - isHourlyAlerts()    -> whether hourly alerts are on
+ *  - setRoutine(json)    -> the duty routine {dutyStart, dutyEnd, offDay}
+ *                           the alert hours are derived from
  * Recorded GPS trips are pushed back into the page by calling
  * window.NoorOnTrips(jsonArrayString).
  */
@@ -120,6 +128,10 @@ class MainActivity : Activity() {
 
         restoreAutoRecord()
 
+        // Hourly alerts survive via the alarm chain + boot receiver, but
+        // re-arm here too in case alarms were cleared (e.g. app update).
+        if (HourlyAlerts.isOn(this)) HourlyAlerts.scheduleNext(this)
+
         webView.loadUrl("file:///android_asset/index.html")
     }
 
@@ -147,6 +159,21 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isAutoRecording(): Boolean = TripRecordService.isRunning()
+
+        @JavascriptInterface
+        fun setHourlyAlerts(on: Boolean) {
+            mainHandler.post {
+                if (on) enableHourlyAlerts() else disableHourlyAlerts()
+            }
+        }
+
+        @JavascriptInterface
+        fun isHourlyAlerts(): Boolean = HourlyAlerts.isOn(this@MainActivity)
+
+        @JavascriptInterface
+        fun setRoutine(json: String) {
+            mainHandler.post { saveRoutine(json) }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -264,6 +291,60 @@ class MainActivity : Activity() {
     }
 
     // ------------------------------------------------------------------
+    // Hourly road alerts
+    // ------------------------------------------------------------------
+
+    /** Called when the page turns hourly alerts on. Asks for the Android 13+ notification permission first if needed. */
+    private fun enableHourlyAlerts() {
+        prefs.edit().putBoolean(KEY_HOURLY_ALERTS, true).apply()
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQ_NOTIFICATIONS
+            )
+        }
+        HourlyAlerts.scheduleNext(this)
+    }
+
+    private fun disableHourlyAlerts() {
+        prefs.edit().putBoolean(KEY_HOURLY_ALERTS, false).apply()
+        HourlyAlerts.cancel(this)
+    }
+
+    /**
+     * The page pushes the duty routine as JSON:
+     * {"dutyStart":"10:00","dutyEnd":"00:00","offDay":0} (offDay uses the
+     * JS getDay() convention: 0 = Sunday). Bad or missing values fall back
+     * to the defaults, never crash. The alert window is computed from
+     * these prefs at every firing; the schedule is re-armed anyway so the
+     * chain always reflects the latest state.
+     */
+    private fun saveRoutine(json: String) {
+        try {
+            val obj = JSONObject(json)
+            val start = obj.optString("dutyStart", HourlyAlerts.DEFAULT_DUTY_START)
+            val end = obj.optString("dutyEnd", HourlyAlerts.DEFAULT_DUTY_END)
+            val off = obj.optInt("offDay", HourlyAlerts.DEFAULT_OFF_DAY)
+            val editor = prefs.edit()
+            // Store only values that parse as HH:mm; otherwise keep defaults.
+            if (start.trim().split(":").size == 2) {
+                editor.putString(KEY_DUTY_START, start.trim())
+            }
+            if (end.trim().split(":").size == 2) {
+                editor.putString(KEY_DUTY_END, end.trim())
+            }
+            if (off in 0..6) editor.putInt(KEY_OFF_DAY, off)
+            editor.apply()
+            if (HourlyAlerts.isOn(this)) HourlyAlerts.scheduleNext(this)
+        } catch (e: Exception) {
+            // Malformed JSON from the page: keep the previous routine.
+        }
+    }
+
+    // ------------------------------------------------------------------
     // Pushing recorded trips into the page
     // ------------------------------------------------------------------
 
@@ -309,6 +390,10 @@ class MainActivity : Activity() {
                 // Denied: recording simply stays off.
                 prefs.edit().putBoolean(KEY_AUTO_RECORD, false).apply()
             }
+        } else if (requestCode == REQ_NOTIFICATIONS) {
+            // Granted or denied, the alert chain is already armed. If the
+            // permission was denied, HourlyAlerts.postAlert simply stays
+            // silent until the user allows notifications in Settings.
         }
     }
 
@@ -334,7 +419,12 @@ class MainActivity : Activity() {
     companion object {
         const val PREFS_NAME = "noor_native_prefs"
         const val KEY_AUTO_RECORD = "auto_record_on"
+        const val KEY_HOURLY_ALERTS = "hourly_alerts_on"
+        const val KEY_DUTY_START = "routine_duty_start"
+        const val KEY_DUTY_END = "routine_duty_end"
+        const val KEY_OFF_DAY = "routine_off_day"
         private const val REQ_AUTO_RECORD = 1002
+        private const val REQ_NOTIFICATIONS = 1003
 
         private var activeActivity: WeakReference<MainActivity>? = null
 
