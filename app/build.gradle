@@ -7,16 +7,30 @@ android {
     namespace 'com.jahid.jahidernur'
     compileSdk 34
 
+    signingConfigs {
+        fixed {
+            storeFile file("$rootDir/jahider-noor.keystore")
+            storePassword 'jahidernoor2026'
+            keyAlias 'jahidernoor'
+            keyPassword 'jahidernoor2026'
+            storeType 'PKCS12'
+        }
+    }
+
     defaultConfig {
         applicationId "com.jahid.jahidernur"
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName "3.1"
+        versionCode 5
+        versionName "3.2"
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.fixed
+        }
         release {
+            signingConfig signingConfigs.fixed
             minifyEnabled false
         }
     }
