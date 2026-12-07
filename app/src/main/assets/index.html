@@ -435,7 +435,7 @@
 
         <div class="login-feats">
           <div><span aria-hidden="true">🗺️</span><span data-i18n="featMap">অফলাইন ম্যাপ ও নেভিগেশন</span></div>
-          <div><span aria-hidden="true">🚗</span><span data-i18n="featTraffic">ট্রাফিক — নিজে নিজে রেকর্ড</span></div>
+          <div><span aria-hidden="true">🚗</span><span data-i18n="featTraffic">ট্রাফিক — ট্রিপ লগ ও পরামর্শ</span></div>
           <div><span aria-hidden="true">💬</span><span data-i18n="featChat">Mesh চ্যাট — নেট ছাড়াই</span></div>
           <div><span aria-hidden="true">📱</span><span data-i18n="featDevices">কাছের ডিভাইস খোঁজা</span></div>
         </div>
@@ -477,10 +477,10 @@
         <!-- ===== HOME ===== -->
         <section class="page active" id="page-home">
           <div class="board">
-            <h3 data-i18n="boardTitle">🚗 আজ রাতের ফেরার পথ — Dubai → Sharjah</h3>
-            <div class="route-big" data-i18n="bestRoute">সেরা রাস্তা: E11</div>
-            <div class="mins">26 <small data-i18n="minutes">মিনিট</small></div>
-            <p data-i18n="boardText">রাত ১২টায় ডিউটি শেষে E11 দিয়ে গেলে সবচেয়ে তাড়াতাড়ি বাসায় পৌঁছাবে। E311-তে 36 মিনিট, E611-তে 46 মিনিট লাগতে পারে।</p>
+            <h3 id="boardTitleEl" data-i18n="boardTitle">🚗 আজ রাতের ফেরার পথ — Dubai → Sharjah</h3>
+            <div class="route-big" id="boardRoute">সেরা রাস্তা: E11</div>
+            <div class="mins"><span id="boardMins">26</span> <small data-i18n="minutes">মিনিট</small></div>
+            <p id="boardText" data-i18n="boardText">রাত ১২টায় ডিউটি শেষে E11 দিয়ে গেলে সবচেয়ে তাড়াতাড়ি বাসায় পৌঁছাবে। E311-তে 36 মিনিট, E611-তে 46 মিনিট লাগতে পারে।</p>
             <div class="board-actions">
               <button class="btn-amber" type="button" id="speakBtn" data-i18n="speakBtn">🔊 শুনিয়ে বলো</button>
               <button class="btn-ghostw" type="button" data-goto="traffic" data-i18n="trafficBtn">ট্রাফিক দেখো</button>
@@ -489,12 +489,12 @@
 
           <div class="duty-row">
             <div class="duty-card">
-              <div class="t">10:00 AM</div>
-              <div class="l" data-i18n-html="dutyStartL">ডিউটি শুরু — Sharjah → Dubai<br />09:03-এ E11 দিয়ে বের হও</div>
+              <div class="t" id="dutyStartTimeEl">10:00 AM</div>
+              <div class="l" id="dutyStartDynEl" data-i18n-html="dutyStartL">ডিউটি শুরু — Sharjah → Dubai<br />09:03-এ E11 দিয়ে বের হও</div>
             </div>
             <div class="duty-card">
-              <div class="t">12:00 AM</div>
-              <div class="l" data-i18n-html="dutyEndL">ডিউটি শেষ — Dubai → Sharjah<br />E11 দিয়ে 26 মিনিট</div>
+              <div class="t" id="dutyEndTimeEl">12:00 AM</div>
+              <div class="l" id="dutyEndDynEl" data-i18n-html="dutyEndL">ডিউটি শেষ — Dubai → Sharjah<br />E11 দিয়ে 26 মিনিট</div>
             </div>
           </div>
 
@@ -592,12 +592,46 @@
 
           <div class="card">
             <div class="switch-row">
-              <button class="switch" type="button" id="autoSwitch" role="switch" aria-checked="true" aria-label="Auto record"></button>
+              <button class="switch" type="button" id="autoSwitch" role="switch" aria-checked="false" aria-label="GPS auto record — not active yet"></button>
               <div>
-                <h4 style="margin:0;" id="autoTitle">অটো রেকর্ড চালু আছে</h4>
-                <p id="autoStatus">গাড়ি চললেই GPS দিয়ে রাস্তা আর সময় নিজে নিজে রেকর্ড হবে — তোমাকে কিছু লিখতে হবে না।</p>
+                <h4 style="margin:0;" id="autoTitle">GPS অটো রেকর্ড — এখনো active না</h4>
+                <p id="autoStatus">এই switch-টা শুধু জায়গা ধরে রেখেছে — GPS দিয়ে নিজে নিজে রেকর্ড এখনো চালু হয়নি, পরের ধাপে আসবে। এখন ট্রিপ যোগ করতে হলে নিচের Trip Log-এ হাতে যোগ করো।</p>
               </div>
             </div>
+          </div>
+
+          <div class="card fld">
+            <h4 data-i18n="predTitle">🔮 ট্রাফিক পূর্বাভাস — Agent-এর হিসাব</h4>
+            <p data-i18n="predHint">দিক আর রওনার সময় বেছে নাও — Agent pattern আর তোমার নিজের ট্রিপ মিলিয়ে হিসাব করে বলবে কোন রাস্তায় কত মিনিট লাগবে।</p>
+            <label for="predDir" data-i18n="dirL">দিক</label>
+            <select id="predDir">
+              <option value="DS" data-i18n="dirDS">Dubai → Sharjah (বাসায় ফেরা)</option>
+              <option value="SD" data-i18n="dirSD">Sharjah → Dubai (ডিউটিতে যাওয়া)</option>
+            </select>
+            <label for="predDate" data-i18n="dateL">তারিখ</label>
+            <input id="predDate" type="date" />
+            <label for="predTime" data-i18n="timeL">রওনার সময়</label>
+            <input id="predTime" type="time" />
+            <button class="btn-primary" type="button" id="predBtn" data-i18n="calcBtn">হিসাব করো</button>
+            <div id="predResults" style="margin-top:12px;"></div>
+            <p id="predTip" style="display:none;margin-top:10px;"></p>
+            <p id="predNote" class="fineprint" style="display:none;"></p>
+          </div>
+
+          <div class="card fld">
+            <h4 data-i18n="routineTitle">🕙 আমার Routine</h4>
+            <label for="rtHome" data-i18n="homeL">বাসার এলাকা</label>
+            <input id="rtHome" type="text" />
+            <label for="rtWork" data-i18n="workL">কাজের এলাকা</label>
+            <input id="rtWork" type="text" />
+            <label for="rtStart" data-i18n="dutyStartLabel">ডিউটি শুরু</label>
+            <input id="rtStart" type="time" />
+            <label for="rtEnd" data-i18n="dutyEndLabel">ডিউটি শেষ</label>
+            <input id="rtEnd" type="time" />
+            <label for="rtOff" data-i18n="offL">সাপ্তাহিক ছুটির দিন</label>
+            <select id="rtOff"></select>
+            <button class="btn-primary" type="button" id="rtSave" data-i18n="saveBtn">Routine সেভ করো</button>
+            <p id="rtSaved" style="display:none;margin-top:10px;font-weight:700;color:var(--teal);"></p>
           </div>
 
           <div class="chart-box">
@@ -607,26 +641,26 @@
               <line x1="86" y1="10" x2="86" y2="138" stroke="var(--line)" stroke-width="2"/>
               <line x1="86" y1="138" x2="332" y2="138" stroke="var(--line)" stroke-width="2"/>
               <text x="80" y="34" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">E11</text>
-              <rect x="86" y="18" width="130" height="26" rx="6" fill="var(--teal)"/>
-              <text x="224" y="36" font-size="14" font-weight="700" fill="var(--ink)" data-i18n="c1">26 মি.</text>
+              <rect id="chBar1" x="86" y="18" width="130" height="26" rx="6" fill="var(--teal)"/>
+              <text id="chVal1" x="224" y="36" font-size="14" font-weight="700" fill="var(--ink)">26</text>
               <text x="80" y="80" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">E311</text>
-              <rect x="86" y="64" width="180" height="26" rx="6" fill="var(--amber)"/>
-              <text x="274" y="82" font-size="14" font-weight="700" fill="var(--ink)" data-i18n="c2">36 মি.</text>
+              <rect id="chBar2" x="86" y="64" width="180" height="26" rx="6" fill="var(--amber)"/>
+              <text id="chVal2" x="274" y="82" font-size="14" font-weight="700" fill="var(--ink)">36</text>
               <text x="80" y="126" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">E611</text>
-              <rect x="86" y="110" width="230" height="26" rx="6" fill="var(--coral)"/>
-              <text x="322" y="128" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="end" transform="translate(-6,0)" data-i18n="c3">46 মি.</text>
+              <rect id="chBar3" x="86" y="110" width="230" height="26" rx="6" fill="var(--coral)"/>
+              <text id="chVal3" x="322" y="128" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="end" transform="translate(-6,0)">46</text>
               <text x="86" y="160" font-size="12" fill="var(--ink-soft)" data-i18n="chartAxis">যত লম্বা বার, তত বেশি সময়</text>
             </svg>
           </div>
 
           <div class="card">
             <h4 data-i18n="eveningH">🕕 সন্ধ্যা ৬টার ছবি আলাদা</h4>
-            <p data-i18n="eveningP">ভিড়ের সময়ে E11-তে প্রায় 90 মিনিট লাগতে পারে — তখন E611 (প্রায় 55 মিনিট) ভালো পছন্দ। কোন দিনে, কোন সময়ে, কোথায় জ্যাম বেশি — অটো রেকর্ড জমলেই এই ছবিটা তোমার নিজের ডেটা দিয়ে আরও নিখুঁত হবে।</p>
+            <p data-i18n="eveningP">ভিড়ের সময়ে E11-তে প্রায় 90 মিনিট লাগতে পারে — তখন E611 (প্রায় 55 মিনিট) ভালো পছন্দ। কোন দিনে, কোন সময়ে, কোথায় জ্যাম বেশি — Trip Log-এ হাতে যোগ করা তোমার ট্রিপ যত জমবে, এই ছবিটা তোমার নিজের ডেটা দিয়ে তত নিখুঁত হবে।</p>
           </div>
 
           <h3 class="sec-title" data-i18n="myRoads">আমার রাস্তা (My Roads)</h3>
           <div class="card">
-            <p id="myRoadsEmpty" data-i18n="myRoadsEmpty">এখনো কোনো ট্রিপ রেকর্ড হয়নি। গাড়ি চালালেই তোমার চালানো সব রাস্তা — কয়টা ট্রিপ, গড় কত মিনিট — এখানে নিজে নিজে জমবে।</p>
+            <p id="myRoadsEmpty" data-i18n="myRoadsEmpty">এখনো কোনো ট্রিপ যোগ করা হয়নি। GPS অটো রেকর্ড এখনো নেই — নিচের Trip Log-এ হাতে ট্রিপ যোগ করলেই এখানে রাস্তা অনুযায়ী হিসাব (কয়টা ট্রিপ, গড় কত মিনিট) দেখা যাবে।</p>
             <div id="myRoadsList"></div>
           </div>
 
@@ -634,11 +668,26 @@
             <h4 data-i18n="manualH">✍️ হাতে ট্রিপ যোগ করো (টেস্টের জন্য)</h4>
             <label for="tripRoute" data-i18n="routeLabel">রাস্তা</label>
             <select id="tripRoute">
-              <option value="E11 — Al Ittihad Road">E11 — Al Ittihad Road</option>
-              <option value="E311 — Sheikh Mohammed bin Zayed Rd">E311 — Sheikh Mohammed bin Zayed Rd</option>
-              <option value="E611 — Emirates Road">E611 — Emirates Road</option>
+              <option value="E11">E11 — Al Ittihad Road</option>
+              <option value="E311">E311 — Sheikh Mohammed bin Zayed Rd</option>
+              <option value="E611">E611 — Emirates Road</option>
               <option value="__other" data-i18n="otherRoute">অন্য রাস্তা (নিজের চালানো)</option>
             </select>
+            <div id="customRoadWrap" style="display:none;">
+              <label for="tripCustom" data-i18n="customL">রাস্তার নাম (নিজের লেখা)</label>
+              <input id="tripCustom" type="text" data-i18n-ph="customPh" placeholder="যেমন: Al Wahda Street" />
+            </div>
+            <label for="tripDir" data-i18n="tripDirL">দিক</label>
+            <select id="tripDir">
+              <option value="DS" data-i18n="dirDS">Dubai → Sharjah (বাসায় ফেরা)</option>
+              <option value="SD" data-i18n="dirSD">Sharjah → Dubai (ডিউটিতে যাওয়া)</option>
+            </select>
+            <label for="tripFrom" data-i18n="fromL">কোথা থেকে</label>
+            <input id="tripFrom" type="text" />
+            <label for="tripTo" data-i18n="toL">কোথায়</label>
+            <input id="tripTo" type="text" />
+            <label for="tripWhen" data-i18n="whenL">কবে, কখন</label>
+            <input id="tripWhen" type="datetime-local" />
             <label for="tripMins" data-i18n="minsLabel">কত মিনিট লেগেছে</label>
             <input id="tripMins" type="number" inputmode="numeric" min="1" max="600" data-i18n-ph="minsPh" placeholder="যেমন: 30" />
             <button class="btn-primary" type="button" id="addTripBtn" data-i18n="addTrip">ট্রিপ যোগ করো</button>
@@ -738,10 +787,10 @@
             </div>
           </div>
           <div class="row-item"><span class="ic" aria-hidden="true">👤</span><span data-i18n="nameLabel">নাম</span><span class="val" id="profileName">জাহিদ</span></div>
-          <div class="row-item"><span class="ic" aria-hidden="true">🕙</span><span data-i18n="dutyStartLabel">ডিউটি শুরু</span><span class="val" data-i18n="dutyStartVal">সকাল 10:00</span></div>
-          <div class="row-item"><span class="ic" aria-hidden="true">🕛</span><span data-i18n="dutyEndLabel">ডিউটি শেষ</span><span class="val" data-i18n="dutyEndVal">রাত 12:00</span></div>
-          <div class="row-item"><span class="ic" aria-hidden="true">🌿</span><span data-i18n="offLabel">সাপ্তাহিক ছুটি</span><span class="val" data-i18n="offVal">রবিবার</span></div>
-          <div class="row-item"><span class="ic" aria-hidden="true">🏠</span><span data-i18n="homeLabel">বাসা</span><span class="val">Al Qasimia, Sharjah</span></div>
+          <div class="row-item"><span class="ic" aria-hidden="true">🕙</span><span data-i18n="dutyStartLabel">ডিউটি শুরু</span><span class="val" id="moreDutyStart" data-i18n="dutyStartVal">সকাল 10:00</span></div>
+          <div class="row-item"><span class="ic" aria-hidden="true">🕛</span><span data-i18n="dutyEndLabel">ডিউটি শেষ</span><span class="val" id="moreDutyEnd" data-i18n="dutyEndVal">রাত 12:00</span></div>
+          <div class="row-item"><span class="ic" aria-hidden="true">🌿</span><span data-i18n="offLabel">সাপ্তাহিক ছুটি</span><span class="val" id="moreOff" data-i18n="offVal">রবিবার</span></div>
+          <div class="row-item"><span class="ic" aria-hidden="true">🏠</span><span data-i18n="homeLabel">বাসা</span><span class="val" id="moreHome">Al Qasimia, Sharjah</span></div>
           <button class="row-item" type="button" data-goto="traffic"><span class="ic" aria-hidden="true">🚗</span><span data-i18n="myRoadsLink">আমার রাস্তা ও ট্রিপ</span><span class="val" data-i18n="seeLink">দেখো →</span></button>
           <button class="row-item" type="button" data-goto="mesh"><span class="ic" aria-hidden="true">📡</span><span data-i18n="qMesh">Mesh নেটওয়ার্ক</span><span class="val" data-i18n="seeLink">দেখো →</span></button>
           <button class="row-item" type="button" id="logoutBtn"><span class="ic" aria-hidden="true">🚪</span><span data-i18n="logout">লগ আউট</span><span class="val"></span></button>
@@ -781,7 +830,7 @@
           dayDuty: 'আজ {d} — ডিউটির দিন 🚗', dayOff: 'আজ {d} — তোমার ছুটির দিন 🌿',
           appTagline: 'ইন্টারনেট ছাড়াই ম্যাপ, চ্যাট আর ট্রাফিক — সব এক অ্যাপে।',
           langLabel: 'ভাষা বেছে নাও', yourName: 'তোমার নাম', pinLabel: 'পিন নম্বর', enterBtn: 'ঢুকুন →',
-          featMap: 'অফলাইন ম্যাপ ও নেভিগেশন', featTraffic: 'ট্রাফিক — নিজে নিজে রেকর্ড', featChat: 'Mesh চ্যাট — নেট ছাড়াই', featDevices: 'কাছের ডিভাইস খোঁজা',
+          featMap: 'অফলাইন ম্যাপ ও নেভিগেশন', featTraffic: 'ট্রাফিক — ট্রিপ লগ ও পরামর্শ', featChat: 'Mesh চ্যাট — নেট ছাড়াই', featDevices: 'কাছের ডিভাইস খোঁজা',
           pinNote: 'পিন ভুলে গেলে নিজের ফোন থেকেই আবার সেট করা যাবে।',
           newsBtn: 'খবর', moreBtn: 'আরও', meshOn: 'Mesh আছে — এখনো active না · দেখো',
           qMesh: 'Mesh নেটওয়ার্ক', meshTitle: '📡 Mesh নেটওয়ার্ক',
@@ -816,14 +865,14 @@
           bestBadge: 'সেরা', r1d: 'সবচেয়ে ছোট রাস্তা · রাতে ফাঁকা থাকে', r2d: 'মাঝারি রাস্তা · সন্ধ্যায় ভিড় বাড়ে', r3d: 'লম্বা কিন্তু সন্ধ্যার জ্যামে নির্ভরযোগ্য',
           c1: '26 মি.', c2: '36 মি.', c3: '46 মি.',
           adviceTitle: '✅ পরামর্শ: {r} দিয়ে যাও', adviceText: 'এখন এই রাস্তায় প্রায় {m} মিনিট লাগবে। রওনা দেওয়ার আগে ট্রাফিক পেজে সর্বশেষ ছবিটা দেখে নাও।',
-          trafficTitle: '🚗 ট্রাফিক', autoOn: 'অটো রেকর্ড চালু আছে', autoOff: 'অটো রেকর্ড বন্ধ আছে',
-          autoOnText: 'গাড়ি চললেই GPS দিয়ে রাস্তা আর সময় নিজে নিজে রেকর্ড হবে — তোমাকে কিছু লিখতে হবে না।',
-          autoOffText: 'বন্ধ থাকলে কোনো ট্রিপ নিজে থেকে জমবে না। আবার চালু করলেই রেকর্ড শুরু হবে।',
+          trafficTitle: '🚗 ট্রাফিক', autoTitle: 'GPS অটো রেকর্ড — এখনো active না',
+          autoText: 'এই switch-টা শুধু জায়গা ধরে রেখেছে — GPS দিয়ে নিজে নিজে রেকর্ড এখনো চালু হয়নি, পরের ধাপে আসবে। এখন ট্রিপ যোগ করতে হলে নিচের Trip Log-এ হাতে যোগ করো।',
+          autoSoon: 'এখনো active না — GPS অটো রেকর্ড আসবে পরের ধাপে। আপাতত Trip Log-এ হাতে ট্রিপ যোগ করো।',
           chartH: 'রাত ১০টায় কোন রাস্তায় কত সময়', chartCap: 'তিনটি বড় রাস্তার প্যাটার্ন (মিনিট) — তোমার Traffic Agent-এর হিসাব থেকে', chartAxis: 'যত লম্বা বার, তত বেশি সময়',
           eveningH: '🕕 সন্ধ্যা ৬টার ছবি আলাদা',
-          eveningP: 'ভিড়ের সময়ে E11-তে প্রায় 90 মিনিট লাগতে পারে — তখন E611 (প্রায় 55 মিনিট) ভালো পছন্দ। কোন দিনে, কোন সময়ে, কোথায় জ্যাম বেশি — অটো রেকর্ড জমলেই এই ছবিটা তোমার নিজের ডেটা দিয়ে আরও নিখুঁত হবে।',
+          eveningP: 'ভিড়ের সময়ে E11-তে প্রায় 90 মিনিট লাগতে পারে — তখন E611 (প্রায় 55 মিনিট) ভালো পছন্দ। কোন দিনে, কোন সময়ে, কোথায় জ্যাম বেশি — Trip Log-এ হাতে যোগ করা তোমার ট্রিপ যত জমবে, এই ছবিটা তোমার নিজের ডেটা দিয়ে তত নিখুঁত হবে।',
           myRoads: 'আমার রাস্তা (My Roads)',
-          myRoadsEmpty: 'এখনো কোনো ট্রিপ রেকর্ড হয়নি। গাড়ি চালালেই তোমার চালানো সব রাস্তা — কয়টা ট্রিপ, গড় কত মিনিট — এখানে নিজে নিজে জমবে।',
+          myRoadsEmpty: 'এখনো কোনো ট্রিপ যোগ করা হয়নি। GPS অটো রেকর্ড এখনো নেই — নিচের Trip Log-এ হাতে ট্রিপ যোগ করলেই এখানে রাস্তা অনুযায়ী হিসাব (কয়টা ট্রিপ, গড় কত মিনিট) দেখা যাবে।',
           manualH: '✍️ হাতে ট্রিপ যোগ করো (টেস্টের জন্য)', routeLabel: 'রাস্তা', otherRoute: 'অন্য রাস্তা (নিজের চালানো)',
           minsLabel: 'কত মিনিট লেগেছে', minsPh: 'যেমন: 30', addTrip: 'ট্রিপ যোগ করো',
           manualNote: 'হাতে যোগ করা ট্রিপ', tripsRec: '{n}টা ট্রিপ রেকর্ড হয়েছে', avg: 'গড় {m} মিনিট',
@@ -839,6 +888,36 @@
           dutyEndLabel: 'ডিউটি শেষ', dutyEndVal: 'রাত 12:00', offLabel: 'সাপ্তাহিক ছুটি', offVal: 'রবিবার',
           homeLabel: 'বাসা', myRoadsLink: 'আমার রাস্তা ও ট্রিপ', seeLink: 'দেখো →', logout: 'লগ আউট',
           navHome: 'হোম', navMap: 'ম্যাপ', navTraffic: 'ট্রাফিক', navChat: 'চ্যাট', navDevices: 'ডিভাইস',
+                    predTitle: "🔮 ট্রাফিক পূর্বাভাস — Agent-এর হিসাব",
+          predHint: "দিক আর রওনার সময় বেছে নাও — Agent pattern আর তোমার নিজের ট্রিপ মিলিয়ে হিসাব করে বলবে কোন রাস্তায় কত মিনিট লাগবে।",
+          dirL: "দিক",
+          dirSD: "Sharjah → Dubai (ডিউটিতে যাওয়া)",
+          dirDS: "Dubai → Sharjah (বাসায় ফেরা)",
+          timeL: "রওনার সময়",
+          dateL: "তারিখ",
+          calcBtn: "হিসাব করো",
+          leaveTip: "💡 {x} মিনিট পরে বের হলে রাস্তায় {y} মিনিট কম লাগবে — ততক্ষণে জ্যাম কমে যাবে।",
+          arriveL: "পৌঁছাবে",
+          leaveByL: "বের হতে হবে",
+          persNote: "তোমার নিজের {n}টা ট্রিপ মিলিয়ে হিসাব করা",
+          patNote: "শুধু pattern অনুযায়ী হিসাব",
+          routineTitle: "🕙 আমার Routine",
+          homeL: "বাসার এলাকা",
+          workL: "কাজের এলাকা",
+          offL: "সাপ্তাহিক ছুটির দিন",
+          saveBtn: "Routine সেভ করো",
+          savedOk: "✅ সেভ হয়েছে — এই ফোনেই থাকবে",
+          fromL: "কোথা থেকে",
+          toL: "কোথায়",
+          whenL: "কবে, কখন",
+          customL: "রাস্তার নাম (নিজের লেখা)",
+          customPh: "যেমন: Al Wahda Street",
+          boardMorningT: "🚗 আজ সকালের ডিউটির পথ — Sharjah → Dubai",
+          bestRouteFmt: "সেরা রাস্তা: {r}",
+          dutyStartDyn: "ডিউটি শুরু — Sharjah → Dubai<br />{t}-এ {r} দিয়ে বের হও",
+          dutyEndDyn: "ডিউটি শেষ — Dubai → Sharjah<br />{r} দিয়ে {m} মিনিট",
+          boardMorningText: "{t}-এর মধ্যে বের হলে {r} দিয়ে প্রায় {m} মিনিটে সময়মতো ডিউটিতে পৌঁছাবে।",
+          tripDirL: "দিক",
           speakText: 'আজ রাতে E11 দিয়ে যাও। প্রায় 26 মিনিট লাগবে। E311 তে 36 মিনিট, E611 তে 46 মিনিট।'
         },
         en: {
@@ -848,7 +927,7 @@
           dayDuty: 'Today is {d} — a duty day 🚗', dayOff: 'Today is {d} — your day off 🌿',
           appTagline: 'Map, chat and traffic — all in one app, even without internet.',
           langLabel: 'Choose your language', yourName: 'Your name', pinLabel: 'PIN number', enterBtn: 'Enter →',
-          featMap: 'Offline map & navigation', featTraffic: 'Traffic — records by itself', featChat: 'Mesh chat — no internet needed', featDevices: 'Find nearby devices',
+          featMap: 'Offline map & navigation', featTraffic: 'Traffic — trip log & advice', featChat: 'Mesh chat — no internet needed', featDevices: 'Find nearby devices',
           pinNote: 'Forgot your PIN? You can set it again from your own phone.',
           newsBtn: 'News', moreBtn: 'More', meshOn: 'Mesh is here — not active yet · See it',
           qMesh: 'Mesh network', meshTitle: '📡 Mesh network',
@@ -883,14 +962,14 @@
           bestBadge: 'Best', r1d: 'Shortest road · empty at night', r2d: 'Middle road · gets busy in the evening', r3d: 'Longer, but reliable in the evening jam',
           c1: '26 min', c2: '36 min', c3: '46 min',
           adviceTitle: '✅ Advice: go via {r}', adviceText: 'This road takes about {m} minutes right now. Check the latest picture on the Traffic page before you leave.',
-          trafficTitle: '🚗 Traffic', autoOn: 'Auto record is ON', autoOff: 'Auto record is OFF',
-          autoOnText: 'When the car moves, the road and time are recorded by GPS automatically — you do not have to write anything.',
-          autoOffText: 'While it is off, no trip is saved by itself. Turn it on again and recording restarts.',
+          trafficTitle: '🚗 Traffic', autoTitle: 'GPS auto record — not active yet',
+          autoText: 'This switch is only a placeholder — automatic GPS recording is not running yet; it comes in a later step. For now, add your trips by hand in the Trip Log below.',
+          autoSoon: 'Not active yet — GPS auto record comes in a later step. For now, add trips by hand in the Trip Log.',
           chartH: 'How long on each road at 10 PM', chartCap: 'Pattern of the three big roads (minutes) — from your Traffic Agent’s calculations', chartAxis: 'The longer the bar, the more time',
           eveningH: '🕕 6 PM is a different picture',
-          eveningP: 'In the rush, E11 can take about 90 minutes — then E611 (about 55 minutes) is the better choice. Which day, which time, where the jam is worst — as auto records build up, this picture becomes more accurate with your own data.',
+          eveningP: 'In the rush, E11 can take about 90 minutes — then E611 (about 55 minutes) is the better choice. Which day, which time, where the jam is worst — as the trips you add by hand in the Trip Log build up, this picture becomes more accurate with your own data.',
           myRoads: 'My Roads',
-          myRoadsEmpty: 'No trip recorded yet. Just drive — every road you drive, how many trips and the average minutes will collect here by itself.',
+          myRoadsEmpty: 'No trip added yet. There is no GPS auto record yet — add a trip by hand in the Trip Log below, and the per-road summary (how many trips, average minutes) will appear here.',
           manualH: '✍️ Add a trip by hand (for testing)', routeLabel: 'Road', otherRoute: 'Another road (one I drove)',
           minsLabel: 'How many minutes did it take', minsPh: 'e.g. 30', addTrip: 'Add trip',
           manualNote: 'Trip added by hand', tripsRec: '{n} trips recorded', avg: 'Average {m} minutes',
@@ -906,6 +985,36 @@
           dutyEndLabel: 'Duty ends', dutyEndVal: '12:00 AM', offLabel: 'Weekly day off', offVal: 'Sunday',
           homeLabel: 'Home', myRoadsLink: 'My roads & trips', seeLink: 'See →', logout: 'Log out',
           navHome: 'Home', navMap: 'Map', navTraffic: 'Traffic', navChat: 'Chat', navDevices: 'Devices',
+                    predTitle: "🔮 Traffic prediction — the Agent calculates",
+          predHint: "Pick a direction and a departure time — the Agent combines the jam pattern with your own trips and tells you how many minutes each road will take.",
+          dirL: "Direction",
+          dirSD: "Sharjah → Dubai (going to duty)",
+          dirDS: "Dubai → Sharjah (coming home)",
+          timeL: "Departure time",
+          dateL: "Date",
+          calcBtn: "Calculate",
+          leaveTip: "💡 Leave {x} minutes later and the drive itself takes {y} minutes less — the jam eases by then.",
+          arriveL: "Arrive",
+          leaveByL: "Leave by",
+          persNote: "Blended with your own {n} trips",
+          patNote: "From the pattern only",
+          routineTitle: "🕙 My routine",
+          homeL: "Home area",
+          workL: "Work area",
+          offL: "Weekly day off",
+          saveBtn: "Save routine",
+          savedOk: "✅ Saved — it stays on this phone",
+          fromL: "From",
+          toL: "To",
+          whenL: "Date & time",
+          customL: "Road name (your own)",
+          customPh: "e.g. Al Wahda Street",
+          boardMorningT: "🚗 This morning, to duty — Sharjah → Dubai",
+          bestRouteFmt: "Best route: {r}",
+          dutyStartDyn: "Duty starts — Sharjah → Dubai<br />Leave at {t} via {r}",
+          dutyEndDyn: "Duty ends — Dubai → Sharjah<br />{m} minutes via {r}",
+          boardMorningText: "Leave by {t} and you reach duty on time via {r} in about {m} minutes.",
+          tripDirL: "Direction",
           speakText: 'Go via E11 tonight. It takes about 26 minutes. E311 takes 36 minutes, E611 takes 46 minutes.'
         },
         ar: {
@@ -915,7 +1024,7 @@
           dayDuty: 'اليوم {d} — يوم عمل 🚗', dayOff: 'اليوم {d} — يوم إجازتك 🌿',
           appTagline: 'الخريطة والدردشة وحركة المرور — كل شيء في تطبيق واحد، حتى بدون إنترنت.',
           langLabel: 'اختر لغتك', yourName: 'اسمك', pinLabel: 'رقم PIN', enterBtn: 'ادخل ←',
-          featMap: 'خريطة وملاحة بدون إنترنت', featTraffic: 'حركة المرور — تسجيل تلقائي', featChat: 'دردشة Mesh — بدون إنترنت', featDevices: 'البحث عن الأجهزة القريبة',
+          featMap: 'خريطة وملاحة بدون إنترنت', featTraffic: 'حركة المرور — سجل الرحلات والنصائح', featChat: 'دردشة Mesh — بدون إنترنت', featDevices: 'البحث عن الأجهزة القريبة',
           pinNote: 'نسيت رقم PIN؟ يمكنك تعيينه من جديد من هاتفك.',
           newsBtn: 'الأخبار', moreBtn: 'المزيد', meshOn: 'شبكة Mesh موجودة — غير نشطة بعد · شاهدها',
           qMesh: 'شبكة Mesh', meshTitle: '📡 شبكة Mesh',
@@ -950,14 +1059,14 @@
           bestBadge: 'الأفضل', r1d: 'أقصر طريق · خالٍ في الليل', r2d: 'طريق متوسط · يزدحم في المساء', r3d: 'أطول، لكنه موثوق في زحمة المساء',
           c1: '26 د', c2: '36 د', c3: '46 د',
           adviceTitle: '✅ النصيحة: اذهب عبر {r}', adviceText: 'يستغرق هذا الطريق حوالي {m} دقيقة الآن. تحقق من أحدث صورة في صفحة حركة المرور قبل أن تنطلق.',
-          trafficTitle: '🚗 حركة المرور', autoOn: 'التسجيل التلقائي يعمل', autoOff: 'التسجيل التلقائي متوقف',
-          autoOnText: 'عندما تتحرك السيارة، يُسجَّل الطريق والوقت تلقائيًا بواسطة GPS — لا تحتاج إلى كتابة أي شيء.',
-          autoOffText: 'أثناء الإيقاف، لا تُحفظ أي رحلة تلقائيًا. شغّله من جديد وسيبدأ التسجيل.',
+          trafficTitle: '🚗 حركة المرور', autoTitle: 'التسجيل التلقائي بـ GPS — غير نشط بعد',
+          autoText: 'هذا المفتاح مجرد عنصر نائب — التسجيل التلقائي بـ GPS لا يعمل بعد؛ سيأتي في خطوة لاحقة. في الوقت الحالي، أضف رحلاتك يدويًا في سجل الرحلات في الأسفل.',
+          autoSoon: 'غير نشط بعد — التسجيل التلقائي بـ GPS سيأتي في خطوة لاحقة. في الوقت الحالي، أضف الرحلات يدويًا في سجل الرحلات.',
           chartH: 'كم تستغرق كل طريق في 10 مساءً', chartCap: 'نمط الطرق الكبيرة الثلاثة (بالدقائق) — من حسابات وكيل حركة المرور الخاص بك', chartAxis: 'كلما طال الشريط، زاد الوقت',
           eveningH: '🕕 الساعة 6 مساءً صورة مختلفة',
-          eveningP: 'في وقت الذروة قد يستغرق E11 حوالي 90 دقيقة — عندها يكون E611 (حوالي 55 دقيقة) هو الخيار الأفضل. أي يوم وأي وقت وأين الزحام الأكبر — مع تراكم التسجيلات التلقائية، تصبح هذه الصورة أدق ببياناتك الخاصة.',
+          eveningP: 'في وقت الذروة قد يستغرق E11 حوالي 90 دقيقة — عندها يكون E611 (حوالي 55 دقيقة) هو الخيار الأفضل. أي يوم وأي وقت وأين الزحام الأكبر — كلما تراكمت الرحلات التي تضيفها يدويًا في سجل الرحلات، أصبحت هذه الصورة أدق ببياناتك الخاصة.',
           myRoads: 'طرقي (My Roads)',
-          myRoadsEmpty: 'لم تُسجَّل أي رحلة بعد. قد سيارتك فقط — وكل طريق تقوده وعدد الرحلات ومتوسط الدقائق ستتجمع هنا من تلقاء نفسها.',
+          myRoadsEmpty: 'لم تُضَف أي رحلة بعد. لا يوجد تسجيل تلقائي بـ GPS بعد — أضف رحلة يدويًا في سجل الرحلات في الأسفل، وسيظهر هنا ملخص كل طريق (عدد الرحلات ومتوسط الدقائق).',
           manualH: '✍️ أضف رحلة يدويًا (للتجربة)', routeLabel: 'الطريق', otherRoute: 'طريق آخر (قدته بنفسي)',
           minsLabel: 'كم دقيقة استغرقت', minsPh: 'مثال: 30', addTrip: 'أضف الرحلة',
           manualNote: 'رحلة أُضيفت يدويًا', tripsRec: 'سُجّلت {n} رحلات', avg: 'المتوسط {m} دقيقة',
@@ -973,6 +1082,36 @@
           dutyEndLabel: 'ينتهي العمل', dutyEndVal: '12:00 منتصف الليل', offLabel: 'الإجازة الأسبوعية', offVal: 'الأحد',
           homeLabel: 'البيت', myRoadsLink: 'طرقي ورحلاتي', seeLink: 'شاهد ←', logout: 'تسجيل الخروج',
           navHome: 'الرئيسية', navMap: 'الخريطة', navTraffic: 'المرور', navChat: 'الدردشة', navDevices: 'الأجهزة',
+                    predTitle: "🔮 توقع حركة المرور — حساب الوكيل",
+          predHint: "اختر الاتجاه ووقت الانطلاق — سيجمع الوكيل بين نمط الزحام ورحلاتك الخاصة ويخبرك كم دقيقة ستستغرق كل طريق.",
+          dirL: "الاتجاه",
+          dirSD: "الشارقة ← دبي (الذهاب إلى العمل)",
+          dirDS: "دبي ← الشارقة (العودة إلى البيت)",
+          timeL: "وقت الانطلاق",
+          dateL: "التاريخ",
+          calcBtn: "احسب",
+          leaveTip: "💡 انطلق بعد {x} دقيقة وستستغرق الطريق {y} دقيقة أقل — فالزحام يخف عندها.",
+          arriveL: "الوصول",
+          leaveByL: "انطلق قبل",
+          persNote: "ممزوج مع {n} من رحلاتك الخاصة",
+          patNote: "من النمط فقط",
+          routineTitle: "🕙 روتيني",
+          homeL: "منطقة البيت",
+          workL: "منطقة العمل",
+          offL: "يوم الإجازة الأسبوعي",
+          saveBtn: "احفظ الروتين",
+          savedOk: "✅ تم الحفظ — يبقى على هذا الهاتف",
+          fromL: "من",
+          toL: "إلى",
+          whenL: "التاريخ والوقت",
+          customL: "اسم الطريق (بخطك)",
+          customPh: "مثال: شارع الوحدة",
+          boardMorningT: "🚗 هذا الصباح، إلى العمل — الشارقة ← دبي",
+          bestRouteFmt: "أفضل طريق: {r}",
+          dutyStartDyn: "يبدأ العمل — الشارقة ← دبي<br />انطلق في {t} عبر {r}",
+          dutyEndDyn: "ينتهي العمل — دبي ← الشارقة<br />{m} دقيقة عبر {r}",
+          boardMorningText: "انطلق قبل {t} وستصل إلى العمل في الوقت عبر {r} في حوالي {m} دقيقة.",
+          tripDirL: "الاتجاه",
           speakText: 'اذهب عبر E11 الليلة. يستغرق حوالي 26 دقيقة. يستغرق E311 ‏36 دقيقة، وE611 ‏46 دقيقة.'
         },
         hi: {
@@ -982,7 +1121,7 @@
           dayDuty: 'आज {d} है — ड्यूटी का दिन 🚗', dayOff: 'आज {d} है — आपकी छुट्टी का दिन 🌿',
           appTagline: 'मैप, चैट और ट्रैफ़िक — सब एक ही ऐप में, इंटरनेट के बिना भी।',
           langLabel: 'अपनी भाषा चुनें', yourName: 'आपका नाम', pinLabel: 'पिन नंबर', enterBtn: 'प्रवेश करें →',
-          featMap: 'ऑफ़लाइन मैप और नेविगेशन', featTraffic: 'ट्रैफ़िक — अपने आप रिकॉर्ड', featChat: 'Mesh चैट — नेट के बिना', featDevices: 'आस-पास के डिवाइस खोजें',
+          featMap: 'ऑफ़लाइन मैप और नेविगेशन', featTraffic: 'ट्रैफ़िक — ट्रिप लॉग और सलाह', featChat: 'Mesh चैट — नेट के बिना', featDevices: 'आस-पास के डिवाइस खोजें',
           pinNote: 'पिन भूल गए? अपने फ़ोन से ही फिर से सेट कर सकते हैं।',
           newsBtn: 'खबरें', moreBtn: 'और', meshOn: 'Mesh है — अभी active नहीं है · देखो',
           qMesh: 'Mesh नेटवर्क', meshTitle: '📡 Mesh नेटवर्क',
@@ -1017,14 +1156,14 @@
           bestBadge: 'सबसे अच्छा', r1d: 'सबसे छोटा रास्ता · रात में खाली रहता है', r2d: 'बीच का रास्ता · शाम को भीड़ बढ़ती है', r3d: 'लंबा, लेकिन शाम के जाम में भरोसेमंद',
           c1: '26 मि.', c2: '36 मि.', c3: '46 मि.',
           adviceTitle: '✅ सलाह: {r} से जाओ', adviceText: 'अभी इस रास्ते पर करीब {m} मिनट लगेंगे। निकलने से पहले ट्रैफ़िक पेज पर ताज़ा तस्वीर देख लो।',
-          trafficTitle: '🚗 ट्रैफ़िक', autoOn: 'ऑटो रिकॉर्ड चालू है', autoOff: 'ऑटो रिकॉर्ड बंद है',
-          autoOnText: 'गाड़ी चलते ही GPS से रास्ता और समय अपने आप रिकॉर्ड होगा — तुम्हें कुछ लिखना नहीं होगा।',
-          autoOffText: 'बंद रहने पर कोई ट्रिप अपने आप जमा नहीं होगी। फिर चालू करते ही रिकॉर्ड शुरू होगा।',
+          trafficTitle: '🚗 ट्रैफ़िक', autoTitle: 'GPS ऑटो रिकॉर्ड — अभी active नहीं है',
+          autoText: 'यह switch सिर्फ़ एक placeholder है — GPS से अपने आप रिकॉर्ड अभी चालू नहीं है; यह बाद के चरण में आएगा। अभी के लिए, नीचे Trip Log में अपनी ट्रिप हाथ से जोड़ो।',
+          autoSoon: 'अभी active नहीं है — GPS ऑटो रिकॉर्ड बाद के चरण में आएगा। अभी के लिए Trip Log में ट्रिप हाथ से जोड़ो।',
           chartH: 'रात 10 बजे किस रास्ते पर कितना समय', chartCap: 'तीनों बड़े रास्तों का पैटर्न (मिनट) — तुम्हारे Traffic Agent के हिसाब से', chartAxis: 'बार जितना लंबा, समय उतना ज़्यादा',
           eveningH: '🕕 शाम 6 बजे की तस्वीर अलग है',
-          eveningP: 'भीड़ के समय E11 पर करीब 90 मिनट लग सकते हैं — तब E611 (करीब 55 मिनट) बेहतर पसंद है। किस दिन, किस समय, कहाँ जाम ज़्यादा — ऑटो रिकॉर्ड जमा होते ही यह तस्वीर तुम्हारे अपने डेटा से और सटीक होगी।',
+          eveningP: 'भीड़ के समय E11 पर करीब 90 मिनट लग सकते हैं — तब E611 (करीब 55 मिनट) बेहतर पसंद है। किस दिन, किस समय, कहाँ जाम ज़्यादा — Trip Log में हाथ से जोड़ी गई तुम्हारी ट्रिप जितनी जमा होंगी, यह तस्वीर तुम्हारे अपने डेटा से उतनी सटीक होगी।',
           myRoads: 'मेरे रास्ते (My Roads)',
-          myRoadsEmpty: 'अभी तक कोई ट्रिप रिकॉर्ड नहीं हुई। गाड़ी चलाते ही तुम्हारे चलाए सभी रास्ते — कितनी ट्रिप, औसत कितने मिनट — यहाँ अपने आप जमा होंगे।',
+          myRoadsEmpty: 'अभी तक कोई ट्रिप नहीं जोड़ी गई। GPS ऑटो रिकॉर्ड अभी नहीं है — नीचे Trip Log में हाथ से ट्रिप जोड़ते ही यहाँ रास्ते के हिसाब से सारांश (कितनी ट्रिप, औसत कितने मिनट) दिखेगा।',
           manualH: '✍️ हाथ से ट्रिप जोड़ो (टेस्ट के लिए)', routeLabel: 'रास्ता', otherRoute: 'दूसरा रास्ता (मेरा चलाया हुआ)',
           minsLabel: 'कितने मिनट लगे', minsPh: 'जैसे: 30', addTrip: 'ट्रिप जोड़ो',
           manualNote: 'हाथ से जोड़ी गई ट्रिप', tripsRec: '{n} ट्रिप रिकॉर्ड हुईं', avg: 'औसत {m} मिनट',
@@ -1040,6 +1179,36 @@
           dutyEndLabel: 'ड्यूटी खत्म', dutyEndVal: 'रात 12:00', offLabel: 'साप्ताहिक छुट्टी', offVal: 'रविवार',
           homeLabel: 'घर', myRoadsLink: 'मेरे रास्ते और ट्रिप', seeLink: 'देखो →', logout: 'लॉग आउट',
           navHome: 'होम', navMap: 'मैप', navTraffic: 'ट्रैफ़िक', navChat: 'चैट', navDevices: 'डिवाइस',
+                    predTitle: "🔮 ट्रैफ़िक अनुमान — Agent का हिसाब",
+          predHint: "दिशा और निकलने का समय चुनो — Agent जाम के पैटर्न और तुम्हारी अपनी ट्रिप मिलाकर बताएगा कि किस रास्ते पर कितने मिनट लगेंगे।",
+          dirL: "दिशा",
+          dirSD: "Sharjah → Dubai (ड्यूटी पर जाना)",
+          dirDS: "Dubai → Sharjah (घर लौटना)",
+          timeL: "निकलने का समय",
+          dateL: "तारीख़",
+          calcBtn: "हिसाब करो",
+          leaveTip: "💡 {x} मिनट बाद निकलने पर रास्ते में {y} मिनट कम लगेंगे — तब तक जाम कम हो जाएगा।",
+          arriveL: "पहुँचोगे",
+          leaveByL: "निकलना होगा",
+          persNote: "तुम्हारी अपनी {n} ट्रिप मिलाकर हिसाब",
+          patNote: "सिर्फ़ पैटर्न के अनुसार हिसाब",
+          routineTitle: "🕙 मेरी Routine",
+          homeL: "घर का इलाका",
+          workL: "काम का इलाका",
+          offL: "साप्ताहिक छुट्टी का दिन",
+          saveBtn: "Routine सेव करो",
+          savedOk: "✅ सेव हो गया — इसी फ़ोन पर रहेगा",
+          fromL: "कहाँ से",
+          toL: "कहाँ तक",
+          whenL: "कब, किस समय",
+          customL: "रास्ते का नाम (अपना लिखा)",
+          customPh: "जैसे: Al Wahda Street",
+          boardMorningT: "🚗 आज सुबह ड्यूटी का रास्ता — Sharjah → Dubai",
+          bestRouteFmt: "सबसे अच्छा रास्ता: {r}",
+          dutyStartDyn: "ड्यूटी शुरू — Sharjah → Dubai<br />{t} पर {r} से निकलो",
+          dutyEndDyn: "ड्यूटी खत्म — Dubai → Sharjah<br />{r} से {m} मिनट",
+          boardMorningText: "{t} तक निकलने पर {r} से करीब {m} मिनट में समय पर ड्यूटी पहुँचोगे।",
+          tripDirL: "दिशा",
           speakText: 'आज रात E11 से जाओ। करीब 26 मिनट लगेंगे। E311 पर 36 मिनट, E611 पर 46 मिनट।'
         },
         ml: {
@@ -1049,7 +1218,7 @@
           dayDuty: 'ഇന്ന് {d} — ഡ്യൂട്ടി ദിവസം 🚗', dayOff: 'ഇന്ന് {d} — നിന്റെ അവധി ദിവസം 🌿',
           appTagline: 'മാപ്പ്, ചാറ്റ്, ട്രാഫിക് — എല്ലാം ഒരു ആപ്പിൽ, ഇന്റർനെറ്റ് ഇല്ലാതെയും.',
           langLabel: 'നിന്റെ ഭാഷ തിരഞ്ഞെടുക്കൂ', yourName: 'നിന്റെ പേര്', pinLabel: 'പിൻ നമ്പർ', enterBtn: 'കയറൂ →',
-          featMap: 'ഓഫ്‌ലൈൻ മാപ്പും നാവിഗേഷനും', featTraffic: 'ട്രാഫിക് — താനേ റെക്കോർഡ് ചെയ്യും', featChat: 'Mesh ചാറ്റ് — നെറ്റ് വേണ്ട', featDevices: 'അടുത്തുള്ള ഡിവൈസുകൾ കണ്ടെത്തൂ',
+          featMap: 'ഓഫ്‌ലൈൻ മാപ്പും നാവിഗേഷനും', featTraffic: 'ട്രാഫിക് — ട്രിപ്പ് ലോഗും ഉപദേശവും', featChat: 'Mesh ചാറ്റ് — നെറ്റ് വേണ്ട', featDevices: 'അടുത്തുള്ള ഡിവൈസുകൾ കണ്ടെത്തൂ',
           pinNote: 'പിൻ മറന്നോ? നിന്റെ ഫോണിൽ നിന്ന് തന്നെ വീണ്ടും സെറ്റ് ചെയ്യാം.',
           newsBtn: 'വാർത്ത', moreBtn: 'കൂടുതൽ', meshOn: 'Mesh ഉണ്ട് — ഇതുവരെ active അല്ല · കാണൂ',
           qMesh: 'Mesh നെറ്റ്‌വർക്ക്', meshTitle: '📡 Mesh നെറ്റ്‌വർക്ക്',
@@ -1084,14 +1253,14 @@
           bestBadge: 'ഏറ്റവും നല്ലത്', r1d: 'ഏറ്റവും ചെറിയ വഴി · രാത്രി ഒഴിഞ്ഞിരിക്കും', r2d: 'ഇടത്തരം വഴി · വൈകുന്നേരം തിരക്ക് കൂടും', r3d: 'നീളം കൂടുതലെങ്കിലും വൈകുന്നേരത്തെ ജാമിൽ വിശ്വസനീയം',
           c1: '26 മി.', c2: '36 മി.', c3: '46 മി.',
           adviceTitle: '✅ ഉപദേശം: {r} വഴി പോകൂ', adviceText: 'ഇപ്പോൾ ഈ വഴിക്ക് ഏകദേശം {m} മിനിറ്റ് എടുക്കും. ഇറങ്ങുന്നതിന് മുമ്പ് ട്രാഫിക് പേജിലെ ഏറ്റവും പുതിയ ചിത്രം കാണൂ.',
-          trafficTitle: '🚗 ട്രാഫിക്', autoOn: 'ഓട്ടോ റെക്കോർഡ് ഓണാണ്', autoOff: 'ഓട്ടോ റെക്കോർഡ് ഓഫാണ്',
-          autoOnText: 'കാർ നീങ്ങിയാൽ GPS വഴി വഴിയും സമയവും താനേ റെക്കോർഡ് ആകും — നീ ഒന്നും എഴുതേണ്ട.',
-          autoOffText: 'ഓഫായിരിക്കുമ്പോൾ ഒരു ട്രിപ്പും താനേ ചേരില്ല. വീണ്ടും ഓൺ ചെയ്താൽ റെക്കോർഡ് തുടങ്ങും.',
+          trafficTitle: '🚗 ട്രാഫിക്', autoTitle: 'GPS ഓട്ടോ റെക്കോർഡ് — ഇതുവരെ active അല്ല',
+          autoText: 'ഈ switch വെറും ഒരു placeholder മാത്രമാണ് — GPS വഴി താനേ റെക്കോർഡ് ചെയ്യൽ ഇതുവരെ തുടങ്ങിയിട്ടില്ല; അത് പിന്നീടുള്ള ഘട്ടത്തിൽ വരും. ഇപ്പോൾ നിന്റെ ട്രിപ്പുകൾ താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട് ചേർക്കൂ.',
+          autoSoon: 'ഇതുവരെ active അല്ല — GPS ഓട്ടോ റെക്കോർഡ് പിന്നീടുള്ള ഘട്ടത്തിൽ വരും. ഇപ്പോൾ Trip Log-ൽ ട്രിപ്പുകൾ കൈകൊണ്ട് ചേർക്കൂ.',
           chartH: 'രാത്രി 10 മണിക്ക് ഓരോ വഴിക്കും എത്ര സമയം', chartCap: 'മൂന്ന് വലിയ റോഡുകളുടെ പാറ്റേൺ (മിനിറ്റ്) — നിന്റെ Traffic Agent-ന്റെ കണക്കിൽ നിന്ന്', chartAxis: 'ബാർ നീളം കൂടുന്തോറും സമയം കൂടുതൽ',
           eveningH: '🕕 വൈകുന്നേരം 6 മണിയുടെ ചിത്രം വേറെയാണ്',
-          eveningP: 'തിരക്കുള്ള സമയത്ത് E11-ൽ ഏകദേശം 90 മിനിറ്റ് എടുത്തേക്കാം — അപ്പോൾ E611 (ഏകദേശം 55 മിനിറ്റ്) ആണ് നല്ല തിരഞ്ഞെടുപ്പ്. ഏത് ദിവസം, ഏത് സമയം, എവിടെ ജാം കൂടുതൽ — ഓട്ടോ റെക്കോർഡ് കൂടിക്കൂടി വരുമ്പോൾ ഈ ചിത്രം നിന്റെ സ്വന്തം ഡാറ്റ കൊണ്ട് കൂടുതൽ കൃത്യമാകും.',
+          eveningP: 'തിരക്കുള്ള സമയത്ത് E11-ൽ ഏകദേശം 90 മിനിറ്റ് എടുത്തേക്കാം — അപ്പോൾ E611 (ഏകദേശം 55 മിനിറ്റ്) ആണ് നല്ല തിരഞ്ഞെടുപ്പ്. ഏത് ദിവസം, ഏത് സമയം, എവിടെ ജാം കൂടുതൽ — Trip Log-ൽ കൈകൊണ്ട് ചേർക്കുന്ന നിന്റെ ട്രിപ്പുകൾ കൂടിക്കൂടി വരുമ്പോൾ ഈ ചിത്രം നിന്റെ സ്വന്തം ഡാറ്റ കൊണ്ട് കൂടുതൽ കൃത്യമാകും.',
           myRoads: 'എന്റെ വഴികൾ (My Roads)',
-          myRoadsEmpty: 'ഇതുവരെ ഒരു ട്രിപ്പും റെക്കോർഡ് ആയിട്ടില്ല. കാർ ഓടിച്ചാൽ മതി — നീ ഓടിച്ച എല്ലാ വഴികളും, എത്ര ട്രിപ്പ്, ശരാശരി എത്ര മിനിറ്റ് എന്നിവ ഇവിടെ താനേ ചേരും.',
+          myRoadsEmpty: 'ഇതുവരെ ഒരു ട്രിപ്പും ചേർത്തിട്ടില്ല. GPS ഓട്ടോ റെക്കോർഡ് ഇതുവരെ ഇല്ല — താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട് ട്രിപ്പ് ചേർത്താൽ ഇവിടെ വഴി തിരിച്ചുള്ള കണക്ക് (എത്ര ട്രിപ്പ്, ശരാശരി എത്ര മിനിറ്റ്) കാണാം.',
           manualH: '✍️ കൈകൊണ്ട് ട്രിപ്പ് ചേർക്കൂ (ടെസ്റ്റിന്)', routeLabel: 'വഴി', otherRoute: 'മറ്റൊരു വഴി (ഞാൻ ഓടിച്ചത്)',
           minsLabel: 'എത്ര മിനിറ്റ് എടുത്തു', minsPh: 'ഉദാ: 30', addTrip: 'ട്രിപ്പ് ചേർക്കൂ',
           manualNote: 'കൈകൊണ്ട് ചേർത്ത ട്രിപ്പ്', tripsRec: '{n} ട്രിപ്പുകൾ റെക്കോർഡ് ആയി', avg: 'ശരാശരി {m} മിനിറ്റ്',
@@ -1107,6 +1276,36 @@
           dutyEndLabel: 'ഡ്യൂട്ടി കഴിയുന്നത്', dutyEndVal: 'രാത്രി 12:00', offLabel: 'ആഴ്ചയിലെ അവധി', offVal: 'ഞായർ',
           homeLabel: 'വീട്', myRoadsLink: 'എന്റെ വഴികളും ട്രിപ്പുകളും', seeLink: 'കാണൂ →', logout: 'ലോഗ് ഔട്ട്',
           navHome: 'ഹോം', navMap: 'മാപ്പ്', navTraffic: 'ട്രാഫിക്', navChat: 'ചാറ്റ്', navDevices: 'ഡിവൈസുകൾ',
+                    predTitle: "🔮 ട്രാഫിക് പ്രവചനം — Agent-ന്റെ കണക്ക്",
+          predHint: "ദിശയും ഇറങ്ങുന്ന സമയവും തിരഞ്ഞെടുക്കൂ — Agent പാറ്റേണും നിന്റെ സ്വന്തം ട്രിപ്പുകളും ചേർത്ത് കണക്കാക്കി ഓരോ വഴിക്കും എത്ര മിനിറ്റ് എടുക്കുമെന്ന് പറയും.",
+          dirL: "ദിശ",
+          dirSD: "Sharjah → Dubai (ഡ്യൂട്ടിക്ക് പോകൽ)",
+          dirDS: "Dubai → Sharjah (വീട്ടിലേക്ക് മടക്കം)",
+          timeL: "ഇറങ്ങുന്ന സമയം",
+          dateL: "തീയതി",
+          calcBtn: "കണക്കാക്കൂ",
+          leaveTip: "💡 {x} മിനിറ്റ് വൈകി ഇറങ്ങിയാൽ വഴിയിൽ {y} മിനിറ്റ് കുറയും — അപ്പോഴേക്കും ജാം കുറയും.",
+          arriveL: "എത്തും",
+          leaveByL: "ഇറങ്ങേണ്ടത്",
+          persNote: "നിന്റെ സ്വന്തം {n} ട്രിപ്പുകൾ ചേർത്ത കണക്ക്",
+          patNote: "പാറ്റേൺ അനുസരിച്ച് മാത്രം",
+          routineTitle: "🕙 എന്റെ Routine",
+          homeL: "വീടിന്റെ പ്രദേശം",
+          workL: "ജോലി പ്രദേശം",
+          offL: "ആഴ്ചയിലെ അവധി ദിവസം",
+          saveBtn: "Routine സേവ് ചെയ്യൂ",
+          savedOk: "✅ സേവ് ആയി — ഈ ഫോണിൽ തന്നെ ഉണ്ടാകും",
+          fromL: "എവിടെ നിന്ന്",
+          toL: "എവിടേക്ക്",
+          whenL: "എന്ന്, എപ്പോൾ",
+          customL: "വഴിയുടെ പേര് (സ്വന്തമായി)",
+          customPh: "ഉദാ: Al Wahda Street",
+          boardMorningT: "🚗 ഇന്ന് രാവിലെ ഡ്യൂട്ടിയിലേക്കുള്ള വഴി — Sharjah → Dubai",
+          bestRouteFmt: "ഏറ്റവും നല്ല വഴി: {r}",
+          dutyStartDyn: "ഡ്യൂട്ടി തുടങ്ങുന്നു — Sharjah → Dubai<br />{t}-ന് {r} വഴി ഇറങ്ങൂ",
+          dutyEndDyn: "ഡ്യൂട്ടി കഴിയുന്നു — Dubai → Sharjah<br />{r} വഴി {m} മിനിറ്റ്",
+          boardMorningText: "{t}-നകം ഇറങ്ങിയാൽ {r} വഴി ഏകദേശം {m} മിനിറ്റിൽ സമയത്ത് ഡ്യൂട്ടിയിൽ എത്താം.",
+          tripDirL: "ദിശ",
           speakText: 'ഇന്ന് രാത്രി E11 വഴി പോകൂ. ഏകദേശം 26 മിനിറ്റ് എടുക്കും. E311-ന് 36 മിനിറ്റ്, E611-ന് 46 മിനിറ്റ്.'
         },
         ur: {
@@ -1116,7 +1315,7 @@
           dayDuty: 'آج {d} ہے — ڈیوٹی کا دن 🚗', dayOff: 'آج {d} ہے — آپ کی چھٹی کا دن 🌿',
           appTagline: 'نقشہ، چیٹ اور ٹریفک — سب ایک ہی ایپ میں، انٹرنیٹ کے بغیر بھی۔',
           langLabel: 'اپنی زبان منتخب کریں', yourName: 'آپ کا نام', pinLabel: 'پن نمبر', enterBtn: 'داخل ہوں ←',
-          featMap: 'آف لائن نقشہ اور نیویگیشن', featTraffic: 'ٹریفک — خود بخود ریکارڈ', featChat: 'Mesh چیٹ — نیٹ کے بغیر', featDevices: 'قریبی ڈیوائسز تلاش کریں',
+          featMap: 'آف لائن نقشہ اور نیویگیشن', featTraffic: 'ٹریفک — ٹرپ لاگ اور مشورہ', featChat: 'Mesh چیٹ — نیٹ کے بغیر', featDevices: 'قریبی ڈیوائسز تلاش کریں',
           pinNote: 'پن بھول گئے؟ اپنے فون سے ہی دوبارہ سیٹ کر سکتے ہیں۔',
           newsBtn: 'خبریں', moreBtn: 'مزید', meshOn: 'Mesh موجود ہے — ابھی active نہیں · دیکھیں',
           qMesh: 'Mesh نیٹ ورک', meshTitle: '📡 Mesh نیٹ ورک',
@@ -1151,14 +1350,14 @@
           bestBadge: 'بہترین', r1d: 'سب سے چھوٹا راستہ · رات میں خالی رہتا ہے', r2d: 'درمیانی راستہ · شام کو بھیڑ بڑھتی ہے', r3d: 'لمبا، لیکن شام کے جام میں قابلِ اعتماد',
           c1: '26 منٹ', c2: '36 منٹ', c3: '46 منٹ',
           adviceTitle: '✅ مشورہ: {r} سے جائیں', adviceText: 'ابھی اس راستے پر تقریباً {m} منٹ لگیں گے۔ نکلنے سے پہلے ٹریفک پیج پر تازہ تصویر دیکھ لیں۔',
-          trafficTitle: '🚗 ٹریفک', autoOn: 'آٹو ریکارڈ آن ہے', autoOff: 'آٹو ریکارڈ آف ہے',
-          autoOnText: 'گاڑی چلتے ہی GPS سے راستہ اور وقت خود بخود ریکارڈ ہوگا — آپ کو کچھ لکھنا نہیں ہوگا۔',
-          autoOffText: 'آف رہنے پر کوئی ٹرپ خود بخود محفوظ نہیں ہوگی۔ دوبارہ آن کرتے ہی ریکارڈنگ شروع ہو جائے گی۔',
+          trafficTitle: '🚗 ٹریفک', autoTitle: 'GPS آٹو ریکارڈ — ابھی active نہیں',
+          autoText: 'یہ switch صرف ایک placeholder ہے — GPS سے خود بخود ریکارڈنگ ابھی شروع نہیں ہوئی؛ یہ بعد کے مرحلے میں آئے گی۔ ابھی کے لیے، نیچے Trip Log میں اپنی ٹرپس ہاتھ سے شامل کریں۔',
+          autoSoon: 'ابھی active نہیں — GPS آٹو ریکارڈ بعد کے مرحلے میں آئے گا۔ ابھی کے لیے Trip Log میں ٹرپس ہاتھ سے شامل کریں۔',
           chartH: 'رات 10 بجے کس راستے پر کتنا وقت', chartCap: 'تینوں بڑے راستوں کا پیٹرن (منٹ) — آپ کے Traffic Agent کے حساب سے', chartAxis: 'بار جتنا لمبا، وقت اتنا زیادہ',
           eveningH: '🕕 شام 6 بجے کی تصویر الگ ہے',
-          eveningP: 'رش کے وقت E11 پر تقریباً 90 منٹ لگ سکتے ہیں — تب E611 (تقریباً 55 منٹ) بہتر انتخاب ہے۔ کس دن، کس وقت، کہاں جام زیادہ — آٹو ریکارڈ جمع ہوتے ہی یہ تصویر آپ کے اپنے ڈیٹا سے اور درست ہو جائے گی۔',
+          eveningP: 'رش کے وقت E11 پر تقریباً 90 منٹ لگ سکتے ہیں — تب E611 (تقریباً 55 منٹ) بہتر انتخاب ہے۔ کس دن، کس وقت، کہاں جام زیادہ — Trip Log میں ہاتھ سے شامل کی گئی آپ کی ٹرپس جتنی جمع ہوں گی، یہ تصویر آپ کے اپنے ڈیٹا سے اتنی ہی درست ہو جائے گی۔',
           myRoads: 'میرے راستے (My Roads)',
-          myRoadsEmpty: 'ابھی تک کوئی ٹرپ ریکارڈ نہیں ہوئی۔ گاڑی چلاتے ہی آپ کے چلائے گئے تمام راستے — کتنی ٹرپس، اوسط کتنے منٹ — یہاں خود بخود جمع ہوں گے۔',
+          myRoadsEmpty: 'ابھی تک کوئی ٹرپ شامل نہیں کی گئی۔ GPS آٹو ریکارڈ ابھی نہیں ہے — نیچے Trip Log میں ہاتھ سے ٹرپ شامل کرتے ہی یہاں راستے کے حساب سے خلاصہ (کتنی ٹرپس، اوسط کتنے منٹ) نظر آئے گا۔',
           manualH: '✍️ ہاتھ سے ٹرپ شامل کریں (ٹیسٹ کے لیے)', routeLabel: 'راستہ', otherRoute: 'دوسرا راستہ (میرا چلایا ہوا)',
           minsLabel: 'کتنے منٹ لگے', minsPh: 'مثلاً: 30', addTrip: 'ٹرپ شامل کریں',
           manualNote: 'ہاتھ سے شامل کی گئی ٹرپ', tripsRec: '{n} ٹرپس ریکارڈ ہوئیں', avg: 'اوسط {m} منٹ',
@@ -1174,6 +1373,36 @@
           dutyEndLabel: 'ڈیوٹی ختم', dutyEndVal: 'رات 12:00', offLabel: 'ہفتہ وار چھٹی', offVal: 'اتوار',
           homeLabel: 'گھر', myRoadsLink: 'میرے راستے اور ٹرپس', seeLink: 'دیکھو ←', logout: 'لاگ آؤٹ',
           navHome: 'ہوم', navMap: 'نقشہ', navTraffic: 'ٹریفک', navChat: 'چیٹ', navDevices: 'ڈیوائسز',
+                    predTitle: "🔮 ٹریفک پیش گوئی — ایجنٹ کا حساب",
+          predHint: "سمت اور نکلنے کا وقت منتخب کریں — ایجنٹ جام کے پیٹرن اور آپ کی اپنی ٹرپس ملا کر حساب کرے گا کہ کس راستے پر کتنے منٹ لگیں گے۔",
+          dirL: "سمت",
+          dirSD: "شارجہ ← دبئی (ڈیوٹی پر جانا)",
+          dirDS: "دبئی ← شارجہ (گھر واپسی)",
+          timeL: "نکلنے کا وقت",
+          dateL: "تاریخ",
+          calcBtn: "حساب کریں",
+          leaveTip: "💡 {x} منٹ بعد نکلنے پر راستے میں {y} منٹ کم لگیں گے — تب تک جام کم ہو جائے گا۔",
+          arriveL: "پہنچیں گے",
+          leaveByL: "نکلنا ہوگا",
+          persNote: "آپ کی اپنی {n} ٹرپس ملا کر حساب",
+          patNote: "صرف پیٹرن کے مطابق حساب",
+          routineTitle: "🕙 میرا روٹین",
+          homeL: "گھر کا علاقہ",
+          workL: "کام کا علاقہ",
+          offL: "ہفتہ وار چھٹی کا دن",
+          saveBtn: "روٹین محفوظ کریں",
+          savedOk: "✅ محفوظ ہو گیا — اسی فون پر رہے گا",
+          fromL: "کہاں سے",
+          toL: "کہاں تک",
+          whenL: "کب، کس وقت",
+          customL: "راستے کا نام (اپنا لکھا ہوا)",
+          customPh: "مثلاً: Al Wahda Street",
+          boardMorningT: "🚗 آج صبح ڈیوٹی کا راستہ — شارجہ ← دبئی",
+          bestRouteFmt: "بہترین راستہ: {r}",
+          dutyStartDyn: "ڈیوٹی شروع — شارجہ ← دبئی<br />{t} پر {r} سے نکلیں",
+          dutyEndDyn: "ڈیوٹی ختم — دبئی ← شارجہ<br />{r} سے {m} منٹ",
+          boardMorningText: "{t} تک نکلنے پر {r} سے تقریباً {m} منٹ میں وقت پر ڈیوٹی پہنچیں گے۔",
+          tripDirL: "سمت",
           speakText: 'آج رات E11 سے جائیں۔ تقریباً 26 منٹ لگیں گے۔ E311 پر 36 منٹ، E611 پر 46 منٹ۔'
         },
         tl: {
@@ -1183,7 +1412,7 @@
           dayDuty: 'Ngayon ay {d} — araw ng duty 🚗', dayOff: 'Ngayon ay {d} — araw ng pahinga mo 🌿',
           appTagline: 'Mapa, chat at trapiko — lahat sa isang app, kahit walang internet.',
           langLabel: 'Piliin ang iyong wika', yourName: 'Ang iyong pangalan', pinLabel: 'PIN number', enterBtn: 'Pumasok →',
-          featMap: 'Offline na mapa at nabigasyon', featTraffic: 'Trapiko — kusang nagre-record', featChat: 'Mesh chat — hindi kailangan ng internet', featDevices: 'Maghanap ng mga kalapit na device',
+          featMap: 'Offline na mapa at nabigasyon', featTraffic: 'Trapiko — trip log at payo', featChat: 'Mesh chat — hindi kailangan ng internet', featDevices: 'Maghanap ng mga kalapit na device',
           pinNote: 'Nakalimutan ang PIN? Maaari mo itong i-set muli mula sa sarili mong telepono.',
           newsBtn: 'Balita', moreBtn: 'Higit pa', meshOn: 'Nandito ang Mesh — hindi pa active · Tingnan',
           qMesh: 'Mesh network', meshTitle: '📡 Mesh network',
@@ -1218,14 +1447,14 @@
           bestBadge: 'Pinakamahusay', r1d: 'Pinakamaikling daan · maluwag sa gabi', r2d: 'Gitnang daan · sumisikip sa gabi', r3d: 'Mas mahaba, pero maaasahan sa trapik ng gabi',
           c1: '26 min', c2: '36 min', c3: '46 min',
           adviceTitle: '✅ Payo: dumaan sa {r}', adviceText: 'Mga {m} minuto ang biyahe sa daang ito ngayon. Tingnan ang pinakabagong larawan sa pahina ng Trapiko bago ka umalis.',
-          trafficTitle: '🚗 Trapiko', autoOn: 'Naka-ON ang auto record', autoOff: 'Naka-OFF ang auto record',
-          autoOnText: 'Kapag umaandar ang kotse, kusang ire-record ng GPS ang daan at oras — wala kang kailangang isulat.',
-          autoOffText: 'Habang naka-off, walang trip na kusang mase-save. I-on muli at magsisimula ulit ang pagre-record.',
+          trafficTitle: '🚗 Trapiko', autoTitle: 'GPS auto record — hindi pa active',
+          autoText: 'Placeholder lang ang switch na ito — hindi pa gumagana ang awtomatikong pagre-record ng GPS; darating ito sa susunod na hakbang. Sa ngayon, idagdag ang iyong mga trip nang manu-mano sa Trip Log sa ibaba.',
+          autoSoon: 'Hindi pa active — darating ang GPS auto record sa susunod na hakbang. Sa ngayon, magdagdag ng mga trip nang manu-mano sa Trip Log.',
           chartH: 'Gaano katagal sa bawat daan ng 10 PM', chartCap: 'Padron ng tatlong malalaking daan (minuto) — mula sa kalkulasyon ng iyong Traffic Agent', chartAxis: 'Habang humahaba ang bar, mas matagal',
           eveningH: '🕕 Ibang larawan ang 6 PM',
-          eveningP: 'Sa rush hour, maaaring umabot ng mga 90 minuto ang E11 — mas mabuting piliin ang E611 (mga 55 minuto). Aling araw, anong oras, saan pinakamatindi ang trapik — habang dumarami ang mga auto record, mas magiging tumpak ang larawang ito gamit ang sarili mong data.',
+          eveningP: 'Sa rush hour, maaaring umabot ng mga 90 minuto ang E11 — mas mabuting piliin ang E611 (mga 55 minuto). Aling araw, anong oras, saan pinakamatindi ang trapik — habang dumarami ang mga trip na manu-mano mong idinaragdag sa Trip Log, mas magiging tumpak ang larawang ito gamit ang sarili mong data.',
           myRoads: 'Aking Mga Daan (My Roads)',
-          myRoadsEmpty: 'Wala pang naitalang trip. Magmaneho ka lang — bawat daang dadaanan mo, ilang trip at ang average na minuto ay kusang maiipon dito.',
+          myRoadsEmpty: 'Wala pang naidagdag na trip. Wala pang GPS auto record — magdagdag ng trip nang manu-mano sa Trip Log sa ibaba, at lalabas dito ang buod ayon sa daan (ilang trip, average na minuto).',
           manualH: '✍️ Magdagdag ng trip nang mano-mano (para sa pagsubok)', routeLabel: 'Daan', otherRoute: 'Ibang daan (ako ang nagmaneho)',
           minsLabel: 'Ilang minuto ang inabot', minsPh: 'hal. 30', addTrip: 'Idagdag ang trip',
           manualNote: 'Trip na idinagdag nang mano-mano', tripsRec: '{n} trip ang naitala', avg: 'Average na {m} minuto',
@@ -1241,6 +1470,36 @@
           dutyEndLabel: 'Tapos ng duty', dutyEndVal: '12:00 AM', offLabel: 'Lingguhang araw ng pahinga', offVal: 'Linggo',
           homeLabel: 'Bahay', myRoadsLink: 'Aking mga daan at trip', seeLink: 'Tingnan →', logout: 'Mag-log out',
           navHome: 'Home', navMap: 'Mapa', navTraffic: 'Trapiko', navChat: 'Chat', navDevices: 'Mga device',
+                    predTitle: "🔮 Hula sa trapiko — kalkulasyon ng Agent",
+          predHint: "Pumili ng direksyon at oras ng alis — pagsasamahin ng Agent ang padron ng trapik at ang sarili mong mga trip at sasabihin kung ilang minuto ang bawat daan.",
+          dirL: "Direksyon",
+          dirSD: "Sharjah → Dubai (papunta sa duty)",
+          dirDS: "Dubai → Sharjah (pauwi)",
+          timeL: "Oras ng alis",
+          dateL: "Petsa",
+          calcBtn: "Kalkulahin",
+          leaveTip: "💡 Umalis nang {x} minuto nang mas huli at {y} minuto ang mababawas sa biyahe — luluwag na ang trapik noon.",
+          arriveL: "Dating",
+          leaveByL: "Umalis bago mag",
+          persNote: "Hinaluan ng sarili mong {n} trip",
+          patNote: "Mula sa padron lamang",
+          routineTitle: "🕙 Aking routine",
+          homeL: "Lugar ng bahay",
+          workL: "Lugar ng trabaho",
+          offL: "Lingguhang araw ng pahinga",
+          saveBtn: "I-save ang routine",
+          savedOk: "✅ Na-save — mananatili sa teleponong ito",
+          fromL: "Mula sa",
+          toL: "Papunta sa",
+          whenL: "Petsa at oras",
+          customL: "Pangalan ng daan (sarili mong sulat)",
+          customPh: "hal. Al Wahda Street",
+          boardMorningT: "🚗 Ngayong umaga, papunta sa duty — Sharjah → Dubai",
+          bestRouteFmt: "Pinakamahusay na ruta: {r}",
+          dutyStartDyn: "Simula ng duty — Sharjah → Dubai<br />Umalis ng {t} sa {r}",
+          dutyEndDyn: "Tapos ng duty — Dubai → Sharjah<br />{m} minuto sa {r}",
+          boardMorningText: "Umalis bago mag-{t} at makakarating ka sa duty sa oras sa {r} sa loob ng mga {m} minuto.",
+          tripDirL: "Direksyon",
           speakText: 'Dumaan sa E11 ngayong gabi. Mga 26 minuto ang biyahe. 36 minuto ang E311, 46 minuto ang E611.'
         },
         zh: {
@@ -1250,7 +1509,7 @@
           dayDuty: '今天是{d} — 上班日 🚗', dayOff: '今天是{d} — 你的休息日 🌿',
           appTagline: '地图、聊天和交通 — 全在一个应用里，没有网络也能用。',
           langLabel: '选择你的语言', yourName: '你的名字', pinLabel: 'PIN 码', enterBtn: '进入 →',
-          featMap: '离线地图和导航', featTraffic: '交通 — 自动记录', featChat: 'Mesh 聊天 — 无需网络', featDevices: '查找附近的设备',
+          featMap: '离线地图和导航', featTraffic: '交通 — 行程记录与建议', featChat: 'Mesh 聊天 — 无需网络', featDevices: '查找附近的设备',
           pinNote: '忘记 PIN 了？可以在自己的手机上重新设置。',
           newsBtn: '新闻', moreBtn: '更多', meshOn: 'Mesh 已在应用中 — 尚未激活 · 查看',
           qMesh: 'Mesh 网络', meshTitle: '📡 Mesh 网络',
@@ -1285,14 +1544,14 @@
           bestBadge: '最佳', r1d: '最短的道路 · 夜里空旷', r2d: '中间的道路 · 傍晚会变拥挤', r3d: '较长，但在晚高峰拥堵时可靠',
           c1: '26 分钟', c2: '36 分钟', c3: '46 分钟',
           adviceTitle: '✅ 建议：走 {r}', adviceText: '现在这条路大约需要 {m} 分钟。出发前先看一下交通页面的最新情况。',
-          trafficTitle: '🚗 交通', autoOn: '自动记录已开启', autoOff: '自动记录已关闭',
-          autoOnText: '汽车一动，GPS 就会自动记录道路和时间 — 你什么都不用写。',
-          autoOffText: '关闭期间，不会自动保存任何行程。重新开启后就会恢复记录。',
+          trafficTitle: '🚗 交通', autoTitle: 'GPS 自动记录 — 尚未启用',
+          autoText: '这个开关只是一个占位符 — GPS 自动记录尚未运行；它会在后续步骤中推出。目前，请在下方的行程记录中手动添加你的行程。',
+          autoSoon: '尚未启用 — GPS 自动记录将在后续步骤中推出。目前请在行程记录中手动添加行程。',
           chartH: '晚上 10 点每条路需要多久', chartCap: '三条主要道路的规律（分钟） — 来自你的 Traffic Agent 的计算', chartAxis: '条形越长，时间越久',
           eveningH: '🕕 下午 6 点是另一番景象',
-          eveningP: '高峰时段，E11 可能需要大约 90 分钟 — 那时 E611（大约 55 分钟）是更好的选择。哪一天、哪个时间、哪里最堵 — 随着自动记录的积累，这幅图会用你自己的数据变得更准确。',
+          eveningP: '高峰时段，E11 可能需要大约 90 分钟 — 那时 E611（大约 55 分钟）是更好的选择。哪一天、哪个时间、哪里最堵 — 随着你在行程记录中手动添加的行程不断积累，这幅图会用你自己的数据变得更准确。',
           myRoads: '我的道路 (My Roads)',
-          myRoadsEmpty: '还没有记录任何行程。只要开车 — 你开过的每条路、行程次数和平均分钟数都会自动收集到这里。',
+          myRoadsEmpty: '尚未添加任何行程。目前还没有 GPS 自动记录 — 在下方的行程记录中手动添加行程后，这里会显示每条道路的汇总（行程次数、平均分钟数）。',
           manualH: '✍️ 手动添加行程（用于测试）', routeLabel: '道路', otherRoute: '其他道路（我开过的）',
           minsLabel: '花了多少分钟', minsPh: '例如：30', addTrip: '添加行程',
           manualNote: '手动添加的行程', tripsRec: '已记录 {n} 次行程', avg: '平均 {m} 分钟',
@@ -1308,6 +1567,36 @@
           dutyEndLabel: '下班', dutyEndVal: '凌晨 12:00', offLabel: '每周休息日', offVal: '星期日',
           homeLabel: '家', myRoadsLink: '我的道路和行程', seeLink: '查看 →', logout: '退出登录',
           navHome: '首页', navMap: '地图', navTraffic: '交通', navChat: '聊天', navDevices: '设备',
+                    predTitle: "🔮 交通预测 — Agent 的计算",
+          predHint: "选择方向和出发时间 — Agent 会结合拥堵规律和你自己的行程，计算每条路需要多少分钟。",
+          dirL: "方向",
+          dirSD: "Sharjah → Dubai（去上班）",
+          dirDS: "Dubai → Sharjah（回家）",
+          timeL: "出发时间",
+          dateL: "日期",
+          calcBtn: "计算",
+          leaveTip: "💡 晚出发 {x} 分钟，路上可少花 {y} 分钟 — 那时拥堵已经缓解。",
+          arriveL: "到达",
+          leaveByL: "最晚出发",
+          persNote: "结合了你自己的 {n} 次行程",
+          patNote: "仅按规律计算",
+          routineTitle: "🕙 我的日常安排",
+          homeL: "住处区域",
+          workL: "工作区域",
+          offL: "每周休息日",
+          saveBtn: "保存安排",
+          savedOk: "✅ 已保存 — 保存在这部手机上",
+          fromL: "从",
+          toL: "到",
+          whenL: "日期和时间",
+          customL: "道路名称（自己填写）",
+          customPh: "例如：Al Wahda Street",
+          boardMorningT: "🚗 今天早上上班的路 — Sharjah → Dubai",
+          bestRouteFmt: "最佳路线：{r}",
+          dutyStartDyn: "上班开始 — Sharjah → Dubai<br />{t} 走 {r} 出发",
+          dutyEndDyn: "下班 — Dubai → Sharjah<br />走 {r} 需要 {m} 分钟",
+          boardMorningText: "在 {t} 前出发，走 {r} 大约 {m} 分钟即可准时到达。",
+          tripDirL: "方向",
           speakText: '今晚走 E11。大约需要 26 分钟。E311 需要 36 分钟，E611 需要 46 分钟。'
         }
       };
@@ -1323,13 +1612,22 @@
         var currentName = 'জাহিদ';
         var selRoute = 'E11', selMins = '26';
         var inApp = false;
+        function loadRoutine(){
+          var d = { home: 'Al Qasimia, Sharjah', work: 'Dubai', start: '10:00', end: '00:00', off: 0 };
+          try{
+            var raw = localStorage.getItem('noor_routine_v1');
+            if(raw){ var p = JSON.parse(raw); for(var k in d){ if(p[k] != null) d[k] = p[k]; } }
+          }catch(e){}
+          return d;
+        }
+        var routine = loadRoutine();
 
         function renderDayLine(){
           var days = I18N[curLang].days;
           var dow = new Date().getDay();
           var line = document.getElementById('dayLine');
           if(line){
-            line.textContent = fmt(dow === 0 ? T('dayOff') : T('dayDuty'), { d: days[dow] });
+            line.textContent = fmt(dow === routine.off ? T('dayOff') : T('dayDuty'), { d: days[dow] });
           }
         }
         function renderGreeting(){
@@ -1355,6 +1653,7 @@
           renderAdvice();
           renderAuto();
           renderTrips();
+          if(typeof refreshAgent === 'function') refreshAgent();
           renderUserPosts();
           if(newsLoaded) loadNews();
         }
@@ -1503,7 +1802,8 @@
         document.getElementById('speakBtn').addEventListener('click', function(){
           if('speechSynthesis' in window){
             window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(T('speakText'));
+            var bt = document.getElementById('boardText');
+            var u = new SpeechSynthesisUtterance(bt && bt.textContent ? bt.textContent : T('speakText'));
             u.lang = T('speech'); u.rate = 0.95;
             window.speechSynthesis.speak(u);
           }
@@ -1521,22 +1821,31 @@
           });
         });
 
-        /* traffic auto-record switch */
-        var autoOn = true;
+        /* traffic GPS auto-record switch — INACTIVE placeholder only.
+           No GPS recording exists yet: the switch never turns on, and
+           tapping it just shows the honest "not yet active" note. */
         function renderAuto(){
           var sw = document.getElementById('autoSwitch');
-          sw.setAttribute('aria-checked', String(autoOn));
-          document.getElementById('autoTitle').textContent = autoOn ? T('autoOn') : T('autoOff');
-          document.getElementById('autoStatus').textContent = autoOn ? T('autoOnText') : T('autoOffText');
+          sw.setAttribute('aria-checked', 'false');
+          document.getElementById('autoTitle').textContent = T('autoTitle');
+          document.getElementById('autoStatus').textContent = T('autoText');
         }
         document.getElementById('autoSwitch').addEventListener('click', function(){
-          autoOn = !autoOn;
-          renderAuto();
+          document.getElementById('autoStatus').textContent = T('autoSoon');
         });
 
         /* trip log + my roads (in-memory) */
-        var tripArr = []; /* {route, mins} */
-        function routeName(v){ return v === '__other' ? T('otherRoute') : v; }
+        var tripArr = [];
+        try{ tripArr = JSON.parse(localStorage.getItem('noor_trips_v1') || '[]'); if(!Array.isArray(tripArr)) tripArr = []; }catch(e){ tripArr = []; }
+        function saveTrips(){ try{ localStorage.setItem('noor_trips_v1', JSON.stringify(tripArr)); }catch(e){} }
+        var ROUTE_NAMES = { E11: 'E11 — Al Ittihad Road', E311: 'E311 — Sheikh Mohammed bin Zayed Rd', E611: 'E611 — Emirates Road' };
+        function routeName(v){ return ROUTE_NAMES[v] || v; }
+        function tripWhenText(tr){
+          if(!tr.when) return T('manualNote');
+          var d = new Date(tr.when);
+          if(isNaN(d.getTime())) return T('manualNote');
+          try{ return d.toLocaleString(T('locale')); }catch(e){ return d.toLocaleString(); }
+        }
         function renderTrips(){
           var tripList = document.getElementById('tripList');
           var roadsList = document.getElementById('myRoadsList');
@@ -1546,15 +1855,16 @@
             var item = document.createElement('div');
             item.className = 'trip-item';
             item.innerHTML = '<span><span class="tt"></span><br /><span class="ts"></span></span><span class="tt"></span>';
-            item.querySelectorAll('.tt')[0].textContent = routeName(tr.route);
-            item.querySelector('.ts').textContent = T('manualNote');
+            item.querySelectorAll('.tt')[0].textContent = tr.routeName || routeName(tr.routeKey || tr.route);
+            item.querySelector('.ts').textContent = (tr.dir === 'SD' ? 'Sharjah → Dubai' : 'Dubai → Sharjah') + ' · ' + tripWhenText(tr);
             item.querySelectorAll('.tt')[1].textContent = tr.mins + ' ' + T('minutes');
             tripList.appendChild(item);
           });
           var agg = {};
           tripArr.forEach(function(tr){
-            if(!agg[tr.route]) agg[tr.route] = { count: 0, total: 0 };
-            agg[tr.route].count++; agg[tr.route].total += tr.mins;
+            var key = tr.routeName || routeName(tr.routeKey || tr.route);
+            if(!agg[key]) agg[key] = { count: 0, total: 0 };
+            agg[key].count++; agg[key].total += tr.mins;
           });
           roadsEmpty.style.display = tripArr.length ? 'none' : '';
           roadsList.innerHTML = '';
@@ -1563,19 +1873,35 @@
             var row = document.createElement('div');
             row.className = 'trip-item';
             row.innerHTML = '<span><span class="tt"></span><br /><span class="ts"></span></span><span class="tt"></span>';
-            row.querySelectorAll('.tt')[0].textContent = routeName(r);
+            row.querySelectorAll('.tt')[0].textContent = r;
             row.querySelector('.ts').textContent = fmt(T('tripsRec'), { n: d.count });
             row.querySelectorAll('.tt')[1].textContent = fmt(T('avg'), { m: Math.round(d.total / d.count) });
             roadsList.appendChild(row);
           });
         }
+        document.getElementById('tripRoute').addEventListener('change', function(){
+          document.getElementById('customRoadWrap').style.display = this.value === '__other' ? '' : 'none';
+        });
         document.getElementById('addTripBtn').addEventListener('click', function(){
-          var route = document.getElementById('tripRoute').value;
+          var sel = document.getElementById('tripRoute').value;
           var mins = parseInt(document.getElementById('tripMins').value, 10);
           if(!mins || mins < 1){ document.getElementById('tripMins').focus(); return; }
-          tripArr.push({ route: route, mins: mins });
+          var custom = document.getElementById('tripCustom').value.trim();
+          if(sel === '__other' && !custom){ document.getElementById('tripCustom').focus(); return; }
+          var whenVal = document.getElementById('tripWhen').value;
+          tripArr.push({
+            routeKey: sel === '__other' ? 'custom' : sel,
+            routeName: sel === '__other' ? custom : ROUTE_NAMES[sel],
+            dir: document.getElementById('tripDir').value,
+            from: document.getElementById('tripFrom').value.trim(),
+            to: document.getElementById('tripTo').value.trim(),
+            when: whenVal ? new Date(whenVal).toISOString() : new Date().toISOString(),
+            mins: mins
+          });
+          saveTrips();
           document.getElementById('tripMins').value = '';
           renderTrips();
+          if(typeof refreshAgent === 'function') refreshAgent();
         });
 
         /* chat */
@@ -1793,10 +2119,282 @@
         }
         document.getElementById('newsRefresh').addEventListener('click', loadNews);
 
+
+        /* ================= TRAFFIC AGENT — the brain, on-device =================
+           Same model as the desktop Traffic Agent:
+           - free-flow minutes E11=25, E311=35, E611=45
+           - hourly jam pattern per route & direction (keypoint factors)
+           - morning Sharjah->Dubai peak 06:30-09:30, evening Dubai->Sharjah
+             peak 17:00-20:30, Friday lighter, Sat/Sun much lighter,
+             late night free-flow
+           - personal learning: pattern blended with his own trips on the
+             same route+direction+hour — 0 trips = 100% pattern,
+             ~10 trips = ~60% personal weight. All offline. */
+        var FREE_FLOW = { E11: 25, E311: 35, E611: 45 };
+        var KP = {
+          SD: {
+            E11:  [[0,1],[5,1.02],[6,1.15],[6.5,1.5],[7.5,2.5],[8,2.6],[8.5,2.45],[9,2.32],[9.5,1.98],[10,1.55],[11,1.25],[13,1.15],[16,1.2],[17.5,1.45],[19,1.4],[20.5,1.2],[22,1.05],[24,1]],
+            E311: [[0,1],[5,1.02],[6,1.12],[6.5,1.35],[7.5,1.85],[8,1.95],[9,1.8],[9.5,1.6],[10,1.4],[11,1.2],[13,1.12],[16,1.18],[17.5,1.35],[19,1.3],[20.5,1.15],[22,1.03],[24,1]],
+            E611: [[0,1],[5,1.01],[6,1.08],[6.5,1.2],[7.5,1.35],[8,1.38],[9,1.32],[9.5,1.25],[10,1.18],[11,1.12],[13,1.08],[16,1.1],[17.5,1.2],[19,1.18],[20.5,1.08],[22,1.02],[24,1]]
+          },
+          DS: {
+            E11:  [[0,1],[5,1.02],[6.5,1.2],[8,1.3],[9.5,1.22],[11,1.15],[13,1.12],[15,1.25],[16.5,1.7],[17.5,2.6],[18,3.6],[18.5,3.4],[19.5,2.6],[20.5,1.8],[21.5,1.35],[22.5,1.12],[24,1]],
+            E311: [[0,1],[5,1.02],[6.5,1.15],[8,1.25],[9.5,1.18],[11,1.12],[13,1.1],[15,1.2],[16.5,1.5],[17.5,1.85],[18,2.0],[18.5,1.95],[19.5,1.7],[20.5,1.4],[21.5,1.2],[22.5,1.08],[24,1]],
+            E611: [[0,1],[5,1.01],[6.5,1.08],[8,1.12],[9.5,1.1],[11,1.08],[13,1.06],[15,1.1],[16.5,1.18],[17.5,1.24],[18,1.22],[18.5,1.22],[19.5,1.18],[20.5,1.12],[21.5,1.06],[22.5,1.02],[24,1]]
+          }
+        };
+        function factorAt(kp, h){
+          if(h <= kp[0][0]) return kp[0][1];
+          for(var i = 1; i < kp.length; i++){
+            if(h <= kp[i][0]){
+              var h0 = kp[i-1][0], f0 = kp[i-1][1], h1 = kp[i][0], f1 = kp[i][1];
+              return f0 + (f1 - f0) * (h - h0) / (h1 - h0);
+            }
+          }
+          return kp[kp.length - 1][1];
+        }
+        function patternMins(routeKey, dir, date){
+          var h = date.getHours() + date.getMinutes() / 60;
+          var f = factorAt(KP[dir][routeKey], h);
+          var dow = date.getDay();
+          if(dow === 0 || dow === 6){ f = 1 + (f - 1) * 0.15; }       /* weekend: much lighter */
+          else if(dow === 5){ f = 1 + (f - 1) * 0.45; }                 /* Friday: lighter */
+          return FREE_FLOW[routeKey] * f;
+        }
+        function predict(routeKey, dir, date){
+          var pat = patternMins(routeKey, dir, date);
+          var targetH = date.getHours() + date.getMinutes() / 60;
+          var n = 0, total = 0;
+          tripArr.forEach(function(tr){
+            if(tr.routeKey !== routeKey || tr.dir !== dir || !tr.when) return;
+            var d = new Date(tr.when);
+            if(isNaN(d.getTime())) return;
+            var th = d.getHours() + d.getMinutes() / 60;
+            if(Math.abs(th - targetH) <= 2){ n++; total += tr.mins; }
+          });
+          var w = Math.min(0.6, n * 0.06);   /* ~10 trips -> ~60% personal */
+          var mins = pat;
+          if(n > 0){ mins = pat * (1 - w) + (total / n) * w; }
+          return { key: routeKey, mins: Math.round(mins), pattern: Math.round(pat), n: n, w: w };
+        }
+        function predictAll(dir, date){
+          return ['E11','E311','E611'].map(function(k){ return predict(k, dir, date); })
+            .sort(function(a, b){ return a.mins - b.mins; });
+        }
+        function leaveLaterTip(dir, date, bestKey){
+          /* Leaving later, once the peak is draining, can cut the time
+             actually spent driving in the jam by 10+ minutes. */
+          var base = predict(bestKey, dir, date);
+          var offsets = [15, 30, 45, 60, 90];
+          for(var i = 0; i < offsets.length; i++){
+            var later = new Date(date.getTime() + offsets[i] * 60000);
+            var est = predict(bestKey, dir, later);
+            var saving = base.mins - est.mins;
+            if(saving >= 10){ return { x: offsets[i], y: saving }; }
+          }
+          return null;
+        }
+        function pad2(n){ return (n < 10 ? '0' : '') + n; }
+        function fmtClock(date){ return pad2(date.getHours()) + ':' + pad2(date.getMinutes()); }
+        function fmtClock12(hhmm){
+          var p = hhmm.split(':'); var h = parseInt(p[0], 10); var m = p[1] || '00';
+          var ap = h >= 12 ? 'PM' : 'AM'; var h12 = h % 12; if(h12 === 0) h12 = 12;
+          return h12 + ':' + m + ' ' + ap;
+        }
+        function dateAtTime(base, hhmm){
+          var p = hhmm.split(':');
+          var d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), parseInt(p[0], 10), parseInt(p[1] || '0', 10), 0, 0);
+          return d;
+        }
+        function morningPlan(now){
+          var start = dateAtTime(now, routine.start);
+          var best = null;
+          ['E11','E311','E611'].forEach(function(k){
+            var dep = new Date(start.getTime() - patternMins(k, 'SD', start) * 60000);
+            var est = null;
+            for(var i = 0; i < 3; i++){
+              est = predict(k, 'SD', dep);
+              dep = new Date(start.getTime() - est.mins * 60000);
+            }
+            if(!best || dep.getTime() > best.leaveBy.getTime()){ best = { key: k, mins: est.mins, leaveBy: dep }; }
+          });
+          return best;
+        }
+        function nightPlan(now){
+          var end = dateAtTime(now, routine.end);
+          if(end.getTime() <= now.getTime()){ end = new Date(end.getTime() + 24 * 3600000); }
+          var res = predictAll('DS', end);
+          return { date: end, best: res[0], all: res };
+        }
+
+        var agentInited = false;
+        function refreshAgent(){
+          /* routine form + off-day options (localized day names) */
+          var offSel = document.getElementById('rtOff');
+          if(offSel){
+            var cur = offSel.value === '' ? String(routine.off) : offSel.value;
+            offSel.innerHTML = '';
+            I18N[curLang].days.forEach(function(d, i){
+              var o = document.createElement('option');
+              o.value = String(i); o.textContent = d;
+              offSel.appendChild(o);
+            });
+            offSel.value = cur;
+          }
+          if(!agentInited){
+            agentInited = true;
+            document.getElementById('rtHome').value = routine.home;
+            document.getElementById('rtWork').value = routine.work;
+            document.getElementById('rtStart').value = routine.start;
+            document.getElementById('rtEnd').value = routine.end;
+            if(offSel) offSel.value = String(routine.off);
+            var now0 = new Date();
+            document.getElementById('predDate').value = now0.getFullYear() + '-' + pad2(now0.getMonth() + 1) + '-' + pad2(now0.getDate());
+            document.getElementById('predTime').value = fmtClock(now0);
+            document.getElementById('tripWhen').value = now0.getFullYear() + '-' + pad2(now0.getMonth() + 1) + '-' + pad2(now0.getDate()) + 'T' + fmtClock(now0);
+            syncTripFromTo();
+          }
+          /* More page + duty cards reflect the routine */
+          var mh = document.getElementById('moreHome'); if(mh) mh.textContent = routine.home;
+          var ms = document.getElementById('moreDutyStart'); if(ms) ms.textContent = fmtClock12(routine.start);
+          var me = document.getElementById('moreDutyEnd'); if(me) me.textContent = fmtClock12(routine.end);
+          var mo = document.getElementById('moreOff'); if(mo) mo.textContent = I18N[curLang].days[routine.off];
+          document.getElementById('dutyStartTimeEl').textContent = fmtClock12(routine.start);
+          document.getElementById('dutyEndTimeEl').textContent = fmtClock12(routine.end);
+
+          /* Home board from the real clock + weekday */
+          var now = new Date();
+          var startToday = dateAtTime(now, routine.start);
+          var morning = morningPlan(now);
+          var night = nightPlan(now);
+          document.getElementById('dutyStartDynEl').innerHTML = fmt(T('dutyStartDyn'), { t: fmtClock(morning.leaveBy), r: morning.key });
+          document.getElementById('dutyEndDynEl').innerHTML = fmt(T('dutyEndDyn'), { r: night.best.key, m: night.best.mins });
+          var titleEl = document.getElementById('boardTitleEl');
+          var routeEl = document.getElementById('boardRoute');
+          var minsEl = document.getElementById('boardMins');
+          var textEl = document.getElementById('boardText');
+          if(now.getDay() !== routine.off && now.getTime() < startToday.getTime()){
+            titleEl.textContent = T('boardMorningT');
+            routeEl.textContent = fmt(T('bestRouteFmt'), { r: morning.key });
+            minsEl.textContent = morning.mins;
+            textEl.textContent = fmt(T('boardMorningText'), { t: fmtClock(morning.leaveBy), r: morning.key, m: morning.mins });
+          } else {
+            titleEl.textContent = T('boardTitle');
+            routeEl.textContent = fmt(T('bestRouteFmt'), { r: night.best.key });
+            minsEl.textContent = night.best.mins;
+            var others = night.all.slice(1).map(function(r){ return r.key + ' — ' + r.mins; }).join(' · ');
+            textEl.textContent = fmt(T('adviceText'), { m: night.best.mins }) + ' ' + others + '.';
+            var tip0 = leaveLaterTip('DS', night.date, night.best.key);
+            if(tip0){ textEl.textContent += ' ' + fmt(T('leaveTip'), { x: tip0.x, y: tip0.y }); }
+          }
+          /* Map page route options follow tonight's real prediction */
+          var byKey = {};
+          night.all.forEach(function(r){ byKey[r.key] = r; });
+          document.querySelectorAll('.route-opt').forEach(function(opt){
+            var k = opt.getAttribute('data-route');
+            if(!byKey[k]) return;
+            opt.setAttribute('data-mins', String(byKey[k].mins));
+            opt.querySelector('.rm').textContent = byKey[k].mins + ' ' + T('minutes');
+            opt.classList.toggle('sel', k === night.best.key);
+            var old = opt.querySelector('.badge');
+            if(old) old.remove();
+            if(k === night.best.key){
+              var b = document.createElement('span');
+              b.className = 'badge badge-best';
+              b.textContent = T('bestBadge');
+              opt.querySelector('.rn').after(b);
+            }
+            if(k === night.best.key){ selRoute = k; selMins = String(byKey[k].mins); }
+          });
+          renderAdvice();
+          renderPrediction();
+        }
+
+        function renderPrediction(){
+          var dirEl = document.getElementById('predDir');
+          if(!dirEl) return;
+          var dir = dirEl.value || 'DS';
+          var dVal = document.getElementById('predDate').value;
+          var tVal = document.getElementById('predTime').value || '18:00';
+          var dep;
+          if(dVal){
+            var dp = dVal.split('-'), tp = tVal.split(':');
+            dep = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10), parseInt(tp[0] || '0', 10), parseInt(tp[1] || '0', 10), 0, 0);
+          } else { dep = new Date(); }
+          var res = predictAll(dir, dep);
+          var box = document.getElementById('predResults');
+          box.innerHTML = '';
+          res.forEach(function(r, idx){
+            var row = document.createElement('div');
+            row.className = 'route-opt' + (idx === 0 ? ' sel' : '');
+            row.style.cursor = 'default';
+            var arr = new Date(dep.getTime() + r.mins * 60000);
+            row.innerHTML = '<span><span class="rn"></span> <span class="rd"></span><br /><span class="rd"></span></span><span class="rm"></span>';
+            row.querySelector('.rn').textContent = ROUTE_NAMES[r.key];
+            if(idx === 0){
+              var b = document.createElement('span');
+              b.className = 'badge badge-best';
+              b.textContent = T('bestBadge');
+              row.querySelector('.rn').after(b);
+            }
+            var subs = row.querySelectorAll('.rd');
+            subs[0].textContent = T('arriveL') + ' ' + fmtClock(arr);
+            subs[1].textContent = r.n > 0 ? fmt(T('persNote'), { n: r.n }) : T('patNote');
+            row.querySelector('.rm').textContent = r.mins + ' ' + T('minutes');
+            box.appendChild(row);
+          });
+          /* chart mirrors this prediction (fixed road order) */
+          var byKey = {};
+          res.forEach(function(r){ byKey[r.key] = r.mins; });
+          ['E11','E311','E611'].forEach(function(k, i){
+            var bar = document.getElementById('chBar' + (i + 1));
+            var val = document.getElementById('chVal' + (i + 1));
+            if(!bar || !val) return;
+            var w = Math.max(10, Math.min(230, byKey[k] / 100 * 230));
+            bar.setAttribute('width', String(Math.round(w)));
+            val.textContent = byKey[k] + ' ' + T('minutes');
+            if(i === 2){ val.setAttribute('x', '322'); }
+            else { val.setAttribute('x', String(Math.round(86 + w + 8))); }
+          });
+          var tip = leaveLaterTip(dir, dep, res[0].key);
+          var tipEl = document.getElementById('predTip');
+          if(tip){
+            tipEl.textContent = fmt(T('leaveTip'), { x: tip.x, y: tip.y });
+            tipEl.style.display = '';
+          } else { tipEl.style.display = 'none'; }
+        }
+        document.getElementById('predBtn').addEventListener('click', renderPrediction);
+        document.getElementById('predDir').addEventListener('change', renderPrediction);
+
+        function syncTripFromTo(){
+          var dir = document.getElementById('tripDir').value;
+          document.getElementById('tripFrom').value = dir === 'SD' ? routine.home : routine.work;
+          document.getElementById('tripTo').value = dir === 'SD' ? routine.work : routine.home;
+        }
+        document.getElementById('tripDir').addEventListener('change', syncTripFromTo);
+
+        document.getElementById('rtSave').addEventListener('click', function(){
+          routine = {
+            home: document.getElementById('rtHome').value.trim() || routine.home,
+            work: document.getElementById('rtWork').value.trim() || routine.work,
+            start: document.getElementById('rtStart').value || '10:00',
+            end: document.getElementById('rtEnd').value || '00:00',
+            off: parseInt(document.getElementById('rtOff').value, 10) || 0
+          };
+          try{ localStorage.setItem('noor_routine_v1', JSON.stringify(routine)); }catch(e){}
+          var ok = document.getElementById('rtSaved');
+          ok.textContent = T('savedOk');
+          ok.style.display = '';
+          renderDayLine();
+          syncTripFromTo();
+          refreshAgent();
+        });
+
         /* initial render in Bengali */
         renderDayLine();
         renderAdvice();
         renderAuto();
+        refreshAgent();
       })();
     </script>
   </body>
