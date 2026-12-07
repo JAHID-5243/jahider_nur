@@ -7,6 +7,9 @@
     <!-- Needed so the map page can use the phone's GPS location -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Needed for the GPS auto trip-recording foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -27,6 +30,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- GPS auto trip recording (started/stopped from the page via NoorNative) -->
+        <service
+            android:name=".TripRecordService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 
 </manifest>
