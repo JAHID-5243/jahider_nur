@@ -868,6 +868,15 @@
           trafficTitle: '🚗 ট্রাফিক', autoTitle: 'GPS অটো রেকর্ড — এখনো active না',
           autoText: 'এই switch-টা শুধু জায়গা ধরে রেখেছে — GPS দিয়ে নিজে নিজে রেকর্ড এখনো চালু হয়নি, পরের ধাপে আসবে। এখন ট্রিপ যোগ করতে হলে নিচের Trip Log-এ হাতে যোগ করো।',
           autoSoon: 'এখনো active না — GPS অটো রেকর্ড আসবে পরের ধাপে। আপাতত Trip Log-এ হাতে ট্রিপ যোগ করো।',
+          autoTitleOn: 'GPS অটো রেকর্ড — চালু আছে',
+          autoTitleOff: 'GPS অটো রেকর্ড',
+          autoTextOn: 'চালু আছে — গাড়ি চললেই ট্রিপ নিজে নিজে রেকর্ড হবে, তোমাকে কিছু দিতে হবে না। রেকর্ড হওয়া ট্রিপ নিচের Trip Log-এ নিজে নিজে এসে যাবে।',
+          autoTextOff: 'Switch চালু করলেই গাড়ি চলার সময় ট্রিপ নিজে নিজে রেকর্ড হবে — হাতে কিছু দিতে হবে না।',
+          autoStarted: '✅ GPS অটো রেকর্ড চালু হয়েছে — এখন থেকে ট্রিপ নিজে নিজে জমবে।',
+          autoStopped: 'GPS অটো রেকর্ড বন্ধ করা হয়েছে।',
+          autoError: 'GPS অটো রেকর্ড চালু/বন্ধ করা গেল না — আবার চেষ্টা করো।',
+          autoNote: 'GPS অটো রেকর্ডে পাওয়া ট্রিপ',
+          speakFail: '🔊 Voice এখন পাওয়া যাচ্ছে না — লেখা পরামর্শটা দেখে নাও।',
           chartH: 'রাত ১০টায় কোন রাস্তায় কত সময়', chartCap: 'তিনটি বড় রাস্তার প্যাটার্ন (মিনিট) — তোমার Traffic Agent-এর হিসাব থেকে', chartAxis: 'যত লম্বা বার, তত বেশি সময়',
           eveningH: '🕕 সন্ধ্যা ৬টার ছবি আলাদা',
           eveningP: 'ভিড়ের সময়ে E11-তে প্রায় 90 মিনিট লাগতে পারে — তখন E611 (প্রায় 55 মিনিট) ভালো পছন্দ। কোন দিনে, কোন সময়ে, কোথায় জ্যাম বেশি — Trip Log-এ হাতে যোগ করা তোমার ট্রিপ যত জমবে, এই ছবিটা তোমার নিজের ডেটা দিয়ে তত নিখুঁত হবে।',
@@ -965,6 +974,15 @@
           trafficTitle: '🚗 Traffic', autoTitle: 'GPS auto record — not active yet',
           autoText: 'This switch is only a placeholder — automatic GPS recording is not running yet; it comes in a later step. For now, add your trips by hand in the Trip Log below.',
           autoSoon: 'Not active yet — GPS auto record comes in a later step. For now, add trips by hand in the Trip Log.',
+          autoTitleOn: 'GPS auto record — ON',
+          autoTitleOff: 'GPS auto record',
+          autoTextOn: 'On — trips are recorded automatically while you drive; you do not need to enter anything. Recorded trips appear in the Trip Log below by themselves.',
+          autoTextOff: 'Turn the switch on and trips will be recorded automatically while you drive — nothing to enter by hand.',
+          autoStarted: '✅ GPS auto record is on — trips will now be saved automatically.',
+          autoStopped: 'GPS auto record is off.',
+          autoError: 'Could not start/stop GPS auto record — please try again.',
+          autoNote: 'Trip from GPS auto record',
+          speakFail: '🔊 Voice is not available right now — please read the advice on screen.',
           chartH: 'How long on each road at 10 PM', chartCap: 'Pattern of the three big roads (minutes) — from your Traffic Agent’s calculations', chartAxis: 'The longer the bar, the more time',
           eveningH: '🕕 6 PM is a different picture',
           eveningP: 'In the rush, E11 can take about 90 minutes — then E611 (about 55 minutes) is the better choice. Which day, which time, where the jam is worst — as the trips you add by hand in the Trip Log build up, this picture becomes more accurate with your own data.',
@@ -1062,6 +1080,15 @@
           trafficTitle: '🚗 حركة المرور', autoTitle: 'التسجيل التلقائي بـ GPS — غير نشط بعد',
           autoText: 'هذا المفتاح مجرد عنصر نائب — التسجيل التلقائي بـ GPS لا يعمل بعد؛ سيأتي في خطوة لاحقة. في الوقت الحالي، أضف رحلاتك يدويًا في سجل الرحلات في الأسفل.',
           autoSoon: 'غير نشط بعد — التسجيل التلقائي بـ GPS سيأتي في خطوة لاحقة. في الوقت الحالي، أضف الرحلات يدويًا في سجل الرحلات.',
+          autoTitleOn: 'التسجيل التلقائي بـ GPS — يعمل',
+          autoTitleOff: 'التسجيل التلقائي بـ GPS',
+          autoTextOn: 'يعمل — تُسجَّل الرحلات تلقائيًا أثناء القيادة؛ لا تحتاج إلى إدخال أي شيء. تظهر الرحلات المسجلة في سجل الرحلات في الأسفل من تلقاء نفسها.',
+          autoTextOff: 'شغّل المفتاح وستُسجَّل الرحلات تلقائيًا أثناء القيادة — دون إدخال يدوي.',
+          autoStarted: '✅ التسجيل التلقائي بـ GPS يعمل — ستُحفظ الرحلات الآن تلقائيًا.',
+          autoStopped: 'التسجيل التلقائي بـ GPS متوقف.',
+          autoError: 'تعذّر تشغيل/إيقاف التسجيل التلقائي بـ GPS — حاول من جديد.',
+          autoNote: 'رحلة من التسجيل التلقائي بـ GPS',
+          speakFail: '🔊 الصوت غير متاح الآن — اقرأ النصيحة على الشاشة.',
           chartH: 'كم تستغرق كل طريق في 10 مساءً', chartCap: 'نمط الطرق الكبيرة الثلاثة (بالدقائق) — من حسابات وكيل حركة المرور الخاص بك', chartAxis: 'كلما طال الشريط، زاد الوقت',
           eveningH: '🕕 الساعة 6 مساءً صورة مختلفة',
           eveningP: 'في وقت الذروة قد يستغرق E11 حوالي 90 دقيقة — عندها يكون E611 (حوالي 55 دقيقة) هو الخيار الأفضل. أي يوم وأي وقت وأين الزحام الأكبر — كلما تراكمت الرحلات التي تضيفها يدويًا في سجل الرحلات، أصبحت هذه الصورة أدق ببياناتك الخاصة.',
@@ -1159,6 +1186,15 @@
           trafficTitle: '🚗 ट्रैफ़िक', autoTitle: 'GPS ऑटो रिकॉर्ड — अभी active नहीं है',
           autoText: 'यह switch सिर्फ़ एक placeholder है — GPS से अपने आप रिकॉर्ड अभी चालू नहीं है; यह बाद के चरण में आएगा। अभी के लिए, नीचे Trip Log में अपनी ट्रिप हाथ से जोड़ो।',
           autoSoon: 'अभी active नहीं है — GPS ऑटो रिकॉर्ड बाद के चरण में आएगा। अभी के लिए Trip Log में ट्रिप हाथ से जोड़ो।',
+          autoTitleOn: 'GPS ऑटो रिकॉर्ड — चालू है',
+          autoTitleOff: 'GPS ऑटो रिकॉर्ड',
+          autoTextOn: 'चालू है — गाड़ी चलते ही ट्रिप अपने आप रिकॉर्ड होगी; आपको कुछ डालना नहीं पड़ेगा। रिकॉर्ड हुई ट्रिप नीचे Trip Log में अपने आप आ जाएगी।',
+          autoTextOff: 'Switch चालू करते ही गाड़ी चलने पर ट्रिप अपने आप रिकॉर्ड होगी — हाथ से कुछ डालना नहीं पड़ेगा।',
+          autoStarted: '✅ GPS ऑटो रिकॉर्ड चालू हो गया — अब ट्रिप अपने आप जमा होंगी।',
+          autoStopped: 'GPS ऑटो रिकॉर्ड बंद कर दिया गया है।',
+          autoError: 'GPS ऑटो रिकॉर्ड चालू/बंद नहीं हो सका — फिर से कोशिश करो।',
+          autoNote: 'GPS ऑटो रिकॉर्ड से मिली ट्रिप',
+          speakFail: '🔊 Voice अभी उपलब्ध नहीं है — स्क्रीन पर लिखी सलाह पढ़ लो।',
           chartH: 'रात 10 बजे किस रास्ते पर कितना समय', chartCap: 'तीनों बड़े रास्तों का पैटर्न (मिनट) — तुम्हारे Traffic Agent के हिसाब से', chartAxis: 'बार जितना लंबा, समय उतना ज़्यादा',
           eveningH: '🕕 शाम 6 बजे की तस्वीर अलग है',
           eveningP: 'भीड़ के समय E11 पर करीब 90 मिनट लग सकते हैं — तब E611 (करीब 55 मिनट) बेहतर पसंद है। किस दिन, किस समय, कहाँ जाम ज़्यादा — Trip Log में हाथ से जोड़ी गई तुम्हारी ट्रिप जितनी जमा होंगी, यह तस्वीर तुम्हारे अपने डेटा से उतनी सटीक होगी।',
@@ -1256,6 +1292,15 @@
           trafficTitle: '🚗 ട്രാഫിക്', autoTitle: 'GPS ഓട്ടോ റെക്കോർഡ് — ഇതുവരെ active അല്ല',
           autoText: 'ഈ switch വെറും ഒരു placeholder മാത്രമാണ് — GPS വഴി താനേ റെക്കോർഡ് ചെയ്യൽ ഇതുവരെ തുടങ്ങിയിട്ടില്ല; അത് പിന്നീടുള്ള ഘട്ടത്തിൽ വരും. ഇപ്പോൾ നിന്റെ ട്രിപ്പുകൾ താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട് ചേർക്കൂ.',
           autoSoon: 'ഇതുവരെ active അല്ല — GPS ഓട്ടോ റെക്കോർഡ് പിന്നീടുള്ള ഘട്ടത്തിൽ വരും. ഇപ്പോൾ Trip Log-ൽ ട്രിപ്പുകൾ കൈകൊണ്ട് ചേർക്കൂ.',
+          autoTitleOn: 'GPS ഓട്ടോ റെക്കോർഡ് — ഓണാണ്',
+          autoTitleOff: 'GPS ഓട്ടോ റെക്കോർഡ്',
+          autoTextOn: 'ഓണാണ് — വാഹനം ഓടുമ്പോൾ ട്രിപ്പുകൾ താനേ റെക്കോർഡ് ചെയ്യും; നീ ഒന്നും നൽകേണ്ടതില്ല. റെക്കോർഡ് ചെയ്ത ട്രിപ്പുകൾ താഴെയുള്ള Trip Log-ൽ താനേ വരും.',
+          autoTextOff: 'Switch ഓൺ ചെയ്താൽ വാഹനം ഓടുമ്പോൾ ട്രിപ്പുകൾ താനേ റെക്കോർഡ് ചെയ്യും — കൈകൊണ്ട് ഒന്നും നൽകേണ്ടതില്ല.',
+          autoStarted: '✅ GPS ഓട്ടോ റെക്കോർഡ് ഓണായി — ഇനി ട്രിപ്പുകൾ താനേ സേവ് ചെയ്യും.',
+          autoStopped: 'GPS ഓട്ടോ റെക്കോർഡ് ഓഫ് ചെയ്തു.',
+          autoError: 'GPS ഓട്ടോ റെക്കോർഡ് തുടങ്ങാനോ നിർത്താനോ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ.',
+          autoNote: 'GPS ഓട്ടോ റെക്കോർഡിൽ നിന്നുള്ള ട്രിപ്പ്',
+          speakFail: '🔊 Voice ഇപ്പോൾ ലഭ്യമല്ല — സ്ക്രീനിലെ ഉപദേശം വായിക്കൂ.',
           chartH: 'രാത്രി 10 മണിക്ക് ഓരോ വഴിക്കും എത്ര സമയം', chartCap: 'മൂന്ന് വലിയ റോഡുകളുടെ പാറ്റേൺ (മിനിറ്റ്) — നിന്റെ Traffic Agent-ന്റെ കണക്കിൽ നിന്ന്', chartAxis: 'ബാർ നീളം കൂടുന്തോറും സമയം കൂടുതൽ',
           eveningH: '🕕 വൈകുന്നേരം 6 മണിയുടെ ചിത്രം വേറെയാണ്',
           eveningP: 'തിരക്കുള്ള സമയത്ത് E11-ൽ ഏകദേശം 90 മിനിറ്റ് എടുത്തേക്കാം — അപ്പോൾ E611 (ഏകദേശം 55 മിനിറ്റ്) ആണ് നല്ല തിരഞ്ഞെടുപ്പ്. ഏത് ദിവസം, ഏത് സമയം, എവിടെ ജാം കൂടുതൽ — Trip Log-ൽ കൈകൊണ്ട് ചേർക്കുന്ന നിന്റെ ട്രിപ്പുകൾ കൂടിക്കൂടി വരുമ്പോൾ ഈ ചിത്രം നിന്റെ സ്വന്തം ഡാറ്റ കൊണ്ട് കൂടുതൽ കൃത്യമാകും.',
@@ -1353,6 +1398,15 @@
           trafficTitle: '🚗 ٹریفک', autoTitle: 'GPS آٹو ریکارڈ — ابھی active نہیں',
           autoText: 'یہ switch صرف ایک placeholder ہے — GPS سے خود بخود ریکارڈنگ ابھی شروع نہیں ہوئی؛ یہ بعد کے مرحلے میں آئے گی۔ ابھی کے لیے، نیچے Trip Log میں اپنی ٹرپس ہاتھ سے شامل کریں۔',
           autoSoon: 'ابھی active نہیں — GPS آٹو ریکارڈ بعد کے مرحلے میں آئے گا۔ ابھی کے لیے Trip Log میں ٹرپس ہاتھ سے شامل کریں۔',
+          autoTitleOn: 'GPS آٹو ریکارڈ — چالو ہے',
+          autoTitleOff: 'GPS آٹو ریکارڈ',
+          autoTextOn: 'چالو ہے — گاڑی چلتے ہی ٹرپس خود بخود ریکارڈ ہوں گی؛ آپ کو کچھ درج نہیں کرنا پڑے گا۔ ریکارڈ شدہ ٹرپس نیچے Trip Log میں خود آ جائیں گی۔',
+          autoTextOff: 'Switch چالو کرتے ہی گاڑی چلنے پر ٹرپس خود بخود ریکارڈ ہوں گی — ہاتھ سے کچھ درج نہیں کرنا پڑے گا۔',
+          autoStarted: '✅ GPS آٹو ریکارڈ چالو ہو گیا — اب ٹرپس خود بخود محفوظ ہوں گی۔',
+          autoStopped: 'GPS آٹو ریکارڈ بند کر دیا گیا ہے۔',
+          autoError: 'GPS آٹو ریکارڈ چالو/بند نہیں ہو سکا — دوبارہ کوشش کریں۔',
+          autoNote: 'GPS آٹو ریکارڈ سے ملی ٹرپ',
+          speakFail: '🔊 Voice ابھی دستیاب نہیں ہے — اسکرین پر لکھی نصیحت پڑھ لیں۔',
           chartH: 'رات 10 بجے کس راستے پر کتنا وقت', chartCap: 'تینوں بڑے راستوں کا پیٹرن (منٹ) — آپ کے Traffic Agent کے حساب سے', chartAxis: 'بار جتنا لمبا، وقت اتنا زیادہ',
           eveningH: '🕕 شام 6 بجے کی تصویر الگ ہے',
           eveningP: 'رش کے وقت E11 پر تقریباً 90 منٹ لگ سکتے ہیں — تب E611 (تقریباً 55 منٹ) بہتر انتخاب ہے۔ کس دن، کس وقت، کہاں جام زیادہ — Trip Log میں ہاتھ سے شامل کی گئی آپ کی ٹرپس جتنی جمع ہوں گی، یہ تصویر آپ کے اپنے ڈیٹا سے اتنی ہی درست ہو جائے گی۔',
@@ -1450,6 +1504,15 @@
           trafficTitle: '🚗 Trapiko', autoTitle: 'GPS auto record — hindi pa active',
           autoText: 'Placeholder lang ang switch na ito — hindi pa gumagana ang awtomatikong pagre-record ng GPS; darating ito sa susunod na hakbang. Sa ngayon, idagdag ang iyong mga trip nang manu-mano sa Trip Log sa ibaba.',
           autoSoon: 'Hindi pa active — darating ang GPS auto record sa susunod na hakbang. Sa ngayon, magdagdag ng mga trip nang manu-mano sa Trip Log.',
+          autoTitleOn: 'GPS auto record — NAKA-ON',
+          autoTitleOff: 'GPS auto record',
+          autoTextOn: 'Naka-on — awtomatikong mare-record ang mga trip habang nagmamaneho ka; wala kang kailangang ilagay. Ang mga na-record na trip ay kusang lalabas sa Trip Log sa ibaba.',
+          autoTextOff: 'I-on ang switch at awtomatikong mare-record ang mga trip habang nagmamaneho — walang kailangang ilagay nang manu-mano.',
+          autoStarted: '✅ Naka-on na ang GPS auto record — kusang mase-save na ang mga trip.',
+          autoStopped: 'Naka-off ang GPS auto record.',
+          autoError: 'Hindi ma-on/ma-off ang GPS auto record — subukan ulit.',
+          autoNote: 'Trip mula sa GPS auto record',
+          speakFail: '🔊 Hindi available ang voice ngayon — basahin ang payo sa screen.',
           chartH: 'Gaano katagal sa bawat daan ng 10 PM', chartCap: 'Padron ng tatlong malalaking daan (minuto) — mula sa kalkulasyon ng iyong Traffic Agent', chartAxis: 'Habang humahaba ang bar, mas matagal',
           eveningH: '🕕 Ibang larawan ang 6 PM',
           eveningP: 'Sa rush hour, maaaring umabot ng mga 90 minuto ang E11 — mas mabuting piliin ang E611 (mga 55 minuto). Aling araw, anong oras, saan pinakamatindi ang trapik — habang dumarami ang mga trip na manu-mano mong idinaragdag sa Trip Log, mas magiging tumpak ang larawang ito gamit ang sarili mong data.',
@@ -1547,6 +1610,15 @@
           trafficTitle: '🚗 交通', autoTitle: 'GPS 自动记录 — 尚未启用',
           autoText: '这个开关只是一个占位符 — GPS 自动记录尚未运行；它会在后续步骤中推出。目前，请在下方的行程记录中手动添加你的行程。',
           autoSoon: '尚未启用 — GPS 自动记录将在后续步骤中推出。目前请在行程记录中手动添加行程。',
+          autoTitleOn: 'GPS 自动记录 — 已开启',
+          autoTitleOff: 'GPS 自动记录',
+          autoTextOn: '已开启 — 开车时行程会自动记录，你无需输入任何内容。记录的行程会自动出现在下方的行程记录中。',
+          autoTextOff: '打开开关后，开车时行程会自动记录 — 无需手动输入。',
+          autoStarted: '✅ GPS 自动记录已开启 — 行程现在会自动保存。',
+          autoStopped: 'GPS 自动记录已关闭。',
+          autoError: '无法开启/关闭 GPS 自动记录 — 请重试。',
+          autoNote: '来自 GPS 自动记录的行程',
+          speakFail: '🔊 语音目前不可用 — 请阅读屏幕上的建议。',
           chartH: '晚上 10 点每条路需要多久', chartCap: '三条主要道路的规律（分钟） — 来自你的 Traffic Agent 的计算', chartAxis: '条形越长，时间越久',
           eveningH: '🕕 下午 6 点是另一番景象',
           eveningP: '高峰时段，E11 可能需要大约 90 分钟 — 那时 E611（大约 55 分钟）是更好的选择。哪一天、哪个时间、哪里最堵 — 随着你在行程记录中手动添加的行程不断积累，这幅图会用你自己的数据变得更准确。',
@@ -1766,6 +1838,7 @@
           navBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-goto') === name); });
           document.body.classList.toggle('chat-open', name === 'chat');
           if(name === 'map'){ setTimeout(initMap, 30); }
+          if(name === 'traffic' && typeof hasNativeAuto === 'function' && hasNativeAuto()){ renderAuto(); }
           if(name === 'news' && !newsLoaded){ loadNews(); }
           window.scrollTo(0,0);
         }
@@ -1798,16 +1871,151 @@
           window.scrollTo(0,0);
         });
 
-        /* speak recommendation */
-        document.getElementById('speakBtn').addEventListener('click', function(){
-          if('speechSynthesis' in window){
-            window.speechSynthesis.cancel();
-            var bt = document.getElementById('boardText');
-            var u = new SpeechSynthesisUtterance(bt && bt.textContent ? bt.textContent : T('speakText'));
-            u.lang = T('speech'); u.rate = 0.95;
-            window.speechSynthesis.speak(u);
+        /* speak recommendation — robust path.
+           Why it went silent after the agent-brain rewrite: the board text is
+           now rebuilt dynamically, and on many Android phones / WebViews there
+           is NO installed voice for the selected language (e.g. bn-BD). The old
+           handler set u.lang to that language with no voice chosen, and the
+           engine dropped the utterance without a sound and without an error
+           the page could see. This version: try the native bridge first
+           (Android TextToSpeech), otherwise pick a real installed voice —
+           exact language, then same language family, then the default voice —
+           wait briefly for voices to load, retry once with the default
+           language on error, and never let an exception before speak()
+           swallow the tap silently. */
+        var speakRestoreTimer = null;
+        function showSpeakFail(){
+          try{
+            var b = document.getElementById('speakBtn');
+            if(!b) return;
+            b.textContent = T('speakFail');
+            if(speakRestoreTimer) clearTimeout(speakRestoreTimer);
+            speakRestoreTimer = setTimeout(function(){
+              try{ b.textContent = T('speakBtn'); }catch(e){}
+            }, 2600);
+          }catch(e){}
+        }
+        function refreshVoices(){
+          try{
+            if('speechSynthesis' in window && window.speechSynthesis){
+              var v = window.speechSynthesis.getVoices();
+              return v || [];
+            }
+          }catch(e){}
+          return [];
+        }
+        function pickVoice(lang, allowAny){
+          var voices = refreshVoices();
+          if(!voices.length) return null;
+          var want = (lang || '').toLowerCase();
+          var i, v;
+          for(i = 0; i < voices.length; i++){           /* exact language match */
+            v = voices[i];
+            if(v && v.lang && v.lang.toLowerCase() === want) return v;
           }
-        });
+          var fam = want.split('-')[0];
+          if(fam){
+            for(i = 0; i < voices.length; i++){         /* same language family */
+              v = voices[i];
+              if(v && v.lang && v.lang.toLowerCase().split('-')[0] === fam) return v;
+            }
+          }
+          for(i = 0; i < voices.length; i++){           /* the engine's default voice */
+            if(voices[i] && voices[i].default) return voices[i];
+          }
+          /* First attempt: any installed voice beats silence. On the retry,
+             do NOT force a voice from another language family — leave the
+             voice unset so the engine uses its own default for the
+             fallback language instead of repeating the failed voice. */
+          return allowAny ? (voices[0] || null) : null;
+        }
+        if('speechSynthesis' in window){
+          try{
+            refreshVoices();
+            window.speechSynthesis.onvoiceschanged = function(){ refreshVoices(); };
+          }catch(e){}
+        }
+        function speakAdvice(){
+          var text = '';
+          try{
+            var bt = document.getElementById('boardText');
+            text = (bt && bt.textContent) ? bt.textContent.replace(/\s+/g, ' ').trim() : '';
+          }catch(e){ text = ''; }
+          if(!text){ try{ text = T('speakText'); }catch(e){ text = ''; } }
+          if(!text) return;
+          var lang = 'en-US';
+          try{ lang = T('speech') || 'en-US'; }catch(e){}
+
+          /* 1) Native bridge FIRST — the Android wrapper's own TextToSpeech
+                engine speaks even where the WebView has no web voices. */
+          try{
+            if(window.NoorNative && typeof window.NoorNative.speak === 'function'){
+              window.NoorNative.speak(text, lang);
+              return;
+            }
+          }catch(e){ /* native call failed — fall through to web speech */ }
+
+          /* 2) Web speech, guarded end to end. */
+          try{
+            if(!('speechSynthesis' in window) || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined'){
+              showSpeakFail();
+              return;
+            }
+            var synth = window.speechSynthesis;
+            try{ synth.cancel(); }catch(e){}
+            try{ if(synth.paused) synth.resume(); }catch(e){}
+
+            var speakNow = function(isRetry){
+              var u = null;
+              try{ u = new SpeechSynthesisUtterance(text); }catch(e){ showSpeakFail(); return; }
+              var voice = null;
+              try{ voice = pickVoice(isRetry ? 'en-US' : lang, !isRetry); }catch(e){ voice = null; }
+              if(voice){
+                try{ u.voice = voice; }catch(e){}
+                u.lang = (voice && voice.lang) ? voice.lang : (isRetry ? 'en-US' : lang);
+              } else {
+                /* No voice list at all (common in WebViews): still speak with
+                   the language tag — the engine may resolve one itself. */
+                u.lang = isRetry ? 'en-US' : lang;
+              }
+              u.rate = 0.95;
+              u.onerror = function(ev){
+                try{
+                  var err = (ev && ev.error) ? String(ev.error) : '';
+                  if(err === 'canceled' || err === 'interrupted') return;
+                  if(!isRetry){ speakNow(true); }
+                  else { showSpeakFail(); }
+                }catch(e){}
+              };
+              try{ synth.speak(u); }catch(e){
+                if(!isRetry){ speakNow(true); } else { showSpeakFail(); }
+                return;
+              }
+              /* WebView quirk: the queue can sit paused right after cancel(). */
+              try{
+                setTimeout(function(){ try{ if(synth.paused) synth.resume(); }catch(e){} }, 60);
+              }catch(e){}
+            };
+
+            var voices = refreshVoices();
+            if(voices.length){
+              speakNow(false);
+            } else {
+              /* Voices often load asynchronously; wait a moment for them,
+                 then speak regardless so the tap is never lost. */
+              var went = false;
+              var go = function(){
+                if(went) return;
+                went = true;
+                try{ synth.onvoiceschanged = function(){ refreshVoices(); }; }catch(e){}
+                speakNow(false);
+              };
+              try{ synth.onvoiceschanged = function(){ refreshVoices(); go(); }; }catch(e){}
+              setTimeout(go, 350);
+            }
+          }catch(e){ showSpeakFail(); }
+        }
+        document.getElementById('speakBtn').addEventListener('click', speakAdvice);
 
         /* map route selection */
         var routeOpts = document.querySelectorAll('.route-opt');
@@ -1821,17 +2029,55 @@
           });
         });
 
-        /* traffic GPS auto-record switch — INACTIVE placeholder only.
-           No GPS recording exists yet: the switch never turns on, and
-           tapping it just shows the honest "not yet active" note. */
-        function renderAuto(){
+        /* traffic GPS auto-record switch.
+           WITH the native bridge (window.NoorNative from the Android
+           wrapper): the switch really starts/stops GPS recording and shows
+           the real state from isAutoRecording(). WITHOUT the bridge (plain
+           web preview): the honest "not active yet" placeholder, exactly as
+           before — the switch never turns on. */
+        function hasNativeAuto(){
+          try{
+            return !!(window.NoorNative &&
+              typeof window.NoorNative.startAutoRecord === 'function' &&
+              typeof window.NoorNative.stopAutoRecord === 'function' &&
+              typeof window.NoorNative.isAutoRecording === 'function');
+          }catch(e){ return false; }
+        }
+        function nativeIsRecording(){
+          try{ return !!window.NoorNative.isAutoRecording(); }catch(e){ return false; }
+        }
+        function renderAuto(feedbackKey){
           var sw = document.getElementById('autoSwitch');
-          sw.setAttribute('aria-checked', 'false');
-          document.getElementById('autoTitle').textContent = T('autoTitle');
-          document.getElementById('autoStatus').textContent = T('autoText');
+          var titleEl = document.getElementById('autoTitle');
+          var statusEl = document.getElementById('autoStatus');
+          if(!sw || !titleEl || !statusEl) return;
+          if(hasNativeAuto()){
+            var on = nativeIsRecording();
+            sw.setAttribute('aria-checked', on ? 'true' : 'false');
+            sw.setAttribute('aria-label', on ? T('autoTitleOn') : T('autoTitleOff'));
+            titleEl.textContent = on ? T('autoTitleOn') : T('autoTitleOff');
+            statusEl.textContent = feedbackKey ? T(feedbackKey) : (on ? T('autoTextOn') : T('autoTextOff'));
+          } else {
+            sw.setAttribute('aria-checked', 'false');
+            titleEl.textContent = T('autoTitle');
+            statusEl.textContent = feedbackKey ? T(feedbackKey) : T('autoText');
+          }
         }
         document.getElementById('autoSwitch').addEventListener('click', function(){
-          document.getElementById('autoStatus').textContent = T('autoSoon');
+          if(!hasNativeAuto()){
+            document.getElementById('autoStatus').textContent = T('autoSoon');
+            return;
+          }
+          var wasOn = nativeIsRecording();
+          try{
+            if(wasOn){ window.NoorNative.stopAutoRecord(); }
+            else { window.NoorNative.startAutoRecord(); }
+          }catch(e){
+            renderAuto('autoError');
+            return;
+          }
+          var nowOn = nativeIsRecording();
+          renderAuto(nowOn !== wasOn ? (nowOn ? 'autoStarted' : 'autoStopped') : (nowOn ? 'autoTextOn' : 'autoTextOff'));
         });
 
         /* trip log + my roads (in-memory) */
@@ -1840,6 +2086,81 @@
         function saveTrips(){ try{ localStorage.setItem('noor_trips_v1', JSON.stringify(tripArr)); }catch(e){} }
         var ROUTE_NAMES = { E11: 'E11 — Al Ittihad Road', E311: 'E311 — Sheikh Mohammed bin Zayed Rd', E611: 'E611 — Emirates Road' };
         function routeName(v){ return ROUTE_NAMES[v] || v; }
+
+        /* Native GPS auto-record pushes finished trips into the page here.
+           Payload: a JSON string of an array of
+           {road, fromArea, toArea, date, time, minutes}
+           (date "YYYY-MM-DD", time "HH:MM", local time). Trips are merged
+           into the same noor_trips_v1 store the manual Trip Log uses,
+           de-duplicated by date+time+road, then everything re-renders so
+           the agent's predictions learn from them too. */
+        function autoTripKey(dateStr, timeStr, roadId){
+          return (dateStr || '') + '|' + (timeStr || '') + '|' + (roadId || '');
+        }
+        function tripAutoKeyOf(tr){
+          if(tr.autoKey) return tr.autoKey;
+          if(!tr.when) return '';
+          var d = new Date(tr.when);
+          if(isNaN(d.getTime())) return '';
+          var roadId = (tr.routeKey && tr.routeKey !== 'custom') ? tr.routeKey : (tr.routeName || '');
+          return autoTripKey(
+            d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()),
+            pad2(d.getHours()) + ':' + pad2(d.getMinutes()),
+            roadId
+          );
+        }
+        window.NoorOnTrips = function(jsonString){
+          try{
+            var incoming = (typeof jsonString === 'string') ? JSON.parse(jsonString) : jsonString;
+            if(!Array.isArray(incoming) || !incoming.length) return;
+            var seen = {};
+            tripArr.forEach(function(tr){ var k = tripAutoKeyOf(tr); if(k) seen[k] = true; });
+            var added = 0;
+            incoming.forEach(function(t){
+              if(!t) return;
+              var roadRaw = (t.road != null ? String(t.road) : '').trim();
+              var mins = parseInt(t.minutes, 10);
+              if(!roadRaw || !mins || mins < 1) return;
+              var dateStr = (t.date != null ? String(t.date) : '').trim();
+              var timeStr = (t.time != null ? String(t.time) : '').trim();
+              var isHighway = (roadRaw === 'E11' || roadRaw === 'E311' || roadRaw === 'E611');
+              var roadId = isHighway ? roadRaw : roadRaw;
+              var key = autoTripKey(dateStr, timeStr, roadId);
+              if(key && seen[key]) return;
+              if(key) seen[key] = true;
+              var whenDate = null;
+              if(dateStr){
+                whenDate = new Date(dateStr + 'T' + (timeStr || '00:00'));
+                if(isNaN(whenDate.getTime())) whenDate = null;
+              }
+              var fromArea = (t.fromArea != null ? String(t.fromArea) : '').trim();
+              var toArea = (t.toArea != null ? String(t.toArea) : '').trim();
+              var fl = fromArea.toLowerCase(), tl = toArea.toLowerCase();
+              var dir = 'DS';
+              if(fl.indexOf('sharjah') >= 0){ dir = 'SD'; }
+              else if(fl.indexOf('dubai') >= 0){ dir = 'DS'; }
+              else if(tl.indexOf('sharjah') >= 0){ dir = 'DS'; }
+              else if(tl.indexOf('dubai') >= 0){ dir = 'SD'; }
+              tripArr.push({
+                routeKey: isHighway ? roadRaw : 'custom',
+                routeName: isHighway ? ROUTE_NAMES[roadRaw] : roadRaw,
+                dir: dir,
+                from: fromArea,
+                to: toArea,
+                when: whenDate ? whenDate.toISOString() : new Date().toISOString(),
+                mins: mins,
+                source: 'auto',
+                autoKey: key
+              });
+              added++;
+            });
+            if(added > 0){
+              saveTrips();
+              renderTrips();
+              if(typeof refreshAgent === 'function') refreshAgent();
+            }
+          }catch(e){ /* malformed payload from the bridge — ignore it */ }
+        };
         function tripWhenText(tr){
           if(!tr.when) return T('manualNote');
           var d = new Date(tr.when);
@@ -1856,7 +2177,7 @@
             item.className = 'trip-item';
             item.innerHTML = '<span><span class="tt"></span><br /><span class="ts"></span></span><span class="tt"></span>';
             item.querySelectorAll('.tt')[0].textContent = tr.routeName || routeName(tr.routeKey || tr.route);
-            item.querySelector('.ts').textContent = (tr.dir === 'SD' ? 'Sharjah → Dubai' : 'Dubai → Sharjah') + ' · ' + tripWhenText(tr);
+            item.querySelector('.ts').textContent = (tr.dir === 'SD' ? 'Sharjah → Dubai' : 'Dubai → Sharjah') + ' · ' + tripWhenText(tr) + (tr.source === 'auto' ? ' · ' + T('autoNote') : '');
             item.querySelectorAll('.tt')[1].textContent = tr.mins + ' ' + T('minutes');
             tripList.appendChild(item);
           });
