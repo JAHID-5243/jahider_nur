@@ -365,6 +365,9 @@
       .ask-row{display:flex;gap:8px;align-items:center;}
       .ask-row input{flex:1;height:42px;min-height:42px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-size:1rem;font-family:inherit;background:var(--surface);color:var(--ink);}
       .ask-row button{width:42px;height:42px;min-height:42px;border-radius:50%;border:none;flex-shrink:0;background:var(--teal);color:#fff;font-size:1.15rem;line-height:1;cursor:pointer;}
+      .ask-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+      .ask-head h4{margin:0;}
+      .ask-clear{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.9rem;font-family:inherit;cursor:pointer;flex-shrink:0;}
       .chat-bar{
         position:fixed;left:0;right:0;bottom:64px;z-index:40;
         background:var(--bg);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));
@@ -531,7 +534,10 @@
           </div>
 
           <div class="card ask-card">
-            <h4 data-i18n="askTitle">🤖 Agent-কে জিজ্ঞেস করো</h4>
+            <div class="ask-head">
+              <h4 data-i18n="askTitle">🤖 Agent-কে জিজ্ঞেস করো</h4>
+              <button class="ask-clear" type="button" id="askClear" title="চ্যাট মুছো" aria-label="Clear chat">🗑 <span data-i18n="askClear">চ্যাট মুছো</span></button>
+            </div>
             <div class="chat-log" id="askLog"></div>
             <div class="ask-chips">
               <button class="ask-chip" type="button" data-ask="now" data-i18n="chipNow">এখন কোন রাস্তা ভালো?</button>
@@ -1010,6 +1016,8 @@
           askTitle: '🤖 Agent-কে জিজ্ঞেস করো',
           askGreet: 'আমি তোমার ট্রাফিক Agent। রাস্তা নিয়ে যেকোনো প্রশ্ন করো — এখন কোন রাস্তা ভালো, সকালে কখন বের হবে, রাতে ফেরার পথ — আমি তোমার pattern আর নিজের ট্রিপ মিলিয়ে উত্তর দেবো।',
           askPh: 'রাস্তা নিয়ে লেখো…',
+          askClear: 'চ্যাট মুছো',
+          ansCleared: 'চ্যাট মুছে ফেলেছি। নতুন করে প্রশ্ন করো।',
           chipNow: 'এখন কোন রাস্তা ভালো?',
           chipLeave: 'সকালে কখন বের হবো?',
           chipReturn: 'রাতে ফেরার পথ?',
@@ -1148,6 +1156,8 @@
           askTitle: '🤖 Ask the Agent',
           askGreet: 'I am your traffic Agent. Ask me anything about the roads — which road is best now, when to leave in the morning, the way back at night — I answer from the jam pattern blended with your own trips.',
           askPh: 'Ask about the roads…',
+          askClear: 'Clear chat',
+          ansCleared: 'Chat cleared. Ask me something new.',
           chipNow: 'Which road is best now?',
           chipLeave: 'When should I leave in the morning?',
           chipReturn: 'Evening return route?',
@@ -1286,6 +1296,8 @@
           askTitle: '🤖 اسأل الوكيل',
           askGreet: 'أنا وكيل حركة المرور الخاص بك. اسألني عن الطرق — أي طريق الأفضل الآن، متى تغادر صباحًا، وطريق العودة ليلًا — أجيب من نمط الازدحام ممزوجًا برحلاتك.',
           askPh: 'اسأل عن الطرق…',
+          askClear: 'مسح المحادثة',
+          ansCleared: 'تم مسح المحادثة. اسألني شيئًا جديدًا.',
           chipNow: 'ما هو أفضل طريق الآن؟',
           chipLeave: 'متى أغادر في الصباح؟',
           chipReturn: 'طريق العودة في المساء؟',
@@ -1424,6 +1436,8 @@
           askTitle: '🤖 Agent से पूछो',
           askGreet: 'मैं तुम्हारा ट्रैफ़िक Agent हूँ। रास्तों के बारे में कुछ भी पूछो — अभी कौन सा रास्ता सबसे अच्छा है, सुबह कब निकलना है, रात को वापसी का रास्ता — मैं जाम पैटर्न और तुम्हारी अपनी ट्रिप मिलाकर जवाब दूँगा।',
           askPh: 'रास्तों के बारे में लिखो…',
+          askClear: 'चैट साफ़ करो',
+          ansCleared: 'चैट साफ़ कर दी। कुछ नया पूछो।',
           chipNow: 'अभी कौन सा रास्ता सबसे अच्छा है?',
           chipLeave: 'सुबह कब निकलना चाहिए?',
           chipReturn: 'रात को वापसी का रास्ता?',
@@ -1562,6 +1576,8 @@
           askTitle: '🤖 Agent-നോട് ചോദിക്കൂ',
           askGreet: 'ഞാൻ നിന്റെ ട്രാഫിക് Agent ആണ്. റോഡുകളെക്കുറിച്ച് എന്തും ചോദിക്കൂ — ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്, രാവിലെ എപ്പോൾ ഇറങ്ങണം, രാത്രി മടങ്ങാനുള്ള വഴി — ജാം പാറ്റേണും നിന്റെ സ്വന്തം ട്രിപ്പുകളും ചേർത്ത് ഞാൻ മറുപടി തരും.',
           askPh: 'റോഡുകളെക്കുറിച്ച് എഴുതൂ…',
+          askClear: 'ചാറ്റ് മായ്ക്കൂ',
+          ansCleared: 'ചാറ്റ് മായ്ച്ചു. പുതിയത് എന്തെങ്കിലും ചോദിക്കൂ.',
           chipNow: 'ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്?',
           chipLeave: 'രാവിലെ എപ്പോൾ ഇറങ്ങണം?',
           chipReturn: 'രാത്രി മടങ്ങാനുള്ള വഴി?',
@@ -1700,6 +1716,8 @@
           askTitle: '🤖 Agent سے پوچھو',
           askGreet: 'میں تمہارا ٹریفک Agent ہوں۔ راستوں کے بارے میں کچھ بھی پوچھو — ابھی کون سا راستہ سب سے اچھا ہے، صبح کب نکلنا ہے، رات کو واپسی کا راستہ — میں جام پیٹرن اور تمہاری اپنی ٹرپس ملا کر جواب دوں گا۔',
           askPh: 'راستوں کے بارے میں لکھو…',
+          askClear: 'چیٹ صاف کرو',
+          ansCleared: 'چیٹ صاف کر دی۔ کچھ نیا پوچھو۔',
           chipNow: 'ابھی کون سا راستہ سب سے اچھا ہے؟',
           chipLeave: 'صبح کب نکلنا چاہیے؟',
           chipReturn: 'رات کو واپسی کا راستہ؟',
@@ -1838,6 +1856,8 @@
           askTitle: '🤖 Magtanong sa Agent',
           askGreet: 'Ako ang iyong traffic Agent. Magtanong tungkol sa mga kalsada — aling kalsada ang pinakamaganda ngayon, kailan aalis sa umaga, ang daan pauwi sa gabi — sumasagot ako mula sa jam pattern na hinaluan ng sarili mong mga biyahe.',
           askPh: 'Magtanong tungkol sa mga kalsada…',
+          askClear: 'I-clear ang chat',
+          ansCleared: 'Na-clear na ang chat. Magtanong ng bago.',
           chipNow: 'Aling kalsada ang pinakamaganda ngayon?',
           chipLeave: 'Kailan ako aalis sa umaga?',
           chipReturn: 'Daan pauwi sa gabi?',
@@ -1976,6 +1996,8 @@
           askTitle: '🤖 问问 Agent',
           askGreet: '我是你的交通 Agent。关于道路随便问我——现在哪条路最好、早上几点出发、晚上回家的路——我会结合拥堵规律和你自己的行程来回答。',
           askPh: '问问道路情况…',
+          askClear: '清除聊天',
+          ansCleared: '聊天已清除。再问我新的问题吧。',
           chipNow: '现在哪条路最好？',
           chipLeave: '早上几点出发？',
           chipReturn: '晚上回家的路？',
@@ -3339,9 +3361,15 @@
             m: Math.round(worst.avg), n: worst.n
           });
         }
+        var ASK_CLEAR = '\u0001ask-clear';
         function agentAnswer(qRaw, now){
           now = now || new Date();
           var q = askNormDigits(qRaw).toLowerCase();
+          /* clear-chat intent first: "Chat gula delet koro", "delete",
+             "মুছে ফেলো", "clear" — wipe the log instead of answering. */
+          if(/(মুছে|মুছো|ডিলিট|সাফ|delete|delet|muchhe|muche|clear)/.test(q)){
+            return ASK_CLEAR;
+          }
           if(/(worst|jam record|জ্যাম রেকর্ড|খারাপ জ্যাম|বেশি জ্যাম|জ্যাম বেশি|সবচেয়ে.*জ্যাম)/.test(q)){
             return askWorstJam();
           }
@@ -3412,12 +3440,23 @@
           b.appendChild(sp);
           try{ b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }catch(e){}
         }
+        function askClearChat(){
+          askLogEl.innerHTML = '';
+          askAddAgent(T('ansCleared'));
+        }
+        var askClearBtn = document.getElementById('askClear');
+        if(askClearBtn){
+          askClearBtn.title = T('askClear');
+          askClearBtn.setAttribute('aria-label', T('askClear'));
+          askClearBtn.addEventListener('click', askClearChat);
+        }
         function askSubmit(){
           var q = (askInputEl.value || '').trim();
           if(!q) return;
           askAddBubble(q, 'me');
           askInputEl.value = '';
           var ans = agentAnswer(q, new Date());
+          if(ans === ASK_CLEAR){ askClearChat(); return; }
           askAddAgent(ans || T('ansUnknown'));
         }
         document.getElementById('askSend').addEventListener('click', askSubmit);
