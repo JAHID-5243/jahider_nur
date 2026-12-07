@@ -10,6 +10,10 @@
     <!-- Needed for the GPS auto trip-recording foreground service -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Needed for the hourly road-situation notifications (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Needed to restore the hourly-alert schedule after a phone reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -36,6 +40,21 @@
             android:name=".TripRecordService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- Hourly road alerts: fired by our own AlarmManager PendingIntent only -->
+        <receiver
+            android:name=".HourlyAlertReceiver"
+            android:exported="false" />
+
+        <!-- Restores the hourly-alert chain after a reboot. BOOT_COMPLETED is a
+             protected broadcast (system-only), so exported=true is safe here. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
