@@ -21,8 +21,8 @@ android {
         applicationId "com.jahid.jahidernur"
         minSdk 24
         targetSdk 34
-        versionCode 7
-        versionName "3.4"
+        versionCode 8
+        versionName "3.5"
     }
 
     buildTypes {
@@ -45,4 +45,6 @@ android {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
+    // NotificationCompat / ContextCompat for the hourly road alerts
+    implementation "androidx.core:core-ktx:1.13.1"
 }
