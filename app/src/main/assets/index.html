@@ -625,6 +625,16 @@
             </div>
           </div>
 
+          <div class="card">
+            <div class="switch-row">
+              <button class="switch" type="button" id="hourlySwitch" role="switch" aria-checked="false" aria-label="Hourly road alerts"></button>
+              <div>
+                <h4 style="margin:0;" id="hourlyTitleEl">⏰ ঘণ্টায় ঘণ্টায় রাস্তার খবর</h4>
+                <p id="hourlyStatus">চালু থাকলে প্রতি ঘণ্টায় ফোনে notification আসবে — এখনকার রাস্তার অবস্থা: সেরা রাস্তা আর কত মিনিট লাগবে। App খুলতে হবে না, Agent নিজে জানিয়ে দেবে।</p>
+              </div>
+            </div>
+          </div>
+
           <div class="card fld">
             <h4 data-i18n="predTitle">🔮 ট্রাফিক পূর্বাভাস — Agent-এর হিসাব</h4>
             <p data-i18n="predHint">দিক আর রওনার সময় বেছে নাও — Agent pattern আর তোমার নিজের ট্রিপ মিলিয়ে হিসাব করে বলবে কোন রাস্তায় কত মিনিট লাগবে।</p>
@@ -967,7 +977,15 @@
           jamLink: 'সব রাস্তার জ্যাম রেকর্ড দেখো →',
           jamWorst: 'সবচেয়ে ধীর',
           jamLatest: 'সর্বশেষ ট্রিপ: {d} · {m} মিনিট',
-          jamNoHours: 'বাকি ঘণ্টাগুলোতে এখনো কোনো রেকর্ড নেই — ওই সময়ে ট্রিপ জমলেই এখানে আসবে।'
+          jamNoHours: 'বাকি ঘণ্টাগুলোতে এখনো কোনো রেকর্ড নেই — ওই সময়ে ট্রিপ জমলেই এখানে আসবে।',
+          hourlyTitle: '⏰ ঘণ্টায় ঘণ্টায় রাস্তার খবর',
+          hourlyTitleOn: '⏰ ঘণ্টায় ঘণ্টায় রাস্তার খবর — চালু আছে',
+          hourlyText: 'চালু থাকলে প্রতি ঘণ্টায় ফোনে notification আসবে — এখনকার রাস্তার অবস্থা: সেরা রাস্তা আর কত মিনিট লাগবে। App খুলতে হবে না, Agent নিজে জানিয়ে দেবে।',
+          hourlyTextOn: 'চালু আছে — প্রতি ঘণ্টায় notification-এ এখনকার রাস্তার অবস্থা (সেরা রাস্তা + মিনিট) আসবে, App না খুললেও।',
+          hourlyWebNote: 'ঘণ্টার খবর শুধু install করা app-এর ভেতরেই কাজ করে — এই web preview-তে notification পাঠানোর ব্যবস্থা নেই।',
+          hourlyStarted: '✅ ঘণ্টায় ঘণ্টায় রাস্তার খবর চালু হয়েছে — প্রতি ঘণ্টায় notification আসবে।',
+          hourlyStopped: 'ঘণ্টায় ঘণ্টায় রাস্তার খবর বন্ধ করা হয়েছে।',
+          hourlyError: 'ঘণ্টার খবর চালু/বন্ধ করা গেল না — আবার চেষ্টা করো।'
         },
         en: {
           locale: 'en-GB', speech: 'en-US',
@@ -1080,7 +1098,15 @@
           jamLink: 'See jam records for all roads →',
           jamWorst: 'Slowest',
           jamLatest: 'Latest trip: {d} · {m} minutes',
-          jamNoHours: 'No records yet for the other hours — they will appear here as trips are recorded at those times.'
+          jamNoHours: 'No records yet for the other hours — they will appear here as trips are recorded at those times.',
+          hourlyTitle: '⏰ Hourly road alerts',
+          hourlyTitleOn: '⏰ Hourly road alerts — ON',
+          hourlyText: 'When on, your phone shows a notification every hour with the current road situation — the best route and how many minutes it takes. No need to open the app; the Agent tells you by itself.',
+          hourlyTextOn: 'On — every hour a notification will show the current road situation (best route + minutes), even if you never open the app.',
+          hourlyWebNote: 'Hourly alerts work only inside the installed app — this web preview has no way to send notifications.',
+          hourlyStarted: '✅ Hourly road alerts are on — a notification will arrive every hour.',
+          hourlyStopped: 'Hourly road alerts are off.',
+          hourlyError: 'Could not turn hourly alerts on/off — please try again.'
         },
         ar: {
           locale: 'ar-AE', speech: 'ar-AE',
@@ -1193,7 +1219,15 @@
           jamLink: 'شاهد سجلات الزحام لكل الطرق ←',
           jamWorst: 'الأبطأ',
           jamLatest: 'أحدث رحلة: {d} · {m} دقيقة',
-          jamNoHours: 'لا سجلات بعد للساعات الأخرى — ستظهر هنا كلما سُجّلت رحلات في تلك الأوقات.'
+          jamNoHours: 'لا سجلات بعد للساعات الأخرى — ستظهر هنا كلما سُجّلت رحلات في تلك الأوقات.',
+          hourlyTitle: '⏰ أخبار الطريق كل ساعة',
+          hourlyTitleOn: '⏰ أخبار الطريق كل ساعة — تعمل',
+          hourlyText: 'عند التشغيل، يظهر إشعار على هاتفك كل ساعة بحالة الطريق الحالية — أفضل طريق وكم دقيقة يستغرق. لا حاجة لفتح التطبيق؛ الوكيل يخبرك بنفسه.',
+          hourlyTextOn: 'تعمل — كل ساعة سيصلك إشعار بحالة الطريق الحالية (أفضل طريق + الدقائق)، حتى لو لم تفتح التطبيق أبدًا.',
+          hourlyWebNote: 'تعمل تنبيهات الساعة فقط داخل التطبيق المثبّت — هذه المعاينة على الويب لا تستطيع إرسال إشعارات.',
+          hourlyStarted: '✅ تنبيهات الطريق كل ساعة تعمل الآن — سيصلك إشعار كل ساعة.',
+          hourlyStopped: 'تم إيقاف تنبيهات الطريق كل ساعة.',
+          hourlyError: 'تعذّر تشغيل/إيقاف تنبيهات الساعة — حاول مرة أخرى.'
         },
         hi: {
           locale: 'hi-IN', speech: 'hi-IN',
@@ -1306,7 +1340,15 @@
           jamLink: 'सभी रास्तों के जाम रिकॉर्ड देखो →',
           jamWorst: 'सबसे धीमा',
           jamLatest: 'सबसे ताज़ा ट्रिप: {d} · {m} मिनट',
-          jamNoHours: 'बाकी घंटों के लिए अभी कोई रिकॉर्ड नहीं है — उन समयों पर ट्रिप जमा होते ही यहाँ आएगा।'
+          jamNoHours: 'बाकी घंटों के लिए अभी कोई रिकॉर्ड नहीं है — उन समयों पर ट्रिप जमा होते ही यहाँ आएगा।',
+          hourlyTitle: '⏰ हर घंटे सड़क की खबर',
+          hourlyTitleOn: '⏰ हर घंटे सड़क की खबर — चालू है',
+          hourlyText: 'चालू रहने पर हर घंटे फोन पर notification आएगा — अभी की सड़क की स्थिति: सबसे अच्छा रास्ता और कितने मिनट लगेंगे। App खोलने की ज़रूरत नहीं, Agent खुद बता देगा।',
+          hourlyTextOn: 'चालू है — हर घंटे notification में अभी की सड़क की स्थिति (सबसे अच्छा रास्ता + मिनट) आएगी, App न खोलो तब भी।',
+          hourlyWebNote: 'घंटे की खबर सिर्फ install किए गए app के अंदर ही काम करती है — इस web preview में notification भेजने की व्यवस्था नहीं है।',
+          hourlyStarted: '✅ हर घंटे सड़क की खबर चालू हो गई — हर घंटे notification आएगा।',
+          hourlyStopped: 'हर घंटे सड़क की खबर बंद कर दी गई।',
+          hourlyError: 'घंटे की खबर चालू/बंद नहीं हो सकी — फिर से कोशिश करो।'
         },
         ml: {
           locale: 'ml-IN', speech: 'ml-IN',
@@ -1419,7 +1461,15 @@
           jamLink: 'എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ കാണൂ →',
           jamWorst: 'ഏറ്റവും പതുക്കെ',
           jamLatest: 'ഏറ്റവും പുതിയ ട്രിപ്പ്: {d} · {m} മിനിറ്റ്',
-          jamNoHours: 'മറ്റ് മണിക്കൂറുകൾക്ക് ഇതുവരെ റെക്കോർഡില്ല — ആ സമയങ്ങളിൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുമ്പോൾ ഇവിടെ വരും.'
+          jamNoHours: 'മറ്റ് മണിക്കൂറുകൾക്ക് ഇതുവരെ റെക്കോർഡില്ല — ആ സമയങ്ങളിൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുമ്പോൾ ഇവിടെ വരും.',
+          hourlyTitle: '⏰ മണിക്കൂർ തോറും റോഡ് വാർത്ത',
+          hourlyTitleOn: '⏰ മണിക്കൂർ തോറും റോഡ് വാർത്ത — ഓണാണ്',
+          hourlyText: 'ഓണായിരിക്കുമ്പോൾ ഓരോ മണിക്കൂറിലും ഫോണിൽ notification വരും — ഇപ്പോഴത്തെ റോഡ് അവസ്ഥ: ഏറ്റവും നല്ല റൂട്ടും എത്ര മിനിറ്റ് എടുക്കുമെന്നും. App തുറക്കേണ്ടതില്ല, Agent സ്വയം അറിയിക്കും.',
+          hourlyTextOn: 'ഓണാണ് — ഓരോ മണിക്കൂറിലും ഇപ്പോഴത്തെ റോഡ് അവസ്ഥ (ഏറ്റവും നല്ല റൂട്ട് + മിനിറ്റ്) notification-ൽ വരും, App തുറന്നില്ലെങ്കിലും.',
+          hourlyWebNote: 'മണിക്കൂർ അറിയിപ്പുകൾ install ചെയ്ത app-നുള്ളിൽ മാത്രമേ പ്രവർത്തിക്കൂ — ഈ web preview-യിൽ notification അയയ്ക്കാൻ സംവിധാനമില്ല.',
+          hourlyStarted: '✅ മണിക്കൂർ തോറും റോഡ് വാർത്ത ഓണായി — ഓരോ മണിക്കൂറിലും notification വരും.',
+          hourlyStopped: 'മണിക്കൂർ തോറും റോഡ് വാർത്ത ഓഫാക്കി.',
+          hourlyError: 'മണിക്കൂർ അറിയിപ്പ് ഓൺ/ഓഫ് ചെയ്യാൻ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ.'
         },
         ur: {
           locale: 'ur-PK', speech: 'ur-PK',
@@ -1532,7 +1582,15 @@
           jamLink: 'تمام راستوں کے جام ریکارڈ دیکھیں ←',
           jamWorst: 'سب سے سست',
           jamLatest: 'تازہ ترین ٹرپ: {d} · {m} منٹ',
-          jamNoHours: 'باقی گھنٹوں کے لیے ابھی کوئی ریکارڈ نہیں ہے — ان اوقات میں ٹرپیں ریکارڈ ہوتے ہی یہاں آ جائے گا۔'
+          jamNoHours: 'باقی گھنٹوں کے لیے ابھی کوئی ریکارڈ نہیں ہے — ان اوقات میں ٹرپیں ریکارڈ ہوتے ہی یہاں آ جائے گا۔',
+          hourlyTitle: '⏰ ہر گھنٹے سڑک کی خبر',
+          hourlyTitleOn: '⏰ ہر گھنٹے سڑک کی خبر — چالو ہے',
+          hourlyText: 'چالو ہونے پر ہر گھنٹے فون پر notification آئے گا — ابھی کی سڑک کی صورتحال: بہترین راستہ اور کتنے منٹ لگیں گے۔ App کھولنے کی ضرورت نہیں، Agent خود بتا دے گا۔',
+          hourlyTextOn: 'چالو ہے — ہر گھنٹے notification میں ابھی کی سڑک کی صورتحال (بہترین راستہ + منٹ) آئے گی، App نہ کھولو تب بھی۔',
+          hourlyWebNote: 'گھنٹے کی خبر صرف install شدہ app کے اندر ہی کام کرتی ہے — اس web preview میں notification بھیجنے کا انتظام نہیں ہے۔',
+          hourlyStarted: '✅ ہر گھنٹے سڑک کی خبر چالو ہو گئی — ہر گھنٹے notification آئے گا۔',
+          hourlyStopped: 'ہر گھنٹے سڑک کی خبر بند کر دی گئی۔',
+          hourlyError: 'گھنٹے کی خبر چالو/بند نہیں ہو سکی — دوبارہ کوشش کرو۔'
         },
         tl: {
           locale: 'tl-PH', speech: 'fil-PH',
@@ -1645,7 +1703,15 @@
           jamLink: 'Tingnan ang mga record ng trapik ng lahat ng kalsada →',
           jamWorst: 'Pinakamabagal',
           jamLatest: 'Pinakabagong trip: {d} · {m} minuto',
-          jamNoHours: 'Wala pang record para sa ibang mga oras — lalabas ang mga ito dito habang may na-record na trip sa mga oras na iyon.'
+          jamNoHours: 'Wala pang record para sa ibang mga oras — lalabas ang mga ito dito habang may na-record na trip sa mga oras na iyon.',
+          hourlyTitle: '⏰ Balita sa kalsada bawat oras',
+          hourlyTitleOn: '⏰ Balita sa kalsada bawat oras — NAKA-ON',
+          hourlyText: 'Kapag naka-on, may notification sa phone mo bawat oras na may kasalukuyang sitwasyon ng kalsada — ang pinakamagandang ruta at ilang minuto ang biyahe. Hindi kailangang buksan ang app; ang Agent mismo ang magsasabi.',
+          hourlyTextOn: 'Naka-on — bawat oras may notification na may kasalukuyang sitwasyon ng kalsada (pinakamagandang ruta + minuto), kahit hindi mo buksan ang app.',
+          hourlyWebNote: 'Gumagana lang ang hourly alerts sa loob ng naka-install na app — walang paraan ang web preview na ito para magpadala ng notification.',
+          hourlyStarted: '✅ Naka-on na ang balita sa kalsada bawat oras — may notification na darating bawat oras.',
+          hourlyStopped: 'Naka-off na ang balita sa kalsada bawat oras.',
+          hourlyError: 'Hindi ma-on/off ang hourly alerts — pakisubukang muli.'
         },
         zh: {
           locale: 'zh-CN', speech: 'zh-CN',
@@ -1758,7 +1824,15 @@
           jamLink: '查看所有道路的拥堵记录 →',
           jamWorst: '最慢',
           jamLatest: '最近一次行程：{d} · {m} 分钟',
-          jamNoHours: '其他时段暂无记录——在那些时段记录行程后就会显示在这里。'
+          jamNoHours: '其他时段暂无记录——在那些时段记录行程后就会显示在这里。',
+          hourlyTitle: '⏰ 每小时路况提醒',
+          hourlyTitleOn: '⏰ 每小时路况提醒——已开启',
+          hourlyText: '开启后，手机每小时会弹出一条通知，显示当前路况——最佳路线和需要多少分钟。无需打开应用，Agent 会自己通知你。',
+          hourlyTextOn: '已开启——每小时都会有一条通知显示当前路况（最佳路线＋分钟），即使你不打开应用。',
+          hourlyWebNote: '每小时提醒只能在已安装的应用内使用——此网页预览无法发送通知。',
+          hourlyStarted: '✅ 每小时路况提醒已开启——每小时都会收到一条通知。',
+          hourlyStopped: '每小时路况提醒已关闭。',
+          hourlyError: '无法开启/关闭每小时提醒——请重试。'
         }
       };
       var curLang = 'bn';
@@ -1813,6 +1887,7 @@
           if(inApp) renderGreeting();
           renderAdvice();
           renderAuto();
+          renderHourly();
           renderTrips();
           if(typeof refreshAgent === 'function') refreshAgent();
           renderUserPosts();
@@ -2167,6 +2242,77 @@
           }
           var nowOn = nativeIsRecording();
           renderAuto(nowOn !== wasOn ? (nowOn ? 'autoStarted' : 'autoStopped') : (nowOn ? 'autoTextOn' : 'autoTextOff'));
+        });
+
+        /* Hourly road alerts — the agent informs the user every hour by
+           phone notification, without the app being opened.
+           WITH the native bridge: the switch calls
+           NoorNative.setHourlyAlerts(true/false) and shows the real state
+           from NoorNative.isHourlyAlerts() when that exists. The native
+           side also needs the duty routine, pushed via
+           NoorNative.setRoutine(json) on page load and on every save.
+           WITHOUT the bridge (plain web preview): notifications cannot be
+           sent at all, so the switch stays off and the status line says
+           honestly that alerts work inside the installed app only. */
+        var hourlyState = false;
+        function hasNativeHourly(){
+          try{
+            return !!(window.NoorNative &&
+              typeof window.NoorNative.setHourlyAlerts === 'function');
+          }catch(e){ return false; }
+        }
+        function nativeHourlyOn(){
+          try{
+            if(window.NoorNative && typeof window.NoorNative.isHourlyAlerts === 'function'){
+              return !!window.NoorNative.isHourlyAlerts();
+            }
+          }catch(e){}
+          return hourlyState;
+        }
+        function pushRoutineToNative(){
+          try{
+            if(window.NoorNative && typeof window.NoorNative.setRoutine === 'function'){
+              window.NoorNative.setRoutine(JSON.stringify({
+                dutyStart: routine.start,
+                dutyEnd: routine.end,
+                offDay: routine.off
+              }));
+            }
+          }catch(e){}
+        }
+        function renderHourly(feedbackKey){
+          var sw = document.getElementById('hourlySwitch');
+          var titleEl = document.getElementById('hourlyTitleEl');
+          var statusEl = document.getElementById('hourlyStatus');
+          if(!sw || !titleEl || !statusEl) return;
+          if(hasNativeHourly()){
+            var on = nativeHourlyOn();
+            sw.setAttribute('aria-checked', on ? 'true' : 'false');
+            sw.setAttribute('aria-label', on ? T('hourlyTitleOn') : T('hourlyTitle'));
+            titleEl.textContent = on ? T('hourlyTitleOn') : T('hourlyTitle');
+            statusEl.textContent = feedbackKey ? T(feedbackKey) : (on ? T('hourlyTextOn') : T('hourlyText'));
+          } else {
+            sw.setAttribute('aria-checked', 'false');
+            sw.setAttribute('aria-label', T('hourlyTitle'));
+            titleEl.textContent = T('hourlyTitle');
+            statusEl.textContent = feedbackKey ? T(feedbackKey) : T('hourlyWebNote');
+          }
+        }
+        document.getElementById('hourlySwitch').addEventListener('click', function(){
+          if(!hasNativeHourly()){
+            document.getElementById('hourlyStatus').textContent = T('hourlyWebNote');
+            return;
+          }
+          var wasOn = nativeHourlyOn();
+          try{
+            window.NoorNative.setHourlyAlerts(!wasOn);
+            hourlyState = !wasOn;
+          }catch(e){
+            renderHourly('hourlyError');
+            return;
+          }
+          var nowOn = nativeHourlyOn();
+          renderHourly(nowOn !== wasOn ? (nowOn ? 'hourlyStarted' : 'hourlyStopped') : (nowOn ? 'hourlyTextOn' : 'hourlyText'));
         });
 
         /* trip log + my roads (in-memory) */
@@ -2901,6 +3047,7 @@
             off: parseInt(document.getElementById('rtOff').value, 10) || 0
           };
           try{ localStorage.setItem('noor_routine_v1', JSON.stringify(routine)); }catch(e){}
+          pushRoutineToNative();
           var ok = document.getElementById('rtSaved');
           ok.textContent = T('savedOk');
           ok.style.display = '';
@@ -2913,6 +3060,8 @@
         renderDayLine();
         renderAdvice();
         renderAuto();
+        renderHourly();
+        pushRoutineToNative();
         refreshAgent();
       })();
     </script>
