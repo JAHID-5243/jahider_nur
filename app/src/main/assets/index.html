@@ -358,6 +358,13 @@
       }
       .bubble.me{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:6px;}
       .bubble.sys{align-self:center;background:var(--amber-soft);color:var(--ink);font-size:.95rem;text-align:center;max-width:94%;}
+      .bubble.bot{align-self:flex-start;background:var(--surface2);color:var(--ink);border-bottom-left-radius:6px;}
+      .bubble .spk{margin-top:7px;border:none;background:var(--teal);color:#fff;border-radius:999px;padding:4px 13px;font-size:.95rem;font-family:inherit;cursor:pointer;}
+      .ask-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px;}
+      .ask-chip{border:2px solid var(--teal);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:.98rem;font-family:inherit;cursor:pointer;}
+      .ask-row{display:flex;gap:8px;align-items:center;}
+      .ask-row input{flex:1;height:42px;min-height:42px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-size:1rem;font-family:inherit;background:var(--surface);color:var(--ink);}
+      .ask-row button{width:42px;height:42px;min-height:42px;border-radius:50%;border:none;flex-shrink:0;background:var(--teal);color:#fff;font-size:1.15rem;line-height:1;cursor:pointer;}
       .chat-bar{
         position:fixed;left:0;right:0;bottom:64px;z-index:40;
         background:var(--bg);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));
@@ -520,6 +527,20 @@
             <div class="duty-card">
               <div class="t" id="dutyEndTimeEl">12:00 AM</div>
               <div class="l" id="dutyEndDynEl" data-i18n-html="dutyEndL">ডিউটি শেষ — Dubai → Sharjah<br />E11 দিয়ে 26 মিনিট</div>
+            </div>
+          </div>
+
+          <div class="card ask-card">
+            <h4 data-i18n="askTitle">🤖 Agent-কে জিজ্ঞেস করো</h4>
+            <div class="chat-log" id="askLog"></div>
+            <div class="ask-chips">
+              <button class="ask-chip" type="button" data-ask="now" data-i18n="chipNow">এখন কোন রাস্তা ভালো?</button>
+              <button class="ask-chip" type="button" data-ask="leave" data-i18n="chipLeave">সকালে কখন বের হবো?</button>
+              <button class="ask-chip" type="button" data-ask="return" data-i18n="chipReturn">রাতে ফেরার পথ?</button>
+            </div>
+            <div class="ask-row">
+              <input id="askInput" type="text" data-i18n-ph="askPh" placeholder="রাস্তা নিয়ে লেখো…" aria-label="Ask the agent" />
+              <button type="button" id="askSend" aria-label="Send">➤</button>
             </div>
           </div>
 
@@ -985,7 +1006,24 @@
           hourlyWebNote: 'ঘণ্টার খবর শুধু install করা app-এর ভেতরেই কাজ করে — এই web preview-তে notification পাঠানোর ব্যবস্থা নেই।',
           hourlyStarted: '✅ ঘণ্টায় ঘণ্টায় রাস্তার খবর চালু হয়েছে — প্রতি ঘণ্টায় notification আসবে।',
           hourlyStopped: 'ঘণ্টায় ঘণ্টায় রাস্তার খবর বন্ধ করা হয়েছে।',
-          hourlyError: 'ঘণ্টার খবর চালু/বন্ধ করা গেল না — আবার চেষ্টা করো।'
+          hourlyError: 'ঘণ্টার খবর চালু/বন্ধ করা গেল না — আবার চেষ্টা করো।',
+          askTitle: '🤖 Agent-কে জিজ্ঞেস করো',
+          askGreet: 'আমি তোমার ট্রাফিক Agent। রাস্তা নিয়ে যেকোনো প্রশ্ন করো — এখন কোন রাস্তা ভালো, সকালে কখন বের হবে, রাতে ফেরার পথ — আমি তোমার pattern আর নিজের ট্রিপ মিলিয়ে উত্তর দেবো।',
+          askPh: 'রাস্তা নিয়ে লেখো…',
+          chipNow: 'এখন কোন রাস্তা ভালো?',
+          chipLeave: 'সকালে কখন বের হবো?',
+          chipReturn: 'রাতে ফেরার পথ?',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — এখন সেরা রাস্তা {r}, প্রায় {m} মিনিট। বাকিগুলো: {o}',
+          ansAt: '{dir} — {t}-এ সেরা রাস্তা {r}, প্রায় {m} মিনিট। বাকিগুলো: {o}',
+          ansLeave: 'ডিউটি {s}-এ পৌঁছাতে {r} দিয়ে {t}-এ বের হও — প্রায় {m} মিনিট লাগবে।',
+          ansLeaveT: 'কাল ডিউটি {s}-এ পৌঁছাতে {r} দিয়ে {t}-এ বের হও — প্রায় {m} মিনিট লাগবে।',
+          ansOff: 'আজ {d} — তোমার ছুটির দিন, ডিউটি নেই। তবু রাস্তার কথা জানতে চাইলে জিজ্ঞেস করো।',
+          ansReturn: 'ডিউটি শেষে {t}-এ {dir} — সেরা রাস্তা {r}, প্রায় {m} মিনিট। বাকিগুলো: {o}',
+          ansWorst: 'তোমার রেকর্ডে সবচেয়ে বেশি জ্যাম {road}-এ — {h} সময়ে গড়ে {m} মিনিট লাগে ({n}টা ট্রিপ)।',
+          ansNoRec: 'এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ লগে ট্রিপ যোগ করলে বা GPS-এ রেকর্ড হলে তখন বলতে পারবো কোন রাস্তায় জ্যাম বেশি।',
+          ansUnknown: 'দুঃখিত, এটা বুঝতে পারিনি। নিচের বাটনগুলোর একটা চাপো, বা এভাবে লেখো — “এখন কোন রাস্তা ভালো?”'
         },
         en: {
           locale: 'en-GB', speech: 'en-US',
@@ -1106,7 +1144,24 @@
           hourlyWebNote: 'Hourly alerts work only inside the installed app — this web preview has no way to send notifications.',
           hourlyStarted: '✅ Hourly road alerts are on — a notification will arrive every hour.',
           hourlyStopped: 'Hourly road alerts are off.',
-          hourlyError: 'Could not turn hourly alerts on/off — please try again.'
+          hourlyError: 'Could not turn hourly alerts on/off — please try again.',
+          askTitle: '🤖 Ask the Agent',
+          askGreet: 'I am your traffic Agent. Ask me anything about the roads — which road is best now, when to leave in the morning, the way back at night — I answer from the jam pattern blended with your own trips.',
+          askPh: 'Ask about the roads…',
+          chipNow: 'Which road is best now?',
+          chipLeave: 'When should I leave in the morning?',
+          chipReturn: 'Evening return route?',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — best road now is {r}, about {m} minutes. Others: {o}',
+          ansAt: '{dir} — at {t} the best road is {r}, about {m} minutes. Others: {o}',
+          ansLeave: 'To reach duty at {s}, leave at {t} via {r} — about {m} minutes on the road.',
+          ansLeaveT: 'Tomorrow: to reach duty at {s}, leave at {t} via {r} — about {m} minutes.',
+          ansOff: 'Today is {d} — your off day, no duty. You can still ask me about the roads.',
+          ansReturn: 'After duty at {t}, {dir} — best road {r}, about {m} minutes. Others: {o}',
+          ansWorst: 'From your records, the worst jam is on {road} — around {h} it averages {m} minutes ({n} trips).',
+          ansNoRec: 'No trips recorded yet. Add trips in the Trip Log or let GPS record them, and then I can tell you which road jams the most.',
+          ansUnknown: 'Sorry, I did not understand that. Tap one of the buttons below, or write like this — “Which road is best now?”'
         },
         ar: {
           locale: 'ar-AE', speech: 'ar-AE',
@@ -1227,7 +1282,24 @@
           hourlyWebNote: 'تعمل تنبيهات الساعة فقط داخل التطبيق المثبّت — هذه المعاينة على الويب لا تستطيع إرسال إشعارات.',
           hourlyStarted: '✅ تنبيهات الطريق كل ساعة تعمل الآن — سيصلك إشعار كل ساعة.',
           hourlyStopped: 'تم إيقاف تنبيهات الطريق كل ساعة.',
-          hourlyError: 'تعذّر تشغيل/إيقاف تنبيهات الساعة — حاول مرة أخرى.'
+          hourlyError: 'تعذّر تشغيل/إيقاف تنبيهات الساعة — حاول مرة أخرى.',
+          askTitle: '🤖 اسأل الوكيل',
+          askGreet: 'أنا وكيل حركة المرور الخاص بك. اسألني عن الطرق — أي طريق الأفضل الآن، متى تغادر صباحًا، وطريق العودة ليلًا — أجيب من نمط الازدحام ممزوجًا برحلاتك.',
+          askPh: 'اسأل عن الطرق…',
+          chipNow: 'ما هو أفضل طريق الآن؟',
+          chipLeave: 'متى أغادر في الصباح؟',
+          chipReturn: 'طريق العودة في المساء؟',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — أفضل طريق الآن هو {r}، حوالي {m} دقيقة. الباقي: {o}',
+          ansAt: '{dir} — في {t} أفضل طريق هو {r}، حوالي {m} دقيقة. الباقي: {o}',
+          ansLeave: 'لتصل إلى العمل في {s}، غادر في {t} عبر {r} — حوالي {m} دقيقة في الطريق.',
+          ansLeaveT: 'غدًا: لتصل إلى العمل في {s}، غادر في {t} عبر {r} — حوالي {m} دقيقة.',
+          ansOff: 'اليوم {d} — يوم إجازتك، لا عمل. يمكنك مع ذلك أن تسألني عن الطرق.',
+          ansReturn: 'بعد العمل في {t}، {dir} — أفضل طريق {r}، حوالي {m} دقيقة. الباقي: {o}',
+          ansWorst: 'من سجلاتك، أسوأ ازدحام على {road} — حول {h} بمتوسط {m} دقيقة ({n} رحلة).',
+          ansNoRec: 'لا توجد رحلات مسجلة بعد. أضف رحلات في سجل الرحلات أو دع GPS يسجلها، وبعدها أستطيع أن أخبرك أي طريق يزدحم أكثر.',
+          ansUnknown: 'عذرًا، لم أفهم ذلك. اضغط أحد الأزرار أدناه، أو اكتب هكذا — “ما هو أفضل طريق الآن؟”'
         },
         hi: {
           locale: 'hi-IN', speech: 'hi-IN',
@@ -1348,7 +1420,24 @@
           hourlyWebNote: 'घंटे की खबर सिर्फ install किए गए app के अंदर ही काम करती है — इस web preview में notification भेजने की व्यवस्था नहीं है।',
           hourlyStarted: '✅ हर घंटे सड़क की खबर चालू हो गई — हर घंटे notification आएगा।',
           hourlyStopped: 'हर घंटे सड़क की खबर बंद कर दी गई।',
-          hourlyError: 'घंटे की खबर चालू/बंद नहीं हो सकी — फिर से कोशिश करो।'
+          hourlyError: 'घंटे की खबर चालू/बंद नहीं हो सकी — फिर से कोशिश करो।',
+          askTitle: '🤖 Agent से पूछो',
+          askGreet: 'मैं तुम्हारा ट्रैफ़िक Agent हूँ। रास्तों के बारे में कुछ भी पूछो — अभी कौन सा रास्ता सबसे अच्छा है, सुबह कब निकलना है, रात को वापसी का रास्ता — मैं जाम पैटर्न और तुम्हारी अपनी ट्रिप मिलाकर जवाब दूँगा।',
+          askPh: 'रास्तों के बारे में लिखो…',
+          chipNow: 'अभी कौन सा रास्ता सबसे अच्छा है?',
+          chipLeave: 'सुबह कब निकलना चाहिए?',
+          chipReturn: 'रात को वापसी का रास्ता?',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — अभी सबसे अच्छा रास्ता {r}, लगभग {m} मिनट। बाकी: {o}',
+          ansAt: '{dir} — {t} पर सबसे अच्छा रास्ता {r}, लगभग {m} मिनट। बाकी: {o}',
+          ansLeave: 'ड्यूटी पर {s} तक पहुँचने के लिए {r} से {t} पर निकलो — लगभग {m} मिनट लगेगा।',
+          ansLeaveT: 'कल: ड्यूटी पर {s} तक पहुँचने के लिए {r} से {t} पर निकलो — लगभग {m} मिनट लगेगा।',
+          ansOff: 'आज {d} है — तुम्हारी छुट्टी का दिन, ड्यूटी नहीं है। फिर भी रास्तों के बारे में पूछ सकते हो।',
+          ansReturn: 'ड्यूटी के बाद {t} पर, {dir} — सबसे अच्छा रास्ता {r}, लगभग {m} मिनट। बाकी: {o}',
+          ansWorst: 'तुम्हारे रिकॉर्ड में सबसे ज़्यादा जाम {road} पर है — {h} के आसपास औसत {m} मिनट लगता है ({n} ट्रिप)।',
+          ansNoRec: 'अभी कोई ट्रिप रिकॉर्ड नहीं है। ट्रिप लॉग में ट्रिप जोड़ो या GPS से रिकॉर्ड होने दो, फिर बता पाऊँगा किस रास्ते पर जाम ज़्यादा है।',
+          ansUnknown: 'माफ़ करो, यह समझ नहीं आया। नीचे के बटनों में से एक दबाओ, या ऐसे लिखो — “अभी कौन सा रास्ता सबसे अच्छा है?”'
         },
         ml: {
           locale: 'ml-IN', speech: 'ml-IN',
@@ -1469,7 +1558,24 @@
           hourlyWebNote: 'മണിക്കൂർ അറിയിപ്പുകൾ install ചെയ്ത app-നുള്ളിൽ മാത്രമേ പ്രവർത്തിക്കൂ — ഈ web preview-യിൽ notification അയയ്ക്കാൻ സംവിധാനമില്ല.',
           hourlyStarted: '✅ മണിക്കൂർ തോറും റോഡ് വാർത്ത ഓണായി — ഓരോ മണിക്കൂറിലും notification വരും.',
           hourlyStopped: 'മണിക്കൂർ തോറും റോഡ് വാർത്ത ഓഫാക്കി.',
-          hourlyError: 'മണിക്കൂർ അറിയിപ്പ് ഓൺ/ഓഫ് ചെയ്യാൻ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ.'
+          hourlyError: 'മണിക്കൂർ അറിയിപ്പ് ഓൺ/ഓഫ് ചെയ്യാൻ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ.',
+          askTitle: '🤖 Agent-നോട് ചോദിക്കൂ',
+          askGreet: 'ഞാൻ നിന്റെ ട്രാഫിക് Agent ആണ്. റോഡുകളെക്കുറിച്ച് എന്തും ചോദിക്കൂ — ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്, രാവിലെ എപ്പോൾ ഇറങ്ങണം, രാത്രി മടങ്ങാനുള്ള വഴി — ജാം പാറ്റേണും നിന്റെ സ്വന്തം ട്രിപ്പുകളും ചേർത്ത് ഞാൻ മറുപടി തരും.',
+          askPh: 'റോഡുകളെക്കുറിച്ച് എഴുതൂ…',
+          chipNow: 'ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്?',
+          chipLeave: 'രാവിലെ എപ്പോൾ ഇറങ്ങണം?',
+          chipReturn: 'രാത്രി മടങ്ങാനുള്ള വഴി?',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — ഇപ്പോൾ ഏറ്റവും നല്ല റോഡ് {r}, ഏകദേശം {m} മിനിറ്റ്. ബാക്കി: {o}',
+          ansAt: '{dir} — {t}-ന് ഏറ്റവും നല്ല റോഡ് {r}, ഏകദേശം {m} മിനിറ്റ്. ബാക്കി: {o}',
+          ansLeave: 'ഡ്യൂട്ടിക്ക് {s}-ന് എത്താൻ {r} വഴി {t}-ന് ഇറങ്ങൂ — ഏകദേശം {m} മിനിറ്റ് എടുക്കും.',
+          ansLeaveT: 'നാളെ: ഡ്യൂട്ടിക്ക് {s}-ന് എത്താൻ {r} വഴി {t}-ന് ഇറങ്ങൂ — ഏകദേശം {m} മിനിറ്റ്.',
+          ansOff: 'ഇന്ന് {d} — നിന്റെ അവധി ദിവസം, ഡ്യൂട്ടി ഇല്ല. എന്നാലും റോഡുകളെക്കുറിച്ച് ചോദിക്കാം.',
+          ansReturn: 'ഡ്യൂട്ടി കഴിഞ്ഞ് {t}-ന്, {dir} — ഏറ്റവും നല്ല റോഡ് {r}, ഏകദേശം {m} മിനിറ്റ്. ബാക്കി: {o}',
+          ansWorst: 'നിന്റെ റെക്കോർഡിൽ ഏറ്റവും കൂടുതൽ ജാം {road}-ൽ ആണ് — {h} സമയത്ത് ശരാശരി {m} മിനിറ്റ് ({n} ട്രിപ്പ്).',
+          ansNoRec: 'ഇതുവരെ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്തിട്ടില്ല. ട്രിപ്പ് ലോഗിൽ ട്രിപ്പ് ചേർക്കൂ അല്ലെങ്കിൽ GPS റെക്കോർഡ് ചെയ്യട്ടെ, അപ്പോൾ ഏത് റോഡിലാണ് കൂടുതൽ ജാം എന്ന് പറയാം.',
+          ansUnknown: 'ക്ഷമിക്കൂ, അത് മനസ്സിലായില്ല. താഴെയുള്ള ബട്ടണുകളിൽ ഒന്ന് അമർത്തൂ, അല്ലെങ്കിൽ ഇങ്ങനെ എഴുതൂ — “ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്?”'
         },
         ur: {
           locale: 'ur-PK', speech: 'ur-PK',
@@ -1590,7 +1696,24 @@
           hourlyWebNote: 'گھنٹے کی خبر صرف install شدہ app کے اندر ہی کام کرتی ہے — اس web preview میں notification بھیجنے کا انتظام نہیں ہے۔',
           hourlyStarted: '✅ ہر گھنٹے سڑک کی خبر چالو ہو گئی — ہر گھنٹے notification آئے گا۔',
           hourlyStopped: 'ہر گھنٹے سڑک کی خبر بند کر دی گئی۔',
-          hourlyError: 'گھنٹے کی خبر چالو/بند نہیں ہو سکی — دوبارہ کوشش کرو۔'
+          hourlyError: 'گھنٹے کی خبر چالو/بند نہیں ہو سکی — دوبارہ کوشش کرو۔',
+          askTitle: '🤖 Agent سے پوچھو',
+          askGreet: 'میں تمہارا ٹریفک Agent ہوں۔ راستوں کے بارے میں کچھ بھی پوچھو — ابھی کون سا راستہ سب سے اچھا ہے، صبح کب نکلنا ہے، رات کو واپسی کا راستہ — میں جام پیٹرن اور تمہاری اپنی ٹرپس ملا کر جواب دوں گا۔',
+          askPh: 'راستوں کے بارے میں لکھو…',
+          chipNow: 'ابھی کون سا راستہ سب سے اچھا ہے؟',
+          chipLeave: 'صبح کب نکلنا چاہیے؟',
+          chipReturn: 'رات کو واپسی کا راستہ؟',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — ابھی سب سے اچھا راستہ {r}، تقریباً {m} منٹ۔ باقی: {o}',
+          ansAt: '{dir} — {t} پر سب سے اچھا راستہ {r}، تقریباً {m} منٹ۔ باقی: {o}',
+          ansLeave: 'ڈیوٹی پر {s} تک پہنچنے کے لیے {r} سے {t} پر نکلو — تقریباً {m} منٹ لگے گا۔',
+          ansLeaveT: 'کل: ڈیوٹی پر {s} تک پہنچنے کے لیے {r} سے {t} پر نکلو — تقریباً {m} منٹ لگے گا۔',
+          ansOff: 'آج {d} ہے — تمہاری چھٹی کا دن، ڈیوٹی نہیں۔ پھر بھی راستوں کے بارے میں پوچھ سکتے ہو۔',
+          ansReturn: 'ڈیوٹی کے بعد {t} پر، {dir} — سب سے اچھا راستہ {r}، تقریباً {m} منٹ۔ باقی: {o}',
+          ansWorst: 'تمہارے ریکارڈ میں سب سے زیادہ جام {road} پر ہے — {h} کے آس پاس اوسطاً {m} منٹ لگتا ہے ({n} ٹرپس)۔',
+          ansNoRec: 'ابھی کوئی ٹرپ ریکارڈ نہیں۔ ٹرپ لاگ میں ٹرپ شامل کرو یا GPS سے ریکارڈ ہونے دو، پھر بتا سکوں گا کس راستے پر جام زیادہ ہے۔',
+          ansUnknown: 'معذرت، یہ سمجھ نہیں آیا۔ نیچے کے بٹنوں میں سے ایک دباؤ، یا ایسے لکھو — “ابھی کون سا راستہ سب سے اچھا ہے؟”'
         },
         tl: {
           locale: 'tl-PH', speech: 'fil-PH',
@@ -1711,7 +1834,24 @@
           hourlyWebNote: 'Gumagana lang ang hourly alerts sa loob ng naka-install na app — walang paraan ang web preview na ito para magpadala ng notification.',
           hourlyStarted: '✅ Naka-on na ang balita sa kalsada bawat oras — may notification na darating bawat oras.',
           hourlyStopped: 'Naka-off na ang balita sa kalsada bawat oras.',
-          hourlyError: 'Hindi ma-on/off ang hourly alerts — pakisubukang muli.'
+          hourlyError: 'Hindi ma-on/off ang hourly alerts — pakisubukang muli.',
+          askTitle: '🤖 Magtanong sa Agent',
+          askGreet: 'Ako ang iyong traffic Agent. Magtanong tungkol sa mga kalsada — aling kalsada ang pinakamaganda ngayon, kailan aalis sa umaga, ang daan pauwi sa gabi — sumasagot ako mula sa jam pattern na hinaluan ng sarili mong mga biyahe.',
+          askPh: 'Magtanong tungkol sa mga kalsada…',
+          chipNow: 'Aling kalsada ang pinakamaganda ngayon?',
+          chipLeave: 'Kailan ako aalis sa umaga?',
+          chipReturn: 'Daan pauwi sa gabi?',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — pinakamagandang kalsada ngayon ang {r}, mga {m} minuto. Iba pa: {o}',
+          ansAt: '{dir} — sa {t} ang pinakamagandang kalsada ay {r}, mga {m} minuto. Iba pa: {o}',
+          ansLeave: 'Para makarating sa duty ng {s}, umalis ng {t} via {r} — mga {m} minuto sa daan.',
+          ansLeaveT: 'Bukas: para makarating sa duty ng {s}, umalis ng {t} via {r} — mga {m} minuto.',
+          ansOff: 'Ngayon ay {d} — araw ng pahinga mo, walang duty. Maaari ka pa ring magtanong tungkol sa mga kalsada.',
+          ansReturn: 'Pagkatapos ng duty ng {t}, {dir} — pinakamagandang kalsada {r}, mga {m} minuto. Iba pa: {o}',
+          ansWorst: 'Mula sa iyong records, ang pinakamatinding jam ay sa {road} — bandang {h} ay uma-average ng {m} minuto ({n} biyahe).',
+          ansNoRec: 'Wala pang naitalang biyahe. Magdagdag ng biyahe sa Trip Log o hayaang i-record ng GPS, at masasabi ko na kung aling kalsada ang pinakama-traffic.',
+          ansUnknown: 'Paumanhin, hindi ko iyon naintindihan. Pindutin ang isa sa mga button sa ibaba, o magsulat ng ganito — “Aling kalsada ang pinakamaganda ngayon?”'
         },
         zh: {
           locale: 'zh-CN', speech: 'zh-CN',
@@ -1832,7 +1972,24 @@
           hourlyWebNote: '每小时提醒只能在已安装的应用内使用——此网页预览无法发送通知。',
           hourlyStarted: '✅ 每小时路况提醒已开启——每小时都会收到一条通知。',
           hourlyStopped: '每小时路况提醒已关闭。',
-          hourlyError: '无法开启/关闭每小时提醒——请重试。'
+          hourlyError: '无法开启/关闭每小时提醒——请重试。',
+          askTitle: '🤖 问问 Agent',
+          askGreet: '我是你的交通 Agent。关于道路随便问我——现在哪条路最好、早上几点出发、晚上回家的路——我会结合拥堵规律和你自己的行程来回答。',
+          askPh: '问问道路情况…',
+          chipNow: '现在哪条路最好？',
+          chipLeave: '早上几点出发？',
+          chipReturn: '晚上回家的路？',
+          dirSD: 'Sharjah → Dubai',
+          dirDS: 'Dubai → Sharjah',
+          ansBest: '{dir} — 现在最好的路线是 {r}，大约 {m} 分钟。其他：{o}',
+          ansAt: '{dir} — {t} 最好的路线是 {r}，大约 {m} 分钟。其他：{o}',
+          ansLeave: '要在 {s} 到达岗位，请在 {t} 走 {r} 出发——路上大约 {m} 分钟。',
+          ansLeaveT: '明天：要在 {s} 到达岗位，请在 {t} 走 {r} 出发——大约 {m} 分钟。',
+          ansOff: '今天是{d}——你的休息日，不用上班。也可以问我道路情况。',
+          ansReturn: '下班后 {t}，{dir} ——最好的路线 {r}，大约 {m} 分钟。其他：{o}',
+          ansWorst: '根据你的记录，最堵的是 {road} ——{h} 左右平均 {m} 分钟（{n} 次行程）。',
+          ansNoRec: '还没有行程记录。在行程日志里添加行程，或让 GPS 记录，之后我就能告诉你哪条路最堵。',
+          ansUnknown: '抱歉，我没听懂。点下面的按钮，或者这样写——“现在哪条路最好？”'
         }
       };
       var curLang = 'bn';
@@ -3055,6 +3212,229 @@
           syncTripFromTo();
           refreshAgent();
         });
+
+        /* ================= ASK THE AGENT — chat Q&A (v3.6) =================
+           A rule-based traffic agent on Home, in the same spirit as the
+           Dubai Queen shop assistant: it answers ONLY from the app's own
+           data — the pattern model above (predict / predictAll /
+           morningPlan / nightPlan), his recorded trips (tripArr, the same
+           store Jam Records uses) and his routine. No external API, no
+           invented numbers. Bengali + English intents; answer templates
+           follow the selected language via the ask* i18n keys. */
+        function askNormDigits(s){
+          return String(s || '')
+            .replace(/[০-৯]/g, function(c){ return '০১২৩৪৫৬৭৮৯'.indexOf(c); })
+            .replace(/[٠-٩]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); });
+        }
+        function askParseTime(q){
+          var m = q.match(/(\d{1,2}):(\d{2})/);
+          if(m){
+            var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+            if(h >= 0 && h <= 23 && mi >= 0 && mi <= 59) return { h: h, mi: mi };
+          }
+          m = q.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+          if(m){
+            var h2 = parseInt(m[1], 10) % 12;
+            if(m[3] === 'pm') h2 += 12;
+            return { h: h2, mi: parseInt(m[2] || '0', 10) };
+          }
+          m = q.match(/(\d{1,2})\s*(টা|बजे|o'clock)/);
+          if(m){
+            var h3 = parseInt(m[1], 10);
+            if(h3 >= 1 && h3 <= 23){
+              /* "৬টা" with no am/pm: morning words keep it AM, small
+                 afternoon/evening hours read as PM. */
+              if(h3 < 7 && !/(সকাল|সকালে|morning|ভোর)/.test(q)) h3 += 12;
+              return { h: h3, mi: 0 };
+            }
+          }
+          return null;
+        }
+        function askDir(q){
+          var di = Math.max(q.lastIndexOf('dubai'), q.lastIndexOf('দুবাই'));
+          var si = Math.max(q.lastIndexOf('sharjah'), q.lastIndexOf('শারজা'));
+          if(di >= 0 && si >= 0) return si > di ? 'DS' : 'SD';
+          if(si >= 0) return 'DS';
+          if(di >= 0) return 'SD';
+          if(/(বাসায়|বাসা|home|return|ফির|ফেরা)/.test(q)) return 'DS';
+          if(/(অফিস|office|কাজে|work)/.test(q)) return 'SD';
+          return null;
+        }
+        function askInferDir(now){
+          var start = dateAtTime(now, routine.start);
+          if(now.getTime() < start.getTime() && now.getHours() >= 5) return 'SD';
+          return 'DS';
+        }
+        function askOthers(res){
+          return res.slice(1).map(function(r){ return r.key + ' ' + r.mins; }).join(' · ');
+        }
+        function askNote(r){
+          return r.n > 0 ? fmt(T('persNote'), { n: r.n }) : T('patNote');
+        }
+        function askBest(dir, date, atTime){
+          var res = predictAll(dir, date);
+          var b = res[0];
+          var s = fmt(T(atTime ? 'ansAt' : 'ansBest'), {
+            dir: T(dir === 'SD' ? 'dirSD' : 'dirDS'), r: b.key, m: b.mins,
+            o: askOthers(res), t: fmtClock(date)
+          }) + ' (' + askNote(b) + ')';
+          var tip = leaveLaterTip(dir, date, b.key);
+          if(tip) s += ' ' + fmt(T('leaveTip'), { x: tip.x, y: tip.y });
+          return s;
+        }
+        function askLeave(now){
+          var tmrw = false;
+          var target = now;
+          if(now.getTime() > dateAtTime(now, routine.start).getTime()){
+            target = new Date(now.getTime() + 24 * 3600000);
+            tmrw = true;
+          }
+          if(target.getDay() === routine.off){
+            return fmt(T('ansOff'), { d: I18N[curLang].days[target.getDay()] });
+          }
+          var plan = morningPlan(target);
+          return fmt(T(tmrw ? 'ansLeaveT' : 'ansLeave'), {
+            s: fmtClock12(routine.start), r: plan.key,
+            t: fmtClock(plan.leaveBy), m: plan.mins
+          });
+        }
+        function askReturn(now){
+          var night = nightPlan(now);
+          var b = night.best;
+          var s = fmt(T('ansReturn'), {
+            t: fmtClock(night.date), dir: T('dirDS'), r: b.key, m: b.mins,
+            o: askOthers(night.all)
+          }) + ' (' + askNote(b) + ')';
+          var tip = leaveLaterTip('DS', night.date, b.key);
+          if(tip) s += ' ' + fmt(T('leaveTip'), { x: tip.x, y: tip.y });
+          return s;
+        }
+        function askWorstJam(){
+          if(!tripArr.length) return T('ansNoRec');
+          var roads = {};
+          tripArr.forEach(function(tr){
+            var mins = parseInt(tr.mins, 10) || 0;
+            if(!mins || !tr.when) return;
+            var d = new Date(tr.when);
+            if(isNaN(d.getTime())) return;
+            var key = tr.routeName || routeName(tr.routeKey || tr.route);
+            if(!roads[key]) roads[key] = {};
+            var h = d.getHours();
+            if(!roads[key][h]) roads[key][h] = { c: 0, t: 0 };
+            roads[key][h].c++; roads[key][h].t += mins;
+          });
+          var worst = null;
+          Object.keys(roads).forEach(function(k){
+            Object.keys(roads[k]).forEach(function(hk){
+              var hd = roads[k][hk];
+              var avg = hd.t / hd.c;
+              if(!worst || avg > worst.avg){
+                worst = { road: k, h: parseInt(hk, 10), avg: avg, n: hd.c };
+              }
+            });
+          });
+          if(!worst) return T('ansNoRec');
+          return fmt(T('ansWorst'), {
+            road: worst.road, h: pad2(worst.h) + ':00',
+            m: Math.round(worst.avg), n: worst.n
+          });
+        }
+        function agentAnswer(qRaw, now){
+          now = now || new Date();
+          var q = askNormDigits(qRaw).toLowerCase();
+          if(/(worst|jam record|জ্যাম রেকর্ড|খারাপ জ্যাম|বেশি জ্যাম|জ্যাম বেশি|সবচেয়ে.*জ্যাম)/.test(q)){
+            return askWorstJam();
+          }
+          var isLeave = /(leave|depart|বের হ|রওনা|বেরোব|বের হব)/.test(q);
+          var isReturn = /(ফির|ফেরা|return|back home|বাসায় যাব|আজ রাতে|tonight)/.test(q);
+          if(isLeave && !isReturn) return askLeave(now);
+          if(isReturn) return askReturn(now);
+          var t = askParseTime(q);
+          if(t){
+            var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), t.h, t.mi, 0, 0);
+            return askBest(askDir(q) || askInferDir(now), d, true);
+          }
+          if(/(রাস্তা|route|road|ট্রাফিক|traffic|জ্যাম|jam|best|ভালো|এখন|now|how long|কত মিনিট|কোনটা)/.test(q)){
+            return askBest(askInferDir(now), now, false);
+          }
+          return null;
+        }
+        /* ===== END ASK THE AGENT CORE ===== */
+
+        /* speak any text — same robust path as speakAdvice: native
+           NoorNative bridge first, then guarded web speech. */
+        function speakAnyText(text){
+          if(!text) return;
+          var lang = 'en-US';
+          try{ lang = T('speech') || 'en-US'; }catch(e){}
+          try{
+            if(window.NoorNative && typeof window.NoorNative.speak === 'function'){
+              window.NoorNative.speak(text, lang);
+              return;
+            }
+          }catch(e){}
+          try{
+            if(!('speechSynthesis' in window) || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined'){
+              showSpeakFail();
+              return;
+            }
+            var synth = window.speechSynthesis;
+            try{ synth.cancel(); }catch(e){}
+            var u = new SpeechSynthesisUtterance(text);
+            var v = null;
+            try{ v = pickVoice(lang, true); }catch(e){ v = null; }
+            if(v){
+              try{ u.voice = v; }catch(e){}
+              u.lang = v.lang || lang;
+            } else { u.lang = lang; }
+            synth.speak(u);
+          }catch(e){ showSpeakFail(); }
+        }
+
+        var askLogEl = document.getElementById('askLog');
+        var askInputEl = document.getElementById('askInput');
+        function askAddBubble(text, cls){
+          var b = document.createElement('div');
+          b.className = 'bubble ' + cls;
+          b.textContent = text;
+          askLogEl.appendChild(b);
+          return b;
+        }
+        function askAddAgent(text){
+          var b = askAddBubble(text, 'bot');
+          var sp = document.createElement('button');
+          sp.type = 'button';
+          sp.className = 'spk';
+          sp.textContent = '🔊';
+          sp.setAttribute('aria-label', 'Listen');
+          sp.addEventListener('click', function(){ speakAnyText(text); });
+          b.appendChild(document.createElement('br'));
+          b.appendChild(sp);
+          try{ b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }catch(e){}
+        }
+        function askSubmit(){
+          var q = (askInputEl.value || '').trim();
+          if(!q) return;
+          askAddBubble(q, 'me');
+          askInputEl.value = '';
+          var ans = agentAnswer(q, new Date());
+          askAddAgent(ans || T('ansUnknown'));
+        }
+        document.getElementById('askSend').addEventListener('click', askSubmit);
+        askInputEl.addEventListener('keydown', function(e){
+          if(e.key === 'Enter'){ e.preventDefault(); askSubmit(); }
+        });
+        document.querySelectorAll('.ask-chip').forEach(function(ch){
+          ch.addEventListener('click', function(){
+            askAddBubble(ch.textContent, 'me');
+            var kind = ch.getAttribute('data-ask');
+            var now = new Date();
+            if(kind === 'leave') askAddAgent(askLeave(now));
+            else if(kind === 'return') askAddAgent(askReturn(now));
+            else askAddAgent(askBest(askInferDir(now), now, false));
+          });
+        });
+        askAddAgent(T('askGreet'));
 
         /* initial render in Bengali */
         renderDayLine();
