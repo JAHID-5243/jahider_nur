@@ -264,6 +264,31 @@
       }
       .trip-item .tt{font-weight:700;}
       .trip-item .ts{color:var(--ink-soft);font-size:.92rem;}
+
+      /* jam records (from recorded trips, all roads) */
+      .link-btn{
+        background:none;border:none;color:var(--teal-dark);font-weight:700;
+        font-size:1rem;font-family:inherit;padding:8px 2px;min-height:44px;text-align:left;
+      }
+      @media (prefers-color-scheme: dark){.link-btn{color:var(--teal);}}
+      .jam-road{border-top:2px solid var(--line);padding-top:12px;margin-top:14px;}
+      .jam-road:first-child{border-top:none;padding-top:0;margin-top:2px;}
+      .jam-road-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;}
+      .jam-road-head .tt{font-weight:700;font-size:1.08rem;}
+      .jam-total{color:var(--ink-soft);font-size:.95rem;}
+      .jam-latest{color:var(--ink-soft);font-size:.95rem;margin:2px 0 4px;}
+      .jam-hour{
+        display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+        padding:7px 10px;border-radius:10px;background:var(--surface2);margin-top:6px;
+      }
+      .jam-hour.worst{background:var(--coral-soft);}
+      .jam-hour .hl{font-weight:700;white-space:nowrap;min-width:98px;}
+      .jam-hour .barw{flex:1;min-width:56px;height:10px;border-radius:99px;background:var(--line);overflow:hidden;}
+      .jam-hour .bar{display:block;height:100%;background:var(--amber);border-radius:99px;}
+      .jam-hour.worst .bar{background:var(--coral);}
+      .jam-hour .hv{font-weight:700;white-space:nowrap;}
+      .jam-hour .hn{color:var(--ink-soft);font-size:.9rem;white-space:nowrap;}
+      .jam-nohours{color:var(--ink-soft);font-size:.92rem;margin-top:8px !important;line-height:1.45;}
       .empty{
         border:2px dashed var(--line);border-radius:16px;padding:20px 16px;
         text-align:center;color:var(--ink-soft);line-height:1.5;background:var(--surface);
@@ -662,6 +687,14 @@
           <div class="card">
             <p id="myRoadsEmpty" data-i18n="myRoadsEmpty">এখনো কোনো ট্রিপ যোগ করা হয়নি। GPS অটো রেকর্ড এখনো নেই — নিচের Trip Log-এ হাতে ট্রিপ যোগ করলেই এখানে রাস্তা অনুযায়ী হিসাব (কয়টা ট্রিপ, গড় কত মিনিট) দেখা যাবে।</p>
             <div id="myRoadsList"></div>
+            <button class="link-btn" type="button" id="jamJumpBtn" data-i18n="jamLink">সব রাস্তার জ্যাম রেকর্ড দেখো →</button>
+          </div>
+
+          <h3 class="sec-title" data-i18n="jamTitle">📊 জ্যাম রেকর্ড — সব রাস্তা</h3>
+          <div class="card" id="jamCard">
+            <p data-i18n="jamIntro">এটা পূর্বাভাস না — তোমার আসল রেকর্ড। হাতে যোগ করা আর GPS-এ রেকর্ড হওয়া সব ট্রিপ মিলিয়ে, প্রতিটা রাস্তার (যেকোনো রাস্তা) ঘণ্টা অনুযায়ী জ্যামের ছবি। যত বেশি ট্রিপ জমবে, ছবিটা তত পূর্ণ হবে।</p>
+            <p id="jamEmpty" data-i18n="jamEmpty" style="margin-top:10px;">এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ যোগ হলেই (নিচের Trip Log-এ হাতে, বা GPS অটো রেকর্ডে) এখানে সব রাস্তার জ্যাম রেকর্ড নিজে নিজে তৈরি হবে।</p>
+            <div id="jamList"></div>
           </div>
 
           <div class="card fld">
@@ -927,7 +960,14 @@
           dutyEndDyn: "ডিউটি শেষ — Dubai → Sharjah<br />{r} দিয়ে {m} মিনিট",
           boardMorningText: "{t}-এর মধ্যে বের হলে {r} দিয়ে প্রায় {m} মিনিটে সময়মতো ডিউটিতে পৌঁছাবে।",
           tripDirL: "দিক",
-          speakText: 'আজ রাতে E11 দিয়ে যাও। প্রায় 26 মিনিট লাগবে। E311 তে 36 মিনিট, E611 তে 46 মিনিট।'
+          speakText: 'আজ রাতে E11 দিয়ে যাও। প্রায় 26 মিনিট লাগবে। E311 তে 36 মিনিট, E611 তে 46 মিনিট।',
+          jamTitle: '📊 জ্যাম রেকর্ড — সব রাস্তা',
+          jamIntro: 'এটা পূর্বাভাস না — তোমার আসল রেকর্ড। হাতে যোগ করা আর GPS-এ রেকর্ড হওয়া সব ট্রিপ মিলিয়ে, প্রতিটা রাস্তার (যেকোনো রাস্তা) ঘণ্টা অনুযায়ী জ্যামের ছবি। যত বেশি ট্রিপ জমবে, ছবিটা তত পূর্ণ হবে।',
+          jamEmpty: 'এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ যোগ হলেই (নিচের Trip Log-এ হাতে, বা GPS অটো রেকর্ডে) এখানে সব রাস্তার জ্যাম রেকর্ড নিজে নিজে তৈরি হবে।',
+          jamLink: 'সব রাস্তার জ্যাম রেকর্ড দেখো →',
+          jamWorst: 'সবচেয়ে ধীর',
+          jamLatest: 'সর্বশেষ ট্রিপ: {d} · {m} মিনিট',
+          jamNoHours: 'বাকি ঘণ্টাগুলোতে এখনো কোনো রেকর্ড নেই — ওই সময়ে ট্রিপ জমলেই এখানে আসবে।'
         },
         en: {
           locale: 'en-GB', speech: 'en-US',
@@ -1033,7 +1073,14 @@
           dutyEndDyn: "Duty ends — Dubai → Sharjah<br />{m} minutes via {r}",
           boardMorningText: "Leave by {t} and you reach duty on time via {r} in about {m} minutes.",
           tripDirL: "Direction",
-          speakText: 'Go via E11 tonight. It takes about 26 minutes. E311 takes 36 minutes, E611 takes 46 minutes.'
+          speakText: 'Go via E11 tonight. It takes about 26 minutes. E311 takes 36 minutes, E611 takes 46 minutes.',
+          jamTitle: '📊 Jam records — all roads',
+          jamIntro: 'This is not a prediction — it is your real record. Built from every trip you recorded (added by hand or recorded by GPS), for every road — any road — hour by hour. The more trips you record, the fuller this picture becomes.',
+          jamEmpty: 'No trips recorded yet. As soon as trips are added (by hand in the Trip Log below, or by GPS auto record), the jam records for all roads will build up here by themselves.',
+          jamLink: 'See jam records for all roads →',
+          jamWorst: 'Slowest',
+          jamLatest: 'Latest trip: {d} · {m} minutes',
+          jamNoHours: 'No records yet for the other hours — they will appear here as trips are recorded at those times.'
         },
         ar: {
           locale: 'ar-AE', speech: 'ar-AE',
@@ -1139,7 +1186,14 @@
           dutyEndDyn: "ينتهي العمل — دبي ← الشارقة<br />{m} دقيقة عبر {r}",
           boardMorningText: "انطلق قبل {t} وستصل إلى العمل في الوقت عبر {r} في حوالي {m} دقيقة.",
           tripDirL: "الاتجاه",
-          speakText: 'اذهب عبر E11 الليلة. يستغرق حوالي 26 دقيقة. يستغرق E311 ‏36 دقيقة، وE611 ‏46 دقيقة.'
+          speakText: 'اذهب عبر E11 الليلة. يستغرق حوالي 26 دقيقة. يستغرق E311 ‏36 دقيقة، وE611 ‏46 دقيقة.',
+          jamTitle: '📊 سجلات الزحام — كل الطرق',
+          jamIntro: 'هذا ليس توقعًا — إنه سجلّك الحقيقي. مبني من كل رحلة سجّلتها (أضفتها يدويًا أو سجّلها GPS)، لكل طريق — أي طريق — ساعة بساعة. وكلما زادت الرحلات المسجلة، اكتملت هذه الصورة أكثر.',
+          jamEmpty: 'لا رحلات مسجلة بعد. بمجرد إضافة الرحلات (يدويًا في سجل الرحلات في الأسفل، أو بالتسجيل التلقائي بـ GPS)، ستُبنى سجلات الزحام لكل الطرق هنا من تلقاء نفسها.',
+          jamLink: 'شاهد سجلات الزحام لكل الطرق ←',
+          jamWorst: 'الأبطأ',
+          jamLatest: 'أحدث رحلة: {d} · {m} دقيقة',
+          jamNoHours: 'لا سجلات بعد للساعات الأخرى — ستظهر هنا كلما سُجّلت رحلات في تلك الأوقات.'
         },
         hi: {
           locale: 'hi-IN', speech: 'hi-IN',
@@ -1245,7 +1299,14 @@
           dutyEndDyn: "ड्यूटी खत्म — Dubai → Sharjah<br />{r} से {m} मिनट",
           boardMorningText: "{t} तक निकलने पर {r} से करीब {m} मिनट में समय पर ड्यूटी पहुँचोगे।",
           tripDirL: "दिशा",
-          speakText: 'आज रात E11 से जाओ। करीब 26 मिनट लगेंगे। E311 पर 36 मिनट, E611 पर 46 मिनट।'
+          speakText: 'आज रात E11 से जाओ। करीब 26 मिनट लगेंगे। E311 पर 36 मिनट, E611 पर 46 मिनट।',
+          jamTitle: '📊 जाम रिकॉर्ड — सभी रास्ते',
+          jamIntro: 'यह अनुमान नहीं है — यह तुम्हारा असली रिकॉर्ड है। तुम्हारी हर रिकॉर्ड की गई ट्रिप (हाथ से जोड़ी गई या GPS से रिकॉर्ड हुई) से बना, हर रास्ते के लिए — कोई भी रास्ता — घंटे के हिसाब से। जितनी ज़्यादा ट्रिप जमा होंगी, यह तस्वीर उतनी पूरी होगी।',
+          jamEmpty: 'अभी तक कोई ट्रिप रिकॉर्ड नहीं हुई। जैसे ही ट्रिप जुड़ेंगी (नीचे Trip Log में हाथ से, या GPS ऑटो रिकॉर्ड से), सभी रास्तों के जाम रिकॉर्ड यहाँ अपने आप बन जाएँगे।',
+          jamLink: 'सभी रास्तों के जाम रिकॉर्ड देखो →',
+          jamWorst: 'सबसे धीमा',
+          jamLatest: 'सबसे ताज़ा ट्रिप: {d} · {m} मिनट',
+          jamNoHours: 'बाकी घंटों के लिए अभी कोई रिकॉर्ड नहीं है — उन समयों पर ट्रिप जमा होते ही यहाँ आएगा।'
         },
         ml: {
           locale: 'ml-IN', speech: 'ml-IN',
@@ -1351,7 +1412,14 @@
           dutyEndDyn: "ഡ്യൂട്ടി കഴിയുന്നു — Dubai → Sharjah<br />{r} വഴി {m} മിനിറ്റ്",
           boardMorningText: "{t}-നകം ഇറങ്ങിയാൽ {r} വഴി ഏകദേശം {m} മിനിറ്റിൽ സമയത്ത് ഡ്യൂട്ടിയിൽ എത്താം.",
           tripDirL: "ദിശ",
-          speakText: 'ഇന്ന് രാത്രി E11 വഴി പോകൂ. ഏകദേശം 26 മിനിറ്റ് എടുക്കും. E311-ന് 36 മിനിറ്റ്, E611-ന് 46 മിനിറ്റ്.'
+          speakText: 'ഇന്ന് രാത്രി E11 വഴി പോകൂ. ഏകദേശം 26 മിനിറ്റ് എടുക്കും. E311-ന് 36 മിനിറ്റ്, E611-ന് 46 മിനിറ്റ്.',
+          jamTitle: '📊 ജാം റെക്കോർഡുകൾ — എല്ലാ വഴികളും',
+          jamIntro: 'ഇത് പ്രവചനമല്ല — നിന്റെ യഥാർത്ഥ റെക്കോർഡാണ്. നീ റെക്കോർഡ് ചെയ്ത എല്ലാ ട്രിപ്പുകളിൽ നിന്നും (കൈകൊണ്ട് ചേർത്തതോ GPS റെക്കോർഡ് ചെയ്തതോ), എല്ലാ വഴികൾക്കും — ഏത് വഴിക്കും — മണിക്കൂർ തിരിച്ച്. കൂടുതൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുന്തോറും ഈ ചിത്രം കൂടുതൽ പൂർണ്ണമാകും.',
+          jamEmpty: 'ഇതുവരെ ഒരു ട്രിപ്പും റെക്കോർഡ് ചെയ്തിട്ടില്ല. ട്രിപ്പുകൾ ചേർത്താലുടൻ (താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട്, അല്ലെങ്കിൽ GPS ഓട്ടോ റെക്കോർഡ് വഴി) എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ ഇവിടെ താനേ ഉണ്ടാകും.',
+          jamLink: 'എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ കാണൂ →',
+          jamWorst: 'ഏറ്റവും പതുക്കെ',
+          jamLatest: 'ഏറ്റവും പുതിയ ട്രിപ്പ്: {d} · {m} മിനിറ്റ്',
+          jamNoHours: 'മറ്റ് മണിക്കൂറുകൾക്ക് ഇതുവരെ റെക്കോർഡില്ല — ആ സമയങ്ങളിൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുമ്പോൾ ഇവിടെ വരും.'
         },
         ur: {
           locale: 'ur-PK', speech: 'ur-PK',
@@ -1457,7 +1525,14 @@
           dutyEndDyn: "ڈیوٹی ختم — دبئی ← شارجہ<br />{r} سے {m} منٹ",
           boardMorningText: "{t} تک نکلنے پر {r} سے تقریباً {m} منٹ میں وقت پر ڈیوٹی پہنچیں گے۔",
           tripDirL: "سمت",
-          speakText: 'آج رات E11 سے جائیں۔ تقریباً 26 منٹ لگیں گے۔ E311 پر 36 منٹ، E611 پر 46 منٹ۔'
+          speakText: 'آج رات E11 سے جائیں۔ تقریباً 26 منٹ لگیں گے۔ E311 پر 36 منٹ، E611 پر 46 منٹ۔',
+          jamTitle: '📊 جام ریکارڈ — تمام راستے',
+          jamIntro: 'یہ پیش گوئی نہیں ہے — یہ آپ کا اصل ریکارڈ ہے۔ آپ کی ہر ریکارڈ شدہ ٹرپ (ہاتھ سے شامل کی گئی یا GPS سے ریکارڈ شدہ) سے بنا، ہر راستے کے لیے — کوئی بھی راستہ — گھنٹے کے حساب سے۔ جتنی زیادہ ٹرپیں ریکارڈ ہوں گی، یہ تصویر اتنی ہی مکمل ہوگی۔',
+          jamEmpty: 'ابھی تک کوئی ٹرپ ریکارڈ نہیں ہوئی۔ جیسے ہی ٹرپیں شامل ہوں گی (نیچے Trip Log میں ہاتھ سے، یا GPS آٹو ریکارڈ سے)، تمام راستوں کے جام ریکارڈ یہاں خود بخود بن جائیں گے۔',
+          jamLink: 'تمام راستوں کے جام ریکارڈ دیکھیں ←',
+          jamWorst: 'سب سے سست',
+          jamLatest: 'تازہ ترین ٹرپ: {d} · {m} منٹ',
+          jamNoHours: 'باقی گھنٹوں کے لیے ابھی کوئی ریکارڈ نہیں ہے — ان اوقات میں ٹرپیں ریکارڈ ہوتے ہی یہاں آ جائے گا۔'
         },
         tl: {
           locale: 'tl-PH', speech: 'fil-PH',
@@ -1563,7 +1638,14 @@
           dutyEndDyn: "Tapos ng duty — Dubai → Sharjah<br />{m} minuto sa {r}",
           boardMorningText: "Umalis bago mag-{t} at makakarating ka sa duty sa oras sa {r} sa loob ng mga {m} minuto.",
           tripDirL: "Direksyon",
-          speakText: 'Dumaan sa E11 ngayong gabi. Mga 26 minuto ang biyahe. 36 minuto ang E311, 46 minuto ang E611.'
+          speakText: 'Dumaan sa E11 ngayong gabi. Mga 26 minuto ang biyahe. 36 minuto ang E311, 46 minuto ang E611.',
+          jamTitle: '📊 Mga record ng trapik — lahat ng kalsada',
+          jamIntro: 'Hindi ito hula — ito ang tunay mong record. Binuo mula sa bawat trip na na-record mo (idinagdag nang mano-mano o na-record ng GPS), para sa bawat kalsada — anumang kalsada — oras-oras. Habang dumarami ang na-record na trip, mas lalong nabubuo ang larawang ito.',
+          jamEmpty: 'Wala pang na-record na trip. Kapag may nadagdag na trip (mano-mano sa Trip Log sa ibaba, o sa GPS auto record), kusang mabubuo dito ang mga record ng trapik para sa lahat ng kalsada.',
+          jamLink: 'Tingnan ang mga record ng trapik ng lahat ng kalsada →',
+          jamWorst: 'Pinakamabagal',
+          jamLatest: 'Pinakabagong trip: {d} · {m} minuto',
+          jamNoHours: 'Wala pang record para sa ibang mga oras — lalabas ang mga ito dito habang may na-record na trip sa mga oras na iyon.'
         },
         zh: {
           locale: 'zh-CN', speech: 'zh-CN',
@@ -1669,7 +1751,14 @@
           dutyEndDyn: "下班 — Dubai → Sharjah<br />走 {r} 需要 {m} 分钟",
           boardMorningText: "在 {t} 前出发，走 {r} 大约 {m} 分钟即可准时到达。",
           tripDirL: "方向",
-          speakText: '今晚走 E11。大约需要 26 分钟。E311 需要 36 分钟，E611 需要 46 分钟。'
+          speakText: '今晚走 E11。大约需要 26 分钟。E311 需要 36 分钟，E611 需要 46 分钟。',
+          jamTitle: '📊 拥堵记录 — 所有道路',
+          jamIntro: '这不是预测——这是你的真实记录。由你记录的每一次行程（手动添加或 GPS 记录）汇总而成，涵盖每条道路——任何道路——按小时统计。记录的行程越多，这幅图就越完整。',
+          jamEmpty: '目前还没有行程记录。一旦添加行程（在下方行程日志中手动添加，或通过 GPS 自动记录），所有道路的拥堵记录就会自动在这里生成。',
+          jamLink: '查看所有道路的拥堵记录 →',
+          jamWorst: '最慢',
+          jamLatest: '最近一次行程：{d} · {m} 分钟',
+          jamNoHours: '其他时段暂无记录——在那些时段记录行程后就会显示在这里。'
         }
       };
       var curLang = 'bn';
@@ -2198,6 +2287,115 @@
             row.querySelector('.ts').textContent = fmt(T('tripsRec'), { n: d.count });
             row.querySelectorAll('.tt')[1].textContent = fmt(T('avg'), { m: Math.round(d.total / d.count) });
             roadsList.appendChild(row);
+          });
+          renderJamRecords();
+        }
+
+        /* Jam records: an hour-by-hour picture built ONLY from the trips
+           actually recorded in noor_trips_v1 (manual + GPS auto record),
+           grouped by road name — any road, not just E11/E311/E611.
+           Hours with no trips on a road are never invented; a note says
+           the record for them appears as trips are recorded. */
+        function renderJamRecords(){
+          var list = document.getElementById('jamList');
+          var emptyEl = document.getElementById('jamEmpty');
+          if(!list) return;
+          list.innerHTML = '';
+          if(emptyEl) emptyEl.style.display = tripArr.length ? 'none' : '';
+          if(!tripArr.length) return;
+          var roads = {};
+          tripArr.forEach(function(tr){
+            var key = tr.routeName || routeName(tr.routeKey || tr.route);
+            if(!roads[key]) roads[key] = { name: key, count: 0, total: 0, hours: {}, latest: null, latestMins: 0 };
+            var r = roads[key];
+            var mins = parseInt(tr.mins, 10) || 0;
+            r.count++; r.total += mins;
+            var d = tr.when ? new Date(tr.when) : null;
+            if(d && !isNaN(d.getTime())){
+              var h = d.getHours();
+              if(!r.hours[h]) r.hours[h] = { count: 0, total: 0 };
+              r.hours[h].count++; r.hours[h].total += mins;
+              if(!r.latest || d.getTime() > r.latest.getTime()){ r.latest = d; r.latestMins = mins; }
+            }
+          });
+          var names = Object.keys(roads).sort(function(a, b){
+            return (roads[b].count - roads[a].count) || (a < b ? -1 : (a > b ? 1 : 0));
+          });
+          names.forEach(function(name){
+            var r = roads[name];
+            var block = document.createElement('div');
+            block.className = 'jam-road';
+            var head = document.createElement('div');
+            head.className = 'jam-road-head';
+            var tt = document.createElement('span');
+            tt.className = 'tt';
+            tt.textContent = name;
+            var tot = document.createElement('span');
+            tot.className = 'jam-total';
+            tot.textContent = fmt(T('tripsRec'), { n: r.count }) + ' · ' + fmt(T('avg'), { m: Math.round(r.total / r.count) });
+            head.appendChild(tt);
+            head.appendChild(tot);
+            block.appendChild(head);
+            if(r.latest){
+              var lat = document.createElement('div');
+              lat.className = 'jam-latest';
+              var ds;
+              try{ ds = r.latest.toLocaleString(T('locale')); }catch(e){ ds = r.latest.toLocaleString(); }
+              lat.textContent = fmt(T('jamLatest'), { d: ds, m: r.latestMins });
+              block.appendChild(lat);
+            }
+            var hourKeys = Object.keys(r.hours).map(function(k){ return parseInt(k, 10); }).sort(function(a, b){ return a - b; });
+            var worstH = -1, worstAvg = -1;
+            hourKeys.forEach(function(h){
+              var a = r.hours[h].total / r.hours[h].count;
+              if(a > worstAvg){ worstAvg = a; worstH = h; }
+            });
+            hourKeys.forEach(function(h){
+              var hd = r.hours[h];
+              var avgRaw = hd.total / hd.count;
+              var row = document.createElement('div');
+              row.className = 'jam-hour' + (h === worstH ? ' worst' : '');
+              var hl = document.createElement('span');
+              hl.className = 'hl';
+              hl.textContent = pad2(h) + ':00–' + pad2((h + 1) % 24) + ':00';
+              var barw = document.createElement('span');
+              barw.className = 'barw';
+              var bar = document.createElement('span');
+              bar.className = 'bar';
+              bar.style.width = (worstAvg > 0 ? Math.max(8, Math.round(avgRaw / worstAvg * 100)) : 0) + '%';
+              barw.appendChild(bar);
+              var hv = document.createElement('span');
+              hv.className = 'hv';
+              hv.textContent = Math.round(avgRaw) + ' ' + T('minutes');
+              row.appendChild(hl);
+              row.appendChild(barw);
+              row.appendChild(hv);
+              if(h === worstH){
+                var bd = document.createElement('span');
+                bd.className = 'badge badge-jam';
+                bd.textContent = T('jamWorst');
+                row.appendChild(bd);
+              }
+              var hn = document.createElement('span');
+              hn.className = 'hn';
+              hn.textContent = fmt(T('tripsRec'), { n: hd.count });
+              row.appendChild(hn);
+              block.appendChild(row);
+            });
+            if(hourKeys.length < 24){
+              var nh = document.createElement('p');
+              nh.className = 'jam-nohours';
+              nh.textContent = T('jamNoHours');
+              block.appendChild(nh);
+            }
+            list.appendChild(block);
+          });
+        }
+        var jamJump = document.getElementById('jamJumpBtn');
+        if(jamJump){
+          jamJump.addEventListener('click', function(){
+            var c = document.getElementById('jamCard');
+            if(c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         }
         document.getElementById('tripRoute').addEventListener('change', function(){
