@@ -466,6 +466,8 @@
           <label for="loginPin" data-i18n="pinLabel">পিন নম্বর</label>
           <input id="loginPin" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" />
           <button class="btn-big" type="submit" data-i18n="enterBtn">ঢুকুন →</button>
+          <p id="pinError" style="display:none;margin-top:10px;font-weight:700;color:#b03a2e;"></p>
+          <button class="link-btn" type="button" id="pinResetLink" data-i18n="pinForgot">পিন ভুলে গেছো? নতুন পিন সেট করো</button>
         </form>
 
         <div class="login-feats">
@@ -606,6 +608,13 @@
                 <a class="dir" id="dirDubai" href="#" target="_blank" rel="noopener" data-i18n="dirLink">রাস্তা দেখো →</a>
               </div>
             </div>
+          </div>
+
+          <div class="card" id="savedPinsCard">
+            <h4 data-i18n="pinTitle">📌 আমার সেভ করা জায়গা (Saved pins)</h4>
+            <p data-i18n="pinHint">ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — তারপর রাস্তা বা জায়গার নাম নিজে লিখে সেভ করো। অ্যাপ নিজে থেকে রাস্তার নাম বের করতে পারে না — নামটা তোমাকেই লিখতে হবে।</p>
+            <p id="pinsEmpty" data-i18n="pinEmpty">এখনো কোনো পিন সেভ করা হয়নি। ম্যাপে tap করে প্রথম পিনটা বসাও।</p>
+            <div id="pinsList"></div>
           </div>
 
           <div class="osm-note" data-i18n-html="osmNote">
@@ -999,6 +1008,21 @@
           tripDirL: "দিক",
           speakText: 'আজ রাতে E11 দিয়ে যাও। প্রায় 26 মিনিট লাগবে। E311 তে 36 মিনিট, E611 তে 46 মিনিট।',
           jamTitle: '📊 জ্যাম রেকর্ড — সব রাস্তা',
+          pinWrong: '❌ ভুল পিন — আবার চেষ্টা করো।',
+          pinShort: 'পিন ৪–৬ সংখ্যার হতে হবে।',
+          pinForgot: 'পিন ভুলে গেছো? নতুন পিন সেট করো',
+          pinResetConfirm: 'আগের পিন মুছে যাবে। পরের login-এ নতুন পিন সেট করতে পারবে। এগিয়ে যাবে?',
+          pinResetDone: 'পিন মুছে গেছে — এখন নতুন পিন দিয়ে ঢোকো।',
+          pinTitle: '📌 আমার সেভ করা জায়গা (Saved pins)',
+          pinHint: 'ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — তারপর রাস্তা বা জায়গার নাম নিজে লিখে সেভ করো। অ্যাপ নিজে থেকে রাস্তার নাম বের করতে পারে না — নামটা তোমাকেই লিখতে হবে।',
+          pinEmpty: 'এখনো কোনো পিন সেভ করা হয়নি। ম্যাপে tap করে প্রথম পিনটা বসাও।',
+          pinNewTitle: '📍 নতুন পিন',
+          pinNamePlaceholder: 'রাস্তা / জায়গার নাম লেখো',
+          pinSave: '💾 সেভ করো',
+          pinCancel: 'বাদ দাও',
+          pinNeedName: 'আগে নাম লেখো।',
+          pinShow: 'দেখো →',
+          pinDelete: 'মুছো',
           jamIntro: 'এটা পূর্বাভাস না — তোমার আসল রেকর্ড। হাতে যোগ করা আর GPS-এ রেকর্ড হওয়া সব ট্রিপ মিলিয়ে, প্রতিটা রাস্তার (যেকোনো রাস্তা) ঘণ্টা অনুযায়ী জ্যামের ছবি। যত বেশি ট্রিপ জমবে, ছবিটা তত পূর্ণ হবে।',
           jamEmpty: 'এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ যোগ হলেই (নিচের Trip Log-এ হাতে, বা GPS অটো রেকর্ডে) এখানে সব রাস্তার জ্যাম রেকর্ড নিজে নিজে তৈরি হবে।',
           jamLink: 'সব রাস্তার জ্যাম রেকর্ড দেখো →',
@@ -1139,6 +1163,21 @@
           tripDirL: "Direction",
           speakText: 'Go via E11 tonight. It takes about 26 minutes. E311 takes 36 minutes, E611 takes 46 minutes.',
           jamTitle: '📊 Jam records — all roads',
+          pinWrong: '❌ Wrong PIN — please try again.',
+          pinShort: 'PIN must be 4–6 digits.',
+          pinForgot: 'Forgot your PIN? Set a new one',
+          pinResetConfirm: 'This removes the old PIN. You will set a new PIN at the next login. Continue?',
+          pinResetDone: 'PIN cleared — enter a new PIN to continue.',
+          pinTitle: '📌 My saved pins',
+          pinHint: 'Tap anywhere on the map to drop a pin — then type the road or place name yourself and save it. The app cannot detect the road name on its own; the name is yours to write.',
+          pinEmpty: 'No pins saved yet. Tap the map to drop your first pin.',
+          pinNewTitle: '📍 New pin',
+          pinNamePlaceholder: 'Type the road / place name',
+          pinSave: '💾 Save',
+          pinCancel: 'Cancel',
+          pinNeedName: 'Type a name first.',
+          pinShow: 'Show →',
+          pinDelete: 'Delete',
           jamIntro: 'This is not a prediction — it is your real record. Built from every trip you recorded (added by hand or recorded by GPS), for every road — any road — hour by hour. The more trips you record, the fuller this picture becomes.',
           jamEmpty: 'No trips recorded yet. As soon as trips are added (by hand in the Trip Log below, or by GPS auto record), the jam records for all roads will build up here by themselves.',
           jamLink: 'See jam records for all roads →',
@@ -1279,6 +1318,21 @@
           tripDirL: "الاتجاه",
           speakText: 'اذهب عبر E11 الليلة. يستغرق حوالي 26 دقيقة. يستغرق E311 ‏36 دقيقة، وE611 ‏46 دقيقة.',
           jamTitle: '📊 سجلات الزحام — كل الطرق',
+          pinWrong: '❌ رقم PIN غير صحيح — حاول مرة أخرى.',
+          pinShort: 'يجب أن يكون رقم PIN من 4 إلى 6 أرقام.',
+          pinForgot: 'نسيت رقم PIN؟ عيّن رقمًا جديدًا',
+          pinResetConfirm: 'سيؤدي هذا إلى حذف رقم PIN القديم. ستعيّن رقمًا جديدًا عند تسجيل الدخول التالي. متابعة؟',
+          pinResetDone: 'تم مسح رقم PIN — أدخل رقمًا جديدًا للمتابعة.',
+          pinTitle: '📌 الأماكن المحفوظة',
+          pinHint: 'انقر في أي مكان على الخريطة لوضع دبوس — ثم اكتب اسم الطريق أو المكان بنفسك واحفظه. لا يستطيع التطبيق معرفة اسم الطريق تلقائيًا؛ الاسم تكتبه أنت.',
+          pinEmpty: 'لا توجد دبابيس محفوظة بعد. انقر على الخريطة لوضع أول دبوس.',
+          pinNewTitle: '📍 دبوس جديد',
+          pinNamePlaceholder: 'اكتب اسم الطريق / المكان',
+          pinSave: '💾 حفظ',
+          pinCancel: 'إلغاء',
+          pinNeedName: 'اكتب الاسم أولًا.',
+          pinShow: 'عرض ←',
+          pinDelete: 'حذف',
           jamIntro: 'هذا ليس توقعًا — إنه سجلّك الحقيقي. مبني من كل رحلة سجّلتها (أضفتها يدويًا أو سجّلها GPS)، لكل طريق — أي طريق — ساعة بساعة. وكلما زادت الرحلات المسجلة، اكتملت هذه الصورة أكثر.',
           jamEmpty: 'لا رحلات مسجلة بعد. بمجرد إضافة الرحلات (يدويًا في سجل الرحلات في الأسفل، أو بالتسجيل التلقائي بـ GPS)، ستُبنى سجلات الزحام لكل الطرق هنا من تلقاء نفسها.',
           jamLink: 'شاهد سجلات الزحام لكل الطرق ←',
@@ -1419,6 +1473,21 @@
           tripDirL: "दिशा",
           speakText: 'आज रात E11 से जाओ। करीब 26 मिनट लगेंगे। E311 पर 36 मिनट, E611 पर 46 मिनट।',
           jamTitle: '📊 जाम रिकॉर्ड — सभी रास्ते',
+          pinWrong: '❌ गलत पिन — फिर से कोशिश करो।',
+          pinShort: 'पिन 4–6 अंकों का होना चाहिए।',
+          pinForgot: 'पिन भूल गए? नया पिन सेट करो',
+          pinResetConfirm: 'इससे पुराना पिन मिट जाएगा। अगले लॉगिन पर नया पिन सेट करोगे। आगे बढ़ें?',
+          pinResetDone: 'पिन मिट गया — आगे बढ़ने के लिए नया पिन डालो।',
+          pinTitle: '📌 मेरे सेव किए पिन',
+          pinHint: 'मैप पर कहीं भी tap करो, वहाँ पिन लगेगा — फिर रास्ते या जगह का नाम खुद लिखकर सेव करो। ऐप खुद रास्ते का नाम नहीं निकाल सकता — नाम तुम्हें ही लिखना होगा।',
+          pinEmpty: 'अभी कोई पिन सेव नहीं है। मैप पर tap करके पहला पिन लगाओ।',
+          pinNewTitle: '📍 नया पिन',
+          pinNamePlaceholder: 'रास्ते / जगह का नाम लिखो',
+          pinSave: '💾 सेव करो',
+          pinCancel: 'रद्द करो',
+          pinNeedName: 'पहले नाम लिखो।',
+          pinShow: 'देखो →',
+          pinDelete: 'मिटाओ',
           jamIntro: 'यह अनुमान नहीं है — यह तुम्हारा असली रिकॉर्ड है। तुम्हारी हर रिकॉर्ड की गई ट्रिप (हाथ से जोड़ी गई या GPS से रिकॉर्ड हुई) से बना, हर रास्ते के लिए — कोई भी रास्ता — घंटे के हिसाब से। जितनी ज़्यादा ट्रिप जमा होंगी, यह तस्वीर उतनी पूरी होगी।',
           jamEmpty: 'अभी तक कोई ट्रिप रिकॉर्ड नहीं हुई। जैसे ही ट्रिप जुड़ेंगी (नीचे Trip Log में हाथ से, या GPS ऑटो रिकॉर्ड से), सभी रास्तों के जाम रिकॉर्ड यहाँ अपने आप बन जाएँगे।',
           jamLink: 'सभी रास्तों के जाम रिकॉर्ड देखो →',
@@ -1559,6 +1628,21 @@
           tripDirL: "ദിശ",
           speakText: 'ഇന്ന് രാത്രി E11 വഴി പോകൂ. ഏകദേശം 26 മിനിറ്റ് എടുക്കും. E311-ന് 36 മിനിറ്റ്, E611-ന് 46 മിനിറ്റ്.',
           jamTitle: '📊 ജാം റെക്കോർഡുകൾ — എല്ലാ വഴികളും',
+          pinWrong: '❌ തെറ്റായ പിൻ — വീണ്ടും ശ്രമിക്കൂ.',
+          pinShort: 'പിൻ 4–6 അക്കങ്ങൾ ആയിരിക്കണം.',
+          pinForgot: 'പിൻ മറന്നോ? പുതിയത് സെറ്റ് ചെയ്യൂ',
+          pinResetConfirm: 'ഇത് പഴയ പിൻ മായ്ക്കും. അടുത്ത ലോഗിനിൽ പുതിയ പിൻ സെറ്റ് ചെയ്യാം. തുടരണോ?',
+          pinResetDone: 'പിൻ മായ്ച്ചു — തുടരാൻ പുതിയ പിൻ നൽകൂ.',
+          pinTitle: '📌 എന്റെ സേവ് ചെയ്ത പിന്നുകൾ',
+          pinHint: 'മാപ്പിൽ എവിടെ tap ചെയ്താലും അവിടെ ഒരു പിൻ വീഴും — പിന്നെ വഴിയുടെയോ സ്ഥലത്തിന്റെയോ പേര് സ്വയം എഴുതി സേവ് ചെയ്യൂ. ആപ്പിന് തന്നെ വഴിയുടെ പേര് കണ്ടെത്താൻ കഴിയില്ല — പേര് നീ തന്നെ എഴുതണം.',
+          pinEmpty: 'ഇതുവരെ പിന്നുകളൊന്നും സേവ് ചെയ്തിട്ടില്ല. മാപ്പിൽ tap ചെയ്ത് ആദ്യ പിൻ ഇടൂ.',
+          pinNewTitle: '📍 പുതിയ പിൻ',
+          pinNamePlaceholder: 'വഴി / സ്ഥലത്തിന്റെ പേര് എഴുതൂ',
+          pinSave: '💾 സേവ് ചെയ്യൂ',
+          pinCancel: 'റദ്ദാക്കൂ',
+          pinNeedName: 'ആദ്യം പേര് എഴുതൂ.',
+          pinShow: 'കാണൂ →',
+          pinDelete: 'മായ്ക്കൂ',
           jamIntro: 'ഇത് പ്രവചനമല്ല — നിന്റെ യഥാർത്ഥ റെക്കോർഡാണ്. നീ റെക്കോർഡ് ചെയ്ത എല്ലാ ട്രിപ്പുകളിൽ നിന്നും (കൈകൊണ്ട് ചേർത്തതോ GPS റെക്കോർഡ് ചെയ്തതോ), എല്ലാ വഴികൾക്കും — ഏത് വഴിക്കും — മണിക്കൂർ തിരിച്ച്. കൂടുതൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുന്തോറും ഈ ചിത്രം കൂടുതൽ പൂർണ്ണമാകും.',
           jamEmpty: 'ഇതുവരെ ഒരു ട്രിപ്പും റെക്കോർഡ് ചെയ്തിട്ടില്ല. ട്രിപ്പുകൾ ചേർത്താലുടൻ (താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട്, അല്ലെങ്കിൽ GPS ഓട്ടോ റെക്കോർഡ് വഴി) എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ ഇവിടെ താനേ ഉണ്ടാകും.',
           jamLink: 'എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ കാണൂ →',
@@ -1699,6 +1783,21 @@
           tripDirL: "سمت",
           speakText: 'آج رات E11 سے جائیں۔ تقریباً 26 منٹ لگیں گے۔ E311 پر 36 منٹ، E611 پر 46 منٹ۔',
           jamTitle: '📊 جام ریکارڈ — تمام راستے',
+          pinWrong: '❌ غلط پن — دوبارہ کوشش کرو۔',
+          pinShort: 'پن 4–6 ہندسوں کا ہونا چاہیے۔',
+          pinForgot: 'پن بھول گئے؟ نیا پن سیٹ کرو',
+          pinResetConfirm: 'اس سے پرانا پن مٹ جائے گا۔ اگلے لاگ اِن پر نیا پن سیٹ کرو گے۔ آگے بڑھیں؟',
+          pinResetDone: 'پن مٹ گیا — آگے بڑھنے کے لیے نیا پن ڈالو۔',
+          pinTitle: '📌 میرے محفوظ پن',
+          pinHint: 'نقشے پر کہیں بھی tap کرو، وہاں پن لگ جائے گا — پھر راستے یا جگہ کا نام خود لکھ کر محفوظ کرو۔ ایپ خود راستے کا نام نہیں نکال سکتی — نام تمہیں ہی لکھنا ہوگا۔',
+          pinEmpty: 'ابھی کوئی پن محفوظ نہیں۔ نقشے پر tap کر کے پہلا پن لگاؤ۔',
+          pinNewTitle: '📍 نیا پن',
+          pinNamePlaceholder: 'راستے / جگہ کا نام لکھو',
+          pinSave: '💾 محفوظ کرو',
+          pinCancel: 'منسوخ',
+          pinNeedName: 'پہلے نام لکھو۔',
+          pinShow: 'دیکھو ←',
+          pinDelete: 'مٹاؤ',
           jamIntro: 'یہ پیش گوئی نہیں ہے — یہ آپ کا اصل ریکارڈ ہے۔ آپ کی ہر ریکارڈ شدہ ٹرپ (ہاتھ سے شامل کی گئی یا GPS سے ریکارڈ شدہ) سے بنا، ہر راستے کے لیے — کوئی بھی راستہ — گھنٹے کے حساب سے۔ جتنی زیادہ ٹرپیں ریکارڈ ہوں گی، یہ تصویر اتنی ہی مکمل ہوگی۔',
           jamEmpty: 'ابھی تک کوئی ٹرپ ریکارڈ نہیں ہوئی۔ جیسے ہی ٹرپیں شامل ہوں گی (نیچے Trip Log میں ہاتھ سے، یا GPS آٹو ریکارڈ سے)، تمام راستوں کے جام ریکارڈ یہاں خود بخود بن جائیں گے۔',
           jamLink: 'تمام راستوں کے جام ریکارڈ دیکھیں ←',
@@ -1839,6 +1938,21 @@
           tripDirL: "Direksyon",
           speakText: 'Dumaan sa E11 ngayong gabi. Mga 26 minuto ang biyahe. 36 minuto ang E311, 46 minuto ang E611.',
           jamTitle: '📊 Mga record ng trapik — lahat ng kalsada',
+          pinWrong: '❌ Maling PIN — subukan muli.',
+          pinShort: 'Dapat 4–6 na numero ang PIN.',
+          pinForgot: 'Nakalimutan ang PIN? Mag-set ng bago',
+          pinResetConfirm: 'Mabubura ang lumang PIN. Magse-set ka ng bagong PIN sa susunod na login. Ituloy?',
+          pinResetDone: 'Nabura ang PIN — maglagay ng bagong PIN para magpatuloy.',
+          pinTitle: '📌 Mga na-save kong pin',
+          pinHint: 'Mag-tap kahit saan sa mapa para maglagay ng pin — pagkatapos ay i-type mo mismo ang pangalan ng daan o lugar at i-save. Hindi kayang tukuyin ng app ang pangalan ng daan nang kusa; ikaw ang magsusulat ng pangalan.',
+          pinEmpty: 'Wala pang na-save na pin. Mag-tap sa mapa para ilagay ang una mong pin.',
+          pinNewTitle: '📍 Bagong pin',
+          pinNamePlaceholder: 'I-type ang pangalan ng daan / lugar',
+          pinSave: '💾 I-save',
+          pinCancel: 'Kanselahin',
+          pinNeedName: 'Mag-type muna ng pangalan.',
+          pinShow: 'Ipakita →',
+          pinDelete: 'Burahin',
           jamIntro: 'Hindi ito hula — ito ang tunay mong record. Binuo mula sa bawat trip na na-record mo (idinagdag nang mano-mano o na-record ng GPS), para sa bawat kalsada — anumang kalsada — oras-oras. Habang dumarami ang na-record na trip, mas lalong nabubuo ang larawang ito.',
           jamEmpty: 'Wala pang na-record na trip. Kapag may nadagdag na trip (mano-mano sa Trip Log sa ibaba, o sa GPS auto record), kusang mabubuo dito ang mga record ng trapik para sa lahat ng kalsada.',
           jamLink: 'Tingnan ang mga record ng trapik ng lahat ng kalsada →',
@@ -1979,6 +2093,21 @@
           tripDirL: "方向",
           speakText: '今晚走 E11。大约需要 26 分钟。E311 需要 36 分钟，E611 需要 46 分钟。',
           jamTitle: '📊 拥堵记录 — 所有道路',
+          pinWrong: '❌ PIN 错误 — 请重试。',
+          pinShort: 'PIN 必须是 4–6 位数字。',
+          pinForgot: '忘记 PIN 了？设置新 PIN',
+          pinResetConfirm: '这将删除旧 PIN。下次登录时你将设置新 PIN。继续吗？',
+          pinResetDone: 'PIN 已清除 — 输入新 PIN 继续。',
+          pinTitle: '📌 我保存的图钉',
+          pinHint: '在地图上任意点击即可放下一个图钉 — 然后自己输入道路或地点名称并保存。应用无法自动识别道路名称，名称需要你自己填写。',
+          pinEmpty: '尚未保存任何图钉。点击地图放下你的第一个图钉。',
+          pinNewTitle: '📍 新图钉',
+          pinNamePlaceholder: '输入道路 / 地点名称',
+          pinSave: '💾 保存',
+          pinCancel: '取消',
+          pinNeedName: '请先输入名称。',
+          pinShow: '查看 →',
+          pinDelete: '删除',
           jamIntro: '这不是预测——这是你的真实记录。由你记录的每一次行程（手动添加或 GPS 记录）汇总而成，涵盖每条道路——任何道路——按小时统计。记录的行程越多，这幅图就越完整。',
           jamEmpty: '目前还没有行程记录。一旦添加行程（在下方行程日志中手动添加，或通过 GPS 自动记录），所有道路的拥堵记录就会自动在这里生成。',
           jamLink: '查看所有道路的拥堵记录 →',
@@ -2068,6 +2197,7 @@
           renderAuto();
           renderHourly();
           renderTrips();
+          renderSavedPinsList();
           if(typeof refreshAgent === 'function') refreshAgent();
           renderUserPosts();
           if(newsLoaded) loadNews();
@@ -2091,6 +2221,130 @@
           if(live) live.style.display = 'none';
           if(fb) fb.style.display = 'block';
         }
+        /* ---------- saved map pins (v3.8) ----------
+           Tap anywhere on the live Leaflet map: a pin drops there and a
+           small form asks for the road/place name. The app does NOT detect
+           road names by itself — the user types the name (the pinHint text
+           says so honestly). Pins persist in localStorage noor_pins_v1 and
+           are listed under the map (Saved pins card) with Show/Delete. */
+        var leafletMap = null;
+        var pinArr = [];
+        try{ pinArr = JSON.parse(localStorage.getItem('noor_pins_v1') || '[]'); if(!Array.isArray(pinArr)) pinArr = []; }catch(e){ pinArr = []; }
+        function savePins(){ try{ localStorage.setItem('noor_pins_v1', JSON.stringify(pinArr)); }catch(e){} }
+        var savedPinMarkers = {};
+        var draftMarker = null, draftLatLng = null;
+        function escHtml(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function drawSavedPinMarkers(){
+          if(!leafletMap) return;
+          pinArr.forEach(function(p){ addSavedPinMarker(p); });
+        }
+        function addSavedPinMarker(p){
+          if(!leafletMap || savedPinMarkers[p.id]) return;
+          var m = L.marker([p.lat, p.lng]).addTo(leafletMap);
+          m.bindPopup('<strong>' + escHtml(p.name) + '</strong><br />' +
+            '<button type="button" class="pin-del-btn" data-pin-id="' + p.id + '">' + T('pinDelete') + '</button>');
+          savedPinMarkers[p.id] = m;
+        }
+        function openPinDraft(latlng){
+          if(!leafletMap) return;
+          draftLatLng = latlng;
+          if(!draftMarker){ draftMarker = L.marker(latlng).addTo(leafletMap); }
+          else { draftMarker.setLatLng(latlng); }
+          var html = '<div style="min-width:180px;">' +
+            '<div style="font-weight:700;margin-bottom:6px;">' + T('pinNewTitle') + '</div>' +
+            '<input id="pinNameInput" type="text" placeholder="' + T('pinNamePlaceholder') + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:8px;font-size:1rem;" />' +
+            '<div id="pinFormMsg" style="color:#b03a2e;font-size:.85rem;margin-top:4px;"></div>' +
+            '<div style="margin-top:8px;display:flex;gap:8px;">' +
+            '<button type="button" id="pinSaveBtn" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0e7c66;color:#fff;font-weight:700;">' + T('pinSave') + '</button>' +
+            '<button type="button" id="pinCancelBtn" style="flex:1;padding:9px;border:1px solid #bbb;border-radius:8px;background:#fff;">' + T('pinCancel') + '</button>' +
+            '</div></div>';
+          draftMarker.bindPopup(html).openPopup();
+        }
+        function closePinDraft(){
+          if(draftMarker && leafletMap){ leafletMap.removeLayer(draftMarker); }
+          draftMarker = null; draftLatLng = null;
+        }
+        function wirePinPopup(){
+          var saveBtn = document.getElementById('pinSaveBtn');
+          if(saveBtn){
+            saveBtn.addEventListener('click', function(){
+              var input = document.getElementById('pinNameInput');
+              var msg = document.getElementById('pinFormMsg');
+              var name = input ? input.value.trim() : '';
+              if(!name){ if(msg) msg.textContent = T('pinNeedName'); return; }
+              if(!draftLatLng) return;
+              var p = { id: Date.now(), name: name,
+                        lat: Math.round(draftLatLng.lat * 1e6) / 1e6,
+                        lng: Math.round(draftLatLng.lng * 1e6) / 1e6 };
+              pinArr.push(p);
+              savePins();
+              addSavedPinMarker(p);
+              closePinDraft();
+              if(leafletMap) leafletMap.closePopup();
+              renderSavedPinsList();
+            });
+          }
+          var cancelBtn = document.getElementById('pinCancelBtn');
+          if(cancelBtn){
+            cancelBtn.addEventListener('click', function(){
+              closePinDraft();
+              if(leafletMap) leafletMap.closePopup();
+            });
+          }
+          document.querySelectorAll('.pin-del-btn').forEach(function(btn){
+            btn.addEventListener('click', function(){ deletePin(btn.getAttribute('data-pin-id')); });
+          });
+        }
+        function deletePin(id){
+          var numId = Number(id);
+          pinArr = pinArr.filter(function(p){ return p.id !== numId; });
+          savePins();
+          var m = savedPinMarkers[numId];
+          if(m && leafletMap){ leafletMap.removeLayer(m); }
+          delete savedPinMarkers[numId];
+          if(leafletMap) leafletMap.closePopup();
+          renderSavedPinsList();
+        }
+        function renderSavedPinsList(){
+          var list = document.getElementById('pinsList');
+          var emptyEl = document.getElementById('pinsEmpty');
+          if(!list) return;
+          if(emptyEl) emptyEl.style.display = pinArr.length ? 'none' : '';
+          list.innerHTML = '';
+          pinArr.forEach(function(p){
+            var row = document.createElement('div');
+            row.className = 'trip-item';
+            var left = document.createElement('span');
+            var tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = '📌 ' + p.name;
+            var ts = document.createElement('span'); ts.className = 'ts'; ts.textContent = p.lat.toFixed(4) + ', ' + p.lng.toFixed(4);
+            left.appendChild(tt);
+            left.appendChild(document.createElement('br'));
+            left.appendChild(ts);
+            var btns = document.createElement('span');
+            var showBtn = document.createElement('button');
+            showBtn.type = 'button'; showBtn.className = 'link-btn'; showBtn.textContent = T('pinShow');
+            showBtn.addEventListener('click', function(){
+              gotoPage('map');
+              setTimeout(function(){
+                if(leafletMap){
+                  leafletMap.flyTo([p.lat, p.lng], 15, { duration: 0.6 });
+                  var mk = savedPinMarkers[p.id];
+                  if(mk) mk.openPopup();
+                }
+              }, 400);
+            });
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button'; delBtn.className = 'link-btn'; delBtn.textContent = T('pinDelete');
+            delBtn.addEventListener('click', function(){ deletePin(p.id); });
+            btns.appendChild(showBtn);
+            btns.appendChild(delBtn);
+            row.appendChild(left);
+            row.appendChild(btns);
+            list.appendChild(row);
+          });
+        }
+        renderSavedPinsList();
+
         function initMap(){
           if(mapInited) return;
           mapInited = true;
@@ -2170,6 +2424,11 @@
                 markers[i].openPopup();
               });
             });
+            /* v3.8: tap-to-pin on the live map + saved pins restored */
+            leafletMap = map;
+            drawSavedPinMarkers();
+            map.on('click', function(e){ openPinDraft(e.latlng); });
+            map.on('popupopen', function(){ wirePinPopup(); });
             var bounds = L.latLngBounds(mapPlaces.map(function(p){ return [p.lat, p.lng]; }));
             map.fitBounds(bounds.pad(0.55));
             setTimeout(function(){ map.invalidateSize(); }, 60);
@@ -2189,30 +2448,111 @@
           el.addEventListener('click', function(){ gotoPage(el.getAttribute('data-goto')); });
         });
 
-        document.getElementById('loginForm').addEventListener('submit', function(e){
-          e.preventDefault();
-          var name = document.getElementById('loginName').value.trim();
-          if(name){
-            currentName = name;
-            document.getElementById('profileName').textContent = name;
-            document.getElementById('composerName').textContent = name;
-            document.getElementById('composerAvatar').textContent = name.charAt(0);
-          }
+        /* ---------- local PIN lock (v3.8) ----------
+           A real local PIN: the first ever login SETS the PIN (4-6 digits),
+           saved on this phone only (localStorage noor_pin_v1, simple hash —
+           this is an app lock, not account security). Later logins must
+           match it; a wrong PIN shows an error and does NOT enter. The
+           login session persists (noor_session_v1) so reopening the app
+           goes straight in; Logout clears the session but keeps the PIN.
+           "Forgot PIN" (pinResetLink under the form) clears the saved PIN
+           after a confirm, so a new one can be set at the next login. */
+        var PIN_STORE_KEY = 'noor_pin_v1', SESSION_KEY = 'noor_session_v1';
+        function pinHash(pin){
+          var h = 0;
+          for(var i = 0; i < pin.length; i++){ h = ((h << 5) - h + pin.charCodeAt(i)) | 0; }
+          return 'h' + h;
+        }
+        function savedPinRec(){
+          try{
+            var r = JSON.parse(localStorage.getItem(PIN_STORE_KEY) || 'null');
+            return (r && typeof r === 'object') ? r : null;
+          }catch(e){ return null; }
+        }
+        function showPinMsg(key, ok){
+          var el = document.getElementById('pinError');
+          if(!el) return;
+          el.textContent = T(key);
+          el.style.color = ok ? 'var(--teal)' : '#b03a2e';
+          el.style.display = 'block';
+        }
+        function hidePinMsg(){
+          var el = document.getElementById('pinError');
+          if(el) el.style.display = 'none';
+        }
+        function applyLoginName(name){
+          if(!name) return;
+          currentName = name;
+          document.getElementById('profileName').textContent = name;
+          document.getElementById('composerName').textContent = name;
+          document.getElementById('composerAvatar').textContent = name.charAt(0);
+        }
+        function enterApp(){
+          hidePinMsg();
+          try{ localStorage.setItem(SESSION_KEY, '1'); }catch(e){}
           renderGreeting();
           loginView.style.display = 'none';
           appView.style.display = 'block';
           document.body.classList.add('in-app');
           inApp = true;
           gotoPage('home');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e){
+          e.preventDefault();
+          var name = document.getElementById('loginName').value.trim();
+          var pin = document.getElementById('loginPin').value.trim();
+          if(!/^\d{4,6}$/.test(pin)){ showPinMsg('pinShort', false); return; }
+          var rec = savedPinRec();
+          if(rec && rec.hash){
+            if(pinHash(pin) !== rec.hash){
+              document.getElementById('loginPin').value = '';
+              showPinMsg('pinWrong', false);
+              return;
+            }
+            if(name && rec.name !== name){
+              rec.name = name;
+              try{ localStorage.setItem(PIN_STORE_KEY, JSON.stringify(rec)); }catch(e){}
+            }
+          } else {
+            try{ localStorage.setItem(PIN_STORE_KEY, JSON.stringify({ hash: pinHash(pin), name: name || currentName })); }catch(e){}
+          }
+          if(name) applyLoginName(name);
+          enterApp();
+        });
+
+        document.getElementById('pinResetLink').addEventListener('click', function(){
+          if(!window.confirm(T('pinResetConfirm'))) return;
+          try{ localStorage.removeItem(PIN_STORE_KEY); localStorage.removeItem(SESSION_KEY); }catch(e){}
+          document.getElementById('loginPin').value = '';
+          showPinMsg('pinResetDone', true);
         });
 
         document.getElementById('logoutBtn').addEventListener('click', function(){
+          try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+          var pinInput = document.getElementById('loginPin');
+          if(pinInput) pinInput.value = '';
+          hidePinMsg();
           appView.style.display = 'none';
           document.body.classList.remove('in-app','chat-open');
           loginView.style.display = 'block';
           inApp = false;
           window.scrollTo(0,0);
         });
+
+        /* Returning with a live session: go straight in, no PIN prompt.
+           The PIN itself stays saved — only Logout ends the session. */
+        (function(){
+          try{
+            if(localStorage.getItem(SESSION_KEY) !== '1') return;
+            var rec = savedPinRec();
+            if(rec && rec.name){
+              document.getElementById('loginName').value = rec.name;
+              applyLoginName(rec.name);
+            }
+            enterApp();
+          }catch(e){}
+        })();
 
         /* speak recommendation — robust path.
            Why it went silent after the agent-brain rewrite: the board text is
