@@ -23,6 +23,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.lang.ref.WeakReference
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
 import org.json.JSONObject
 
@@ -37,6 +39,10 @@ import org.json.JSONObject
  *  - startAutoRecord()   -> start the GPS trip-recording foreground service
  *  - stopAutoRecord()    -> stop it
  *  - isAutoRecording()   -> whether it is currently running
+ *  - isAutoRecordWanted()-> the user's saved auto-record choice (v3.9)
+ *  - getSharedLocation() -> coordinates from a shared map link (v3.9),
+ *                           or "" — later arrivals are pushed to the
+ *                           page as window.NoorOnSharedLocation(json)
  *  - setHourlyAlerts(on) -> hourly road-situation notifications (see
  *                           HourlyAlerts); asks for the Android 13+
  *                           notification permission when switched on
@@ -55,6 +61,13 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var prefs: SharedPreferences
 
+    // v3.9 (FIX C): coordinates from a location shared by another app
+    // (geo: / Google Maps link), as a JSON string for the page; empty
+    // until one arrives. pageLoaded gates the direct JS push — before
+    // that, the page picks the value up via getSharedLocation().
+    @Volatile private var sharedLocJson: String = ""
+    @Volatile private var pageLoaded = false
+
     // TextToSpeech state. The engine initialises asynchronously, so
     // utterances requested before it is ready are queued and flushed later.
     private var tts: TextToSpeech? = null
@@ -67,6 +80,10 @@ class MainActivity : Activity() {
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         activeActivity = WeakReference(this)
+
+        // v3.9 (FIX C): if the app was opened from a shared location
+        // link, extract the coordinates now (page picks them up later).
+        handleSharedIntent(intent)
 
         webView = WebView(this)
         setContentView(webView)
@@ -101,8 +118,11 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                pageLoaded = true
                 // Hand the page any GPS trips recorded in earlier sessions.
                 pushTripsToPage()
+                // …and a shared location, if the app was opened from one.
+                pushSharedLocationToPage()
             }
         }
 
@@ -168,6 +188,24 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isAutoRecording(): Boolean = TripRecordService.isRunning()
+
+        /**
+         * v3.9: the user's SAVED auto-record choice (persisted
+         * auto_record_on flag), as opposed to the momentary service
+         * state. The page switch follows this, so the switch no longer
+         * flips off by itself when the phone kills the service.
+         */
+        @JavascriptInterface
+        fun isAutoRecordWanted(): Boolean = prefs.getBoolean(KEY_AUTO_RECORD, false)
+
+        /**
+         * v3.9 (FIX C): the shared-location coordinates waiting for the
+         * page, as {"lat":..,"lng":..} — or "" when none. The page asks
+         * once on load; later arrivals are pushed via
+         * window.NoorOnSharedLocation instead.
+         */
+        @JavascriptInterface
+        fun getSharedLocation(): String = sharedLocJson
 
         @JavascriptInterface
         fun setHourlyAlerts(on: Boolean) {
@@ -402,6 +440,145 @@ class MainActivity : Activity() {
                 webView.evaluateJavascript(js, null)
             }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Shared locations (v3.9, FIX C): geo: / Google Maps links
+    // ------------------------------------------------------------------
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleSharedIntent(intent)
+    }
+
+    /** Parse a VIEW intent for coordinates; short links resolve async. */
+    private fun handleSharedIntent(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return
+        val data = intent.data ?: return
+        val direct = extractLatLng(data.toString())
+        if (direct != null) {
+            setSharedLocation(direct.first, direct.second)
+            return
+        }
+        val host = data.host ?: return
+        if (host == "maps.app.goo.gl" || host == "goo.gl") {
+            val shortUrl = data.toString()
+            Thread {
+                val resolved = resolveShortLink(shortUrl)
+                val p = resolved?.let { extractLatLng(it) }
+                if (p != null) {
+                    runOnUiThread { setSharedLocation(p.first, p.second) }
+                }
+            }.start()
+        }
+        // Any failure is silent: the app simply opens normally.
+    }
+
+    private fun setSharedLocation(lat: Double, lng: Double) {
+        if (lat < -90.0 || lat > 90.0 || lng < -180.0 || lng > 180.0) return
+        sharedLocJson = "{\"lat\":$lat,\"lng\":$lng}"
+        if (pageLoaded) pushSharedLocationToPage()
+    }
+
+    private fun pushSharedLocationToPage() {
+        if (!::webView.isInitialized || sharedLocJson.isEmpty()) return
+        val js = "if (window.NoorOnSharedLocation) { window.NoorOnSharedLocation('" +
+            sharedLocJson + "'); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    /**
+     * Pull a lat/lng pair out of a map link, in precision order:
+     * Google "!3d<lat>!4d<lng>" data params, "@lat,lng" in the path,
+     * a geo: URI body, then the q / query / destination / ll query
+     * parameters (whose values may carry a label after the numbers).
+     */
+    private fun extractLatLng(url: String): Pair<Double, Double>? {
+        val bang = Regex("!3d(-?\\d+\\.\\d+)!4d(-?\\d+\\.\\d+)").find(url)
+        if (bang != null) {
+            val p = validPair(bang.groupValues[1], bang.groupValues[2])
+            if (p != null) return p
+        }
+        val at = Regex("@(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)").find(url)
+        if (at != null) {
+            val p = validPair(at.groupValues[1], at.groupValues[2])
+            if (p != null) return p
+        }
+        if (url.startsWith("geo:")) {
+            val body = url.substring(4).substringBefore("?").substringBefore(";")
+            val p = parseLatLngPair(body)
+            // geo:0,0?q=<real coords> is a common form — fall through to
+            // the query parameters instead of accepting the 0,0 centre.
+            if (p != null && !(p.first == 0.0 && p.second == 0.0)) return p
+        }
+        try {
+            val uri = Uri.parse(url)
+            for (key in listOf("q", "query", "destination", "ll")) {
+                val v = uri.getQueryParameter(key)
+                if (v != null) {
+                    val p = parseLatLngPair(v)
+                    if (p != null) return p
+                }
+            }
+        } catch (e: Exception) {
+            // Unparseable URI — no coordinates, nothing to do.
+        }
+        return null
+    }
+
+    private fun parseLatLngPair(s: String): Pair<Double, Double>? {
+        val parts = s.split(",")
+        if (parts.size < 2) return null
+        return validPair(parts[0], parts[1])
+    }
+
+    private fun validPair(a: String, b: String): Pair<Double, Double>? {
+        val lat = leadingDouble(a) ?: return null
+        val lng = leadingDouble(b) ?: return null
+        if (lat < -90.0 || lat > 90.0 || lng < -180.0 || lng > 180.0) return null
+        return lat to lng
+    }
+
+    /** Leading numeric token of a string ("55.3 (Home)" -> 55.3). */
+    private fun leadingDouble(s: String): Double? {
+        val m = Regex("^-?\\d+(\\.\\d+)?").find(s.trim()) ?: return null
+        return m.value.toDoubleOrNull()
+    }
+
+    /**
+     * Follow a goo.gl short link by hand (no auto-redirect): read the
+     * Location header hop by hop, up to 3 hops, and return the final
+     * URL. Returns null on any network problem — silent fallback.
+     */
+    private fun resolveShortLink(startUrl: String): String? {
+        var current = startUrl
+        try {
+            repeat(3) {
+                val conn = URL(current).openConnection() as HttpURLConnection
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 5000
+                conn.readTimeout = 5000
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val loc = conn.getHeaderField("Location")
+                    conn.disconnect()
+                    if (loc.isNullOrEmpty()) return current
+                    current = URL(URL(current), loc).toString()
+                } else {
+                    conn.disconnect()
+                    return current
+                }
+            }
+        } catch (e: Exception) {
+            return null
+        }
+        return current
     }
 
     // ------------------------------------------------------------------
