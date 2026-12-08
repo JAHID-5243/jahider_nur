@@ -612,9 +612,28 @@
 
           <div class="card" id="savedPinsCard">
             <h4 data-i18n="pinTitle">📌 আমার সেভ করা জায়গা (Saved pins)</h4>
-            <p data-i18n="pinHint">ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — তারপর রাস্তা বা জায়গার নাম নিজে লিখে সেভ করো। অ্যাপ নিজে থেকে রাস্তার নাম বের করতে পারে না — নামটা তোমাকেই লিখতে হবে।</p>
+            <p data-i18n="pinHint">ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — ইন্টারনেট থাকলে অ্যাপ নিজে রাস্তার নাম খুঁজে বের করার চেষ্টা করবে; নামটা তুমি বদলেও দিতে পারো, বা নিজে লিখে সেভ করতে পারো।</p>
             <p id="pinsEmpty" data-i18n="pinEmpty">এখনো কোনো পিন সেভ করা হয়নি। ম্যাপে tap করে প্রথম পিনটা বসাও।</p>
             <div id="pinsList"></div>
+          </div>
+
+          <div class="card" id="navCard" style="display:none;">
+            <h4 data-i18n="navTitle">🧭 রুট — কীভাবে যাবে</h4>
+            <div id="navBanner" style="display:none;background:#1a73e8;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+              <div id="navBannerText" style="font-weight:700;"></div>
+              <div id="navSpeedLine" style="font-weight:600;font-size:.92rem;margin-top:2px;"></div>
+            </div>
+            <p id="navSummary" style="font-weight:700;"></p>
+            <p id="navAlt" style="color:#666;"></p>
+            <p id="navMsg"></p>
+            <div id="navSteps"></div>
+            <p class="jam-nohours" data-i18n="navNoTraffic">এই রুট দূরত্ব আর সময় দেখে বেছে দেওয়া — এতে live জ্যামের হিসাব নেই।</p>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-amber" id="navStartBtn" data-i18n="navStart" style="display:none;">▶ নেভিগেশন শুরু করো</button>
+              <button type="button" class="btn-amber" id="navStopBtn" data-i18n="navStop" style="display:none;">⏹ থামাও</button>
+              <button type="button" class="btn-amber" id="navSpeakBtn" data-i18n="speakBtn">🔊 শুনিয়ে বলো</button>
+              <button type="button" class="link-btn" id="navCloseBtn" data-i18n="navClose">✖ রুট বন্ধ করো</button>
+            </div>
           </div>
 
           <div class="osm-note" data-i18n-html="osmNote">
@@ -951,6 +970,7 @@
           autoTitleOff: 'GPS অটো রেকর্ড',
           autoTextOn: 'চালু আছে — গাড়ি চললেই ট্রিপ নিজে নিজে রেকর্ড হবে, তোমাকে কিছু দিতে হবে না। রেকর্ড হওয়া ট্রিপ নিচের Trip Log-এ নিজে নিজে এসে যাবে।',
           autoTextOff: 'Switch চালু করলেই গাড়ি চলার সময় ট্রিপ নিজে নিজে রেকর্ড হবে — হাতে কিছু দিতে হবে না।',
+          autoRestarting: 'চালু আছে — phone মাঝে মাঝে recording বন্ধ করে দিলেও app নিজে আবার চালু করে নেবে। Switch তোমার পছন্দমতোই ON থাকবে।',
           autoStarted: '✅ GPS অটো রেকর্ড চালু হয়েছে — এখন থেকে ট্রিপ নিজে নিজে জমবে।',
           autoStopped: 'GPS অটো রেকর্ড বন্ধ করা হয়েছে।',
           autoError: 'GPS অটো রেকর্ড চালু/বন্ধ করা গেল না — আবার চেষ্টা করো।',
@@ -1014,7 +1034,7 @@
           pinResetConfirm: 'আগের পিন মুছে যাবে। পরের login-এ নতুন পিন সেট করতে পারবে। এগিয়ে যাবে?',
           pinResetDone: 'পিন মুছে গেছে — এখন নতুন পিন দিয়ে ঢোকো।',
           pinTitle: '📌 আমার সেভ করা জায়গা (Saved pins)',
-          pinHint: 'ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — তারপর রাস্তা বা জায়গার নাম নিজে লিখে সেভ করো। অ্যাপ নিজে থেকে রাস্তার নাম বের করতে পারে না — নামটা তোমাকেই লিখতে হবে।',
+          pinHint: 'ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — ইন্টারনেট থাকলে অ্যাপ নিজে রাস্তার নাম খুঁজে বের করার চেষ্টা করবে; নামটা তুমি বদলেও দিতে পারো, বা নিজে লিখে সেভ করতে পারো।',
           pinEmpty: 'এখনো কোনো পিন সেভ করা হয়নি। ম্যাপে tap করে প্রথম পিনটা বসাও।',
           pinNewTitle: '📍 নতুন পিন',
           pinNamePlaceholder: 'রাস্তা / জায়গার নাম লেখো',
@@ -1023,6 +1043,38 @@
           pinNeedName: 'আগে নাম লেখো।',
           pinShow: 'দেখো →',
           pinDelete: 'মুছো',
+          pinLookingUp: '🔍 রাস্তার নাম খুঁজছি…',
+          pinFoundRoad: '🛣️ রাস্তা: {name}',
+          pinLookupFail: 'রাস্তার নাম নিজে থেকে পাওয়া গেল না (এর জন্য ইন্টারনেট লাগে) — নামটা নিজে লিখে সেভ করো।',
+          pinNavigate: '🧭 এই জায়গায় যাও',
+          navTitle: '🧭 রুট — কীভাবে যাবে',
+          navLoading: '🔍 রুট খুঁজছি…',
+          navSummary: 'দূরত্ব {d} — সময় লাগবে প্রায় {m} মিনিট',
+          navNoTraffic: 'এই রুট দূরত্ব আর সময় দেখে বেছে দেওয়া — এতে live জ্যামের হিসাব নেই।',
+          navClose: '✖ রুট বন্ধ করো',
+          navError: 'রুট আনা গেল না — ইন্টারনেট লাগবে। আবার চেষ্টা করো।',
+          navGeoError: 'তোমার এখনকার জায়গা (location) পাওয়া যাচ্ছে না — location চালু করে আবার চেষ্টা করো।',
+          navStepsTitle: 'ধাপে ধাপে:',
+          navDirDepart: 'যাত্রা শুরু করো',
+          navDirStraight: 'সোজা যাও',
+          navDirLeft: 'বামে মোড় নাও',
+          navDirRight: 'ডানে মোড় নাও',
+          navDirSlightLeft: 'হালকা বামে যাও',
+          navDirSlightRight: 'হালকা ডানে যাও',
+          navDirSharpLeft: 'পুরোপুরি বামে মোড় নাও',
+          navDirSharpRight: 'পুরোপুরি ডানে মোড় নাও',
+          navDirUturn: 'ইউ-টার্ন নাও',
+          navDirRoundabout: 'রাউন্ডাবাউট দিয়ে যাও',
+          navDirArrive: 'পৌঁছে গেছো',
+          navDirTurn: 'মোড় নাও',
+          navStart: '▶ নেভিগেশন শুরু করো',
+          navStop: '⏹ থামাও',
+          navAltRoute: 'আরেকটা রাস্তা: {m} মিনিট',
+          navArrived: 'তুমি পৌঁছে গেছো 🎉',
+          navRecalc: 'রাস্তা থেকে সরে গেছো — নতুন রাস্তা হিসাব করা হয়েছে',
+          navSpeed: 'গতি',
+          navFollowing: 'তুমি drive করছো — map তোমার সাথে সাথে যাচ্ছে',
+          sharedLocLabel: 'পাঠানো জায়গা',
           jamIntro: 'এটা পূর্বাভাস না — তোমার আসল রেকর্ড। হাতে যোগ করা আর GPS-এ রেকর্ড হওয়া সব ট্রিপ মিলিয়ে, প্রতিটা রাস্তার (যেকোনো রাস্তা) ঘণ্টা অনুযায়ী জ্যামের ছবি। যত বেশি ট্রিপ জমবে, ছবিটা তত পূর্ণ হবে।',
           jamEmpty: 'এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ যোগ হলেই (নিচের Trip Log-এ হাতে, বা GPS অটো রেকর্ডে) এখানে সব রাস্তার জ্যাম রেকর্ড নিজে নিজে তৈরি হবে।',
           jamLink: 'সব রাস্তার জ্যাম রেকর্ড দেখো →',
@@ -1106,6 +1158,7 @@
           autoTitleOff: 'GPS auto record',
           autoTextOn: 'On — trips are recorded automatically while you drive; you do not need to enter anything. Recorded trips appear in the Trip Log below by themselves.',
           autoTextOff: 'Turn the switch on and trips will be recorded automatically while you drive — nothing to enter by hand.',
+          autoRestarting: 'On — if the phone stops recording in between, the app restarts it by itself. The switch stays ON, just as you set it.',
           autoStarted: '✅ GPS auto record is on — trips will now be saved automatically.',
           autoStopped: 'GPS auto record is off.',
           autoError: 'Could not start/stop GPS auto record — please try again.',
@@ -1169,7 +1222,7 @@
           pinResetConfirm: 'This removes the old PIN. You will set a new PIN at the next login. Continue?',
           pinResetDone: 'PIN cleared — enter a new PIN to continue.',
           pinTitle: '📌 My saved pins',
-          pinHint: 'Tap anywhere on the map to drop a pin — then type the road or place name yourself and save it. The app cannot detect the road name on its own; the name is yours to write.',
+          pinHint: 'Tap anywhere on the map to drop a pin — with internet the app tries to find the road name by itself; you can edit the name, or type your own and save.',
           pinEmpty: 'No pins saved yet. Tap the map to drop your first pin.',
           pinNewTitle: '📍 New pin',
           pinNamePlaceholder: 'Type the road / place name',
@@ -1178,6 +1231,38 @@
           pinNeedName: 'Type a name first.',
           pinShow: 'Show →',
           pinDelete: 'Delete',
+          pinLookingUp: '🔍 Looking up the road name…',
+          pinFoundRoad: '🛣️ Road: {name}',
+          pinLookupFail: 'The road name could not be found automatically (that needs internet) — type the name yourself and save.',
+          pinNavigate: '🧭 Navigate here',
+          navTitle: '🧭 Route — how to go',
+          navLoading: '🔍 Finding the route…',
+          navSummary: 'Distance {d} — about {m} minutes',
+          navNoTraffic: 'This route is chosen by distance and time from map data — it does not use live traffic.',
+          navClose: '✖ Close route',
+          navError: 'Could not get the route — internet is needed. Try again.',
+          navGeoError: 'Your current location is not available — turn location on and try again.',
+          navStepsTitle: 'Step by step:',
+          navDirDepart: 'Start driving',
+          navDirStraight: 'Go straight',
+          navDirLeft: 'Turn left',
+          navDirRight: 'Turn right',
+          navDirSlightLeft: 'Keep slightly left',
+          navDirSlightRight: 'Keep slightly right',
+          navDirSharpLeft: 'Turn sharp left',
+          navDirSharpRight: 'Turn sharp right',
+          navDirUturn: 'Make a U-turn',
+          navDirRoundabout: 'Go through the roundabout',
+          navDirArrive: 'You have arrived',
+          navDirTurn: 'Turn',
+          navStart: '▶ Start navigation',
+          navStop: '⏹ Stop',
+          navAltRoute: 'Another road: {m} min',
+          navArrived: 'You have arrived 🎉',
+          navRecalc: 'You went off route — a new route has been calculated',
+          navSpeed: 'Speed',
+          navFollowing: 'You are driving — the map follows you',
+          sharedLocLabel: 'Shared place',
           jamIntro: 'This is not a prediction — it is your real record. Built from every trip you recorded (added by hand or recorded by GPS), for every road — any road — hour by hour. The more trips you record, the fuller this picture becomes.',
           jamEmpty: 'No trips recorded yet. As soon as trips are added (by hand in the Trip Log below, or by GPS auto record), the jam records for all roads will build up here by themselves.',
           jamLink: 'See jam records for all roads →',
@@ -1261,6 +1346,7 @@
           autoTitleOff: 'التسجيل التلقائي بـ GPS',
           autoTextOn: 'يعمل — تُسجَّل الرحلات تلقائيًا أثناء القيادة؛ لا تحتاج إلى إدخال أي شيء. تظهر الرحلات المسجلة في سجل الرحلات في الأسفل من تلقاء نفسها.',
           autoTextOff: 'شغّل المفتاح وستُسجَّل الرحلات تلقائيًا أثناء القيادة — دون إدخال يدوي.',
+          autoRestarting: 'يعمل — إذا أوقف الهاتف التسجيل في الأثناء، فسيعيد التطبيق تشغيله بنفسه. وسيبقى المفتاح مفعّلًا كما ضبطته.',
           autoStarted: '✅ التسجيل التلقائي بـ GPS يعمل — ستُحفظ الرحلات الآن تلقائيًا.',
           autoStopped: 'التسجيل التلقائي بـ GPS متوقف.',
           autoError: 'تعذّر تشغيل/إيقاف التسجيل التلقائي بـ GPS — حاول من جديد.',
@@ -1324,7 +1410,7 @@
           pinResetConfirm: 'سيؤدي هذا إلى حذف رقم PIN القديم. ستعيّن رقمًا جديدًا عند تسجيل الدخول التالي. متابعة؟',
           pinResetDone: 'تم مسح رقم PIN — أدخل رقمًا جديدًا للمتابعة.',
           pinTitle: '📌 الأماكن المحفوظة',
-          pinHint: 'انقر في أي مكان على الخريطة لوضع دبوس — ثم اكتب اسم الطريق أو المكان بنفسك واحفظه. لا يستطيع التطبيق معرفة اسم الطريق تلقائيًا؛ الاسم تكتبه أنت.',
+          pinHint: 'انقر في أي مكان على الخريطة لوضع دبوس — ومع الإنترنت يحاول التطبيق العثور على اسم الطريق بنفسه؛ ويمكنك تعديل الاسم أو كتابة اسمك بنفسك وحفظه.',
           pinEmpty: 'لا توجد دبابيس محفوظة بعد. انقر على الخريطة لوضع أول دبوس.',
           pinNewTitle: '📍 دبوس جديد',
           pinNamePlaceholder: 'اكتب اسم الطريق / المكان',
@@ -1333,6 +1419,38 @@
           pinNeedName: 'اكتب الاسم أولًا.',
           pinShow: 'عرض ←',
           pinDelete: 'حذف',
+          pinLookingUp: '🔍 جارٍ البحث عن اسم الطريق…',
+          pinFoundRoad: '🛣️ الطريق: {name}',
+          pinLookupFail: 'تعذّر العثور على اسم الطريق تلقائيًا (يحتاج ذلك إلى إنترنت) — اكتب الاسم بنفسك واحفظه.',
+          pinNavigate: '🧭 اذهب إلى هنا',
+          navTitle: '🧭 الطريق — كيف تذهب',
+          navLoading: '🔍 جارٍ البحث عن الطريق…',
+          navSummary: 'المسافة {d} — حوالي {m} دقيقة',
+          navNoTraffic: 'يُختار هذا الطريق حسب المسافة والوقت من بيانات الخريطة — ولا يستخدم حركة المرور المباشرة.',
+          navClose: '✖ إغلاق الطريق',
+          navError: 'تعذّر جلب الطريق — يلزم اتصال بالإنترنت. حاول مرة أخرى.',
+          navGeoError: 'موقعك الحالي غير متاح — فعّل الموقع وحاول مرة أخرى.',
+          navStepsTitle: 'خطوة بخطوة:',
+          navDirDepart: 'ابدأ القيادة',
+          navDirStraight: 'تابع مستقيمًا',
+          navDirLeft: 'انعطف يسارًا',
+          navDirRight: 'انعطف يمينًا',
+          navDirSlightLeft: 'اتجه قليلًا إلى اليسار',
+          navDirSlightRight: 'اتجه قليلًا إلى اليمين',
+          navDirSharpLeft: 'انعطف بحدة إلى اليسار',
+          navDirSharpRight: 'انعطف بحدة إلى اليمين',
+          navDirUturn: 'قم بالدوران للخلف',
+          navDirRoundabout: 'اعبر الدوّار',
+          navDirArrive: 'لقد وصلت',
+          navDirTurn: 'انعطف',
+          navStart: '▶ بدء التنقّل',
+          navStop: '⏹ إيقاف',
+          navAltRoute: 'طريق آخر: {m} دقيقة',
+          navArrived: 'لقد وصلت 🎉',
+          navRecalc: 'خرجت عن الطريق — تم حساب طريق جديد',
+          navSpeed: 'السرعة',
+          navFollowing: 'أنت تقود — الخريطة تتبعك',
+          sharedLocLabel: 'مكان مُرسَل',
           jamIntro: 'هذا ليس توقعًا — إنه سجلّك الحقيقي. مبني من كل رحلة سجّلتها (أضفتها يدويًا أو سجّلها GPS)، لكل طريق — أي طريق — ساعة بساعة. وكلما زادت الرحلات المسجلة، اكتملت هذه الصورة أكثر.',
           jamEmpty: 'لا رحلات مسجلة بعد. بمجرد إضافة الرحلات (يدويًا في سجل الرحلات في الأسفل، أو بالتسجيل التلقائي بـ GPS)، ستُبنى سجلات الزحام لكل الطرق هنا من تلقاء نفسها.',
           jamLink: 'شاهد سجلات الزحام لكل الطرق ←',
@@ -1416,6 +1534,7 @@
           autoTitleOff: 'GPS ऑटो रिकॉर्ड',
           autoTextOn: 'चालू है — गाड़ी चलते ही ट्रिप अपने आप रिकॉर्ड होगी; आपको कुछ डालना नहीं पड़ेगा। रिकॉर्ड हुई ट्रिप नीचे Trip Log में अपने आप आ जाएगी।',
           autoTextOff: 'Switch चालू करते ही गाड़ी चलने पर ट्रिप अपने आप रिकॉर्ड होगी — हाथ से कुछ डालना नहीं पड़ेगा।',
+          autoRestarting: 'चालू है — अगर फ़ोन बीच में रिकॉर्डिंग बंद कर दे, तो ऐप खुद उसे फिर से चालू कर देगा। Switch तुम्हारी सेटिंग के हिसाब से ON रहेगा।',
           autoStarted: '✅ GPS ऑटो रिकॉर्ड चालू हो गया — अब ट्रिप अपने आप जमा होंगी।',
           autoStopped: 'GPS ऑटो रिकॉर्ड बंद कर दिया गया है।',
           autoError: 'GPS ऑटो रिकॉर्ड चालू/बंद नहीं हो सका — फिर से कोशिश करो।',
@@ -1479,7 +1598,7 @@
           pinResetConfirm: 'इससे पुराना पिन मिट जाएगा। अगले लॉगिन पर नया पिन सेट करोगे। आगे बढ़ें?',
           pinResetDone: 'पिन मिट गया — आगे बढ़ने के लिए नया पिन डालो।',
           pinTitle: '📌 मेरे सेव किए पिन',
-          pinHint: 'मैप पर कहीं भी tap करो, वहाँ पिन लगेगा — फिर रास्ते या जगह का नाम खुद लिखकर सेव करो। ऐप खुद रास्ते का नाम नहीं निकाल सकता — नाम तुम्हें ही लिखना होगा।',
+          pinHint: 'मैप पर कहीं भी tap करो, वहाँ पिन लगेगा — इंटरनेट हो तो ऐप खुद रास्ते का नाम खोजने की कोशिश करेगा; तुम नाम बदल भी सकते हो, या खुद लिखकर सेव कर सकते हो।',
           pinEmpty: 'अभी कोई पिन सेव नहीं है। मैप पर tap करके पहला पिन लगाओ।',
           pinNewTitle: '📍 नया पिन',
           pinNamePlaceholder: 'रास्ते / जगह का नाम लिखो',
@@ -1488,6 +1607,38 @@
           pinNeedName: 'पहले नाम लिखो।',
           pinShow: 'देखो →',
           pinDelete: 'मिटाओ',
+          pinLookingUp: '🔍 रास्ते का नाम खोज रहे हैं…',
+          pinFoundRoad: '🛣️ रास्ता: {name}',
+          pinLookupFail: 'रास्ते का नाम अपने आप नहीं मिल पाया (इसके लिए इंटरनेट चाहिए) — नाम खुद लिखकर सेव करो।',
+          pinNavigate: '🧭 यहाँ जाओ',
+          navTitle: '🧭 रूट — कैसे जाओगे',
+          navLoading: '🔍 रूट खोज रहे हैं…',
+          navSummary: 'दूरी {d} — लगभग {m} मिनट लगेंगे',
+          navNoTraffic: 'यह रूट दूरी और समय देखकर मानचित्र के डेटा से चुना गया है — इसमें live जाम का हिसाब नहीं है।',
+          navClose: '✖ रूट बंद करो',
+          navError: 'रूट नहीं मिल पाया — इंटरनेट चाहिए। फिर से कोशिश करो।',
+          navGeoError: 'तुम्हारी मौजूदा जगह (location) नहीं मिल रही — location चालू करके फिर कोशिश करो।',
+          navStepsTitle: 'कदम-दर-कदम:',
+          navDirDepart: 'चलना शुरू करो',
+          navDirStraight: 'सीधे जाओ',
+          navDirLeft: 'बाएँ मुड़ो',
+          navDirRight: 'दाएँ मुड़ो',
+          navDirSlightLeft: 'हल्का बाएँ रहो',
+          navDirSlightRight: 'हल्का दाएँ रहो',
+          navDirSharpLeft: 'पूरी तरह बाएँ मुड़ो',
+          navDirSharpRight: 'पूरी तरह दाएँ मुड़ो',
+          navDirUturn: 'यू-टर्न लो',
+          navDirRoundabout: 'राउंडअबाउट से जाओ',
+          navDirArrive: 'पहुँच गए',
+          navDirTurn: 'मुड़ो',
+          navStart: '▶ नेविगेशन शुरू करो',
+          navStop: '⏹ रोको',
+          navAltRoute: 'दूसरा रास्ता: {m} मिनट',
+          navArrived: 'तुम पहुँच गए 🎉',
+          navRecalc: 'तुम रास्ते से हट गए — नया रास्ता हिसाब किया गया है',
+          navSpeed: 'गति',
+          navFollowing: 'तुम drive कर रहे हो — map तुम्हारे साथ चल रहा है',
+          sharedLocLabel: 'भेजी गई जगह',
           jamIntro: 'यह अनुमान नहीं है — यह तुम्हारा असली रिकॉर्ड है। तुम्हारी हर रिकॉर्ड की गई ट्रिप (हाथ से जोड़ी गई या GPS से रिकॉर्ड हुई) से बना, हर रास्ते के लिए — कोई भी रास्ता — घंटे के हिसाब से। जितनी ज़्यादा ट्रिप जमा होंगी, यह तस्वीर उतनी पूरी होगी।',
           jamEmpty: 'अभी तक कोई ट्रिप रिकॉर्ड नहीं हुई। जैसे ही ट्रिप जुड़ेंगी (नीचे Trip Log में हाथ से, या GPS ऑटो रिकॉर्ड से), सभी रास्तों के जाम रिकॉर्ड यहाँ अपने आप बन जाएँगे।',
           jamLink: 'सभी रास्तों के जाम रिकॉर्ड देखो →',
@@ -1571,6 +1722,7 @@
           autoTitleOff: 'GPS ഓട്ടോ റെക്കോർഡ്',
           autoTextOn: 'ഓണാണ് — വാഹനം ഓടുമ്പോൾ ട്രിപ്പുകൾ താനേ റെക്കോർഡ് ചെയ്യും; നീ ഒന്നും നൽകേണ്ടതില്ല. റെക്കോർഡ് ചെയ്ത ട്രിപ്പുകൾ താഴെയുള്ള Trip Log-ൽ താനേ വരും.',
           autoTextOff: 'Switch ഓൺ ചെയ്താൽ വാഹനം ഓടുമ്പോൾ ട്രിപ്പുകൾ താനേ റെക്കോർഡ് ചെയ്യും — കൈകൊണ്ട് ഒന്നും നൽകേണ്ടതില്ല.',
+          autoRestarting: 'ഓണാണ് — ഫോൺ ഇടയ്ക്ക് റെക്കോർഡിംഗ് നിർത്തിയാലും ആപ്പ് താനേ അത് വീണ്ടും തുടങ്ങും. Switch നീ സെറ്റ് ചെയ്തതുപോലെ ON ആയിരിക്കും.',
           autoStarted: '✅ GPS ഓട്ടോ റെക്കോർഡ് ഓണായി — ഇനി ട്രിപ്പുകൾ താനേ സേവ് ചെയ്യും.',
           autoStopped: 'GPS ഓട്ടോ റെക്കോർഡ് ഓഫ് ചെയ്തു.',
           autoError: 'GPS ഓട്ടോ റെക്കോർഡ് തുടങ്ങാനോ നിർത്താനോ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ.',
@@ -1634,7 +1786,7 @@
           pinResetConfirm: 'ഇത് പഴയ പിൻ മായ്ക്കും. അടുത്ത ലോഗിനിൽ പുതിയ പിൻ സെറ്റ് ചെയ്യാം. തുടരണോ?',
           pinResetDone: 'പിൻ മായ്ച്ചു — തുടരാൻ പുതിയ പിൻ നൽകൂ.',
           pinTitle: '📌 എന്റെ സേവ് ചെയ്ത പിന്നുകൾ',
-          pinHint: 'മാപ്പിൽ എവിടെ tap ചെയ്താലും അവിടെ ഒരു പിൻ വീഴും — പിന്നെ വഴിയുടെയോ സ്ഥലത്തിന്റെയോ പേര് സ്വയം എഴുതി സേവ് ചെയ്യൂ. ആപ്പിന് തന്നെ വഴിയുടെ പേര് കണ്ടെത്താൻ കഴിയില്ല — പേര് നീ തന്നെ എഴുതണം.',
+          pinHint: 'മാപ്പിൽ എവിടെ tap ചെയ്താലും അവിടെ ഒരു പിൻ വീഴും — ഇന്റർനെറ്റ് ഉണ്ടെങ്കിൽ ആപ്പ് താനേ വഴിയുടെ പേര് കണ്ടെത്താൻ ശ്രമിക്കും; പേര് മാറ്റുകയോ സ്വയം എഴുതുകയോ ചെയ്ത് സേവ് ചെയ്യാം.',
           pinEmpty: 'ഇതുവരെ പിന്നുകളൊന്നും സേവ് ചെയ്തിട്ടില്ല. മാപ്പിൽ tap ചെയ്ത് ആദ്യ പിൻ ഇടൂ.',
           pinNewTitle: '📍 പുതിയ പിൻ',
           pinNamePlaceholder: 'വഴി / സ്ഥലത്തിന്റെ പേര് എഴുതൂ',
@@ -1643,6 +1795,38 @@
           pinNeedName: 'ആദ്യം പേര് എഴുതൂ.',
           pinShow: 'കാണൂ →',
           pinDelete: 'മായ്ക്കൂ',
+          pinLookingUp: '🔍 വഴിയുടെ പേര് തിരയുന്നു…',
+          pinFoundRoad: '🛣️ വഴി: {name}',
+          pinLookupFail: 'വഴിയുടെ പേര് താനേ കണ്ടെത്താനായില്ല (അതിന് ഇന്റർനെറ്റ് വേണം) — പേര് സ്വയം എഴുതി സേവ് ചെയ്യൂ.',
+          pinNavigate: '🧭 ഇവിടേക്ക് പോകൂ',
+          navTitle: '🧭 റൂട്ട് — എങ്ങനെ പോകാം',
+          navLoading: '🔍 റൂട്ട് തിരയുന്നു…',
+          navSummary: 'ദൂരം {d} — ഏകദേശം {m} മിനിറ്റ് എടുക്കും',
+          navNoTraffic: 'ഈ റൂട്ട് മാപ്പ് ഡാറ്റയിൽ നിന്ന് ദൂരവും സമയവും നോക്കി തിരഞ്ഞെടുത്തതാണ് — ഇതിൽ live ട്രാഫിക് കണക്കില്ല.',
+          navClose: '✖ റൂട്ട് അടയ്ക്കൂ',
+          navError: 'റൂട്ട് ലഭിച്ചില്ല — ഇന്റർനെറ്റ് വേണം. വീണ്ടും ശ്രമിക്കൂ.',
+          navGeoError: 'നിന്റെ ഇപ്പോഴത്തെ സ്ഥലം (location) ലഭ്യമല്ല — location ഓൺ ചെയ്ത് വീണ്ടും ശ്രമിക്കൂ.',
+          navStepsTitle: 'ഘട്ടം ഘട്ടമായി:',
+          navDirDepart: 'യാത്ര തുടങ്ങൂ',
+          navDirStraight: 'നേരെ പോകൂ',
+          navDirLeft: 'ഇടത്തേക്ക് തിരിയൂ',
+          navDirRight: 'വലത്തേക്ക് തിരിയൂ',
+          navDirSlightLeft: 'അല്പം ഇടത്തേക്ക്',
+          navDirSlightRight: 'അല്പം വലത്തേക്ക്',
+          navDirSharpLeft: 'പൂർണ്ണമായി ഇടത്തേക്ക് തിരിയൂ',
+          navDirSharpRight: 'പൂർണ്ണമായി വലത്തേക്ക് തിരിയൂ',
+          navDirUturn: 'യു-ടേൺ എടുക്കൂ',
+          navDirRoundabout: 'റൗണ്ട്എബൗട്ടിലൂടെ പോകൂ',
+          navDirArrive: 'എത്തിച്ചേർന്നു',
+          navDirTurn: 'തിരിയൂ',
+          navStart: '▶ നാവിഗേഷൻ തുടങ്ങൂ',
+          navStop: '⏹ നിർത്തൂ',
+          navAltRoute: 'മറ്റൊരു വഴി: {m} മിനിറ്റ്',
+          navArrived: 'നീ എത്തിച്ചേർന്നു 🎉',
+          navRecalc: 'വഴിയിൽ നിന്ന് മാറി — പുതിയ വഴി കണക്കാക്കി',
+          navSpeed: 'വേഗത',
+          navFollowing: 'നീ drive ചെയ്യുന്നു — മാപ്പ് നിന്നെ പിന്തുടരുന്നു',
+          sharedLocLabel: 'അയച്ച സ്ഥലം',
           jamIntro: 'ഇത് പ്രവചനമല്ല — നിന്റെ യഥാർത്ഥ റെക്കോർഡാണ്. നീ റെക്കോർഡ് ചെയ്ത എല്ലാ ട്രിപ്പുകളിൽ നിന്നും (കൈകൊണ്ട് ചേർത്തതോ GPS റെക്കോർഡ് ചെയ്തതോ), എല്ലാ വഴികൾക്കും — ഏത് വഴിക്കും — മണിക്കൂർ തിരിച്ച്. കൂടുതൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുന്തോറും ഈ ചിത്രം കൂടുതൽ പൂർണ്ണമാകും.',
           jamEmpty: 'ഇതുവരെ ഒരു ട്രിപ്പും റെക്കോർഡ് ചെയ്തിട്ടില്ല. ട്രിപ്പുകൾ ചേർത്താലുടൻ (താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട്, അല്ലെങ്കിൽ GPS ഓട്ടോ റെക്കോർഡ് വഴി) എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ ഇവിടെ താനേ ഉണ്ടാകും.',
           jamLink: 'എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ കാണൂ →',
@@ -1726,6 +1910,7 @@
           autoTitleOff: 'GPS آٹو ریکارڈ',
           autoTextOn: 'چالو ہے — گاڑی چلتے ہی ٹرپس خود بخود ریکارڈ ہوں گی؛ آپ کو کچھ درج نہیں کرنا پڑے گا۔ ریکارڈ شدہ ٹرپس نیچے Trip Log میں خود آ جائیں گی۔',
           autoTextOff: 'Switch چالو کرتے ہی گاڑی چلنے پر ٹرپس خود بخود ریکارڈ ہوں گی — ہاتھ سے کچھ درج نہیں کرنا پڑے گا۔',
+          autoRestarting: 'چالو ہے — اگر فون بیچ میں ریکارڈنگ بند کر دے تو ایپ خود اسے دوبارہ چلا دے گی۔ Switch تمہاری سیٹنگ کے مطابق ON رہے گا۔',
           autoStarted: '✅ GPS آٹو ریکارڈ چالو ہو گیا — اب ٹرپس خود بخود محفوظ ہوں گی۔',
           autoStopped: 'GPS آٹو ریکارڈ بند کر دیا گیا ہے۔',
           autoError: 'GPS آٹو ریکارڈ چالو/بند نہیں ہو سکا — دوبارہ کوشش کریں۔',
@@ -1789,7 +1974,7 @@
           pinResetConfirm: 'اس سے پرانا پن مٹ جائے گا۔ اگلے لاگ اِن پر نیا پن سیٹ کرو گے۔ آگے بڑھیں؟',
           pinResetDone: 'پن مٹ گیا — آگے بڑھنے کے لیے نیا پن ڈالو۔',
           pinTitle: '📌 میرے محفوظ پن',
-          pinHint: 'نقشے پر کہیں بھی tap کرو، وہاں پن لگ جائے گا — پھر راستے یا جگہ کا نام خود لکھ کر محفوظ کرو۔ ایپ خود راستے کا نام نہیں نکال سکتی — نام تمہیں ہی لکھنا ہوگا۔',
+          pinHint: 'نقشے پر کہیں بھی tap کرو، وہاں پن لگ جائے گا — انٹرنیٹ ہو تو ایپ خود راستے کا نام تلاش کرنے کی کوشش کرے گا؛ تم نام بدل بھی سکتے ہو، یا خود لکھ کر محفوظ کر سکتے ہو۔',
           pinEmpty: 'ابھی کوئی پن محفوظ نہیں۔ نقشے پر tap کر کے پہلا پن لگاؤ۔',
           pinNewTitle: '📍 نیا پن',
           pinNamePlaceholder: 'راستے / جگہ کا نام لکھو',
@@ -1798,6 +1983,38 @@
           pinNeedName: 'پہلے نام لکھو۔',
           pinShow: 'دیکھو ←',
           pinDelete: 'مٹاؤ',
+          pinLookingUp: '🔍 راستے کا نام تلاش کر رہے ہیں…',
+          pinFoundRoad: '🛣️ راستہ: {name}',
+          pinLookupFail: 'راستے کا نام خود بخود نہیں مل سکا (اس کے لیے انٹرنیٹ چاہیے) — نام خود لکھ کر محفوظ کرو۔',
+          pinNavigate: '🧭 یہاں جاؤ',
+          navTitle: '🧭 روٹ — کیسے جاؤ گے',
+          navLoading: '🔍 روٹ تلاش کر رہے ہیں…',
+          navSummary: 'فاصلہ {d} — تقریباً {m} منٹ لگیں گے',
+          navNoTraffic: 'یہ روٹ نقشے کے ڈیٹا سے فاصلہ اور وقت دیکھ کر چنا گیا ہے — اس میں live ٹریفک کا حساب نہیں ہے۔',
+          navClose: '✖ روٹ بند کرو',
+          navError: 'روٹ نہیں مل سکا — انٹرنیٹ چاہیے۔ دوبارہ کوشش کرو۔',
+          navGeoError: 'تمہاری موجودہ جگہ (location) دستیاب نہیں — location چالو کر کے دوبارہ کوشش کرو۔',
+          navStepsTitle: 'قدم بہ قدم:',
+          navDirDepart: 'چلنا شروع کرو',
+          navDirStraight: 'سیدھے جاؤ',
+          navDirLeft: 'بائیں مڑو',
+          navDirRight: 'دائیں مڑو',
+          navDirSlightLeft: 'ہلکا بائیں رہو',
+          navDirSlightRight: 'ہلکا دائیں رہو',
+          navDirSharpLeft: 'پوری طرح بائیں مڑو',
+          navDirSharpRight: 'پوری طرح دائیں مڑو',
+          navDirUturn: 'یو ٹرن لو',
+          navDirRoundabout: 'راؤنڈ اباؤٹ سے جاؤ',
+          navDirArrive: 'پہنچ گئے',
+          navDirTurn: 'مڑو',
+          navStart: '▶ نیویگیشن شروع کرو',
+          navStop: '⏹ روکو',
+          navAltRoute: 'دوسرا راستہ: {m} منٹ',
+          navArrived: 'تم پہنچ گئے 🎉',
+          navRecalc: 'تم راستے سے ہٹ گئے — نیا راستہ حساب کیا گیا ہے',
+          navSpeed: 'رفتار',
+          navFollowing: 'تم drive کر رہے ہو — نقشہ تمہارے ساتھ چل رہا ہے',
+          sharedLocLabel: 'بھیجی گئی جگہ',
           jamIntro: 'یہ پیش گوئی نہیں ہے — یہ آپ کا اصل ریکارڈ ہے۔ آپ کی ہر ریکارڈ شدہ ٹرپ (ہاتھ سے شامل کی گئی یا GPS سے ریکارڈ شدہ) سے بنا، ہر راستے کے لیے — کوئی بھی راستہ — گھنٹے کے حساب سے۔ جتنی زیادہ ٹرپیں ریکارڈ ہوں گی، یہ تصویر اتنی ہی مکمل ہوگی۔',
           jamEmpty: 'ابھی تک کوئی ٹرپ ریکارڈ نہیں ہوئی۔ جیسے ہی ٹرپیں شامل ہوں گی (نیچے Trip Log میں ہاتھ سے، یا GPS آٹو ریکارڈ سے)، تمام راستوں کے جام ریکارڈ یہاں خود بخود بن جائیں گے۔',
           jamLink: 'تمام راستوں کے جام ریکارڈ دیکھیں ←',
@@ -1881,6 +2098,7 @@
           autoTitleOff: 'GPS auto record',
           autoTextOn: 'Naka-on — awtomatikong mare-record ang mga trip habang nagmamaneho ka; wala kang kailangang ilagay. Ang mga na-record na trip ay kusang lalabas sa Trip Log sa ibaba.',
           autoTextOff: 'I-on ang switch at awtomatikong mare-record ang mga trip habang nagmamaneho — walang kailangang ilagay nang manu-mano.',
+          autoRestarting: 'Naka-on — kung ihinto ng telepono ang pag-record sa pagitan, kusang bubuksan itong muli ng app. Mananatiling naka-ON ang switch ayon sa itinakda mo.',
           autoStarted: '✅ Naka-on na ang GPS auto record — kusang mase-save na ang mga trip.',
           autoStopped: 'Naka-off ang GPS auto record.',
           autoError: 'Hindi ma-on/ma-off ang GPS auto record — subukan ulit.',
@@ -1944,7 +2162,7 @@
           pinResetConfirm: 'Mabubura ang lumang PIN. Magse-set ka ng bagong PIN sa susunod na login. Ituloy?',
           pinResetDone: 'Nabura ang PIN — maglagay ng bagong PIN para magpatuloy.',
           pinTitle: '📌 Mga na-save kong pin',
-          pinHint: 'Mag-tap kahit saan sa mapa para maglagay ng pin — pagkatapos ay i-type mo mismo ang pangalan ng daan o lugar at i-save. Hindi kayang tukuyin ng app ang pangalan ng daan nang kusa; ikaw ang magsusulat ng pangalan.',
+          pinHint: 'Mag-tap kahit saan sa mapa para maglagay ng pin — kapag may internet, susubukan ng app na hanapin ang pangalan ng daan nang kusa; maaari mong baguhin ang pangalan, o i-type ang sarili mo at i-save.',
           pinEmpty: 'Wala pang na-save na pin. Mag-tap sa mapa para ilagay ang una mong pin.',
           pinNewTitle: '📍 Bagong pin',
           pinNamePlaceholder: 'I-type ang pangalan ng daan / lugar',
@@ -1953,6 +2171,38 @@
           pinNeedName: 'Mag-type muna ng pangalan.',
           pinShow: 'Ipakita →',
           pinDelete: 'Burahin',
+          pinLookingUp: '🔍 Hinahanap ang pangalan ng daan…',
+          pinFoundRoad: '🛣️ Daan: {name}',
+          pinLookupFail: 'Hindi mahanap ang pangalan ng daan nang awtomatiko (kailangan niyon ng internet) — i-type mo mismo ang pangalan at i-save.',
+          pinNavigate: '🧭 Pumunta dito',
+          navTitle: '🧭 Ruta — paano pumunta',
+          navLoading: '🔍 Hinahanap ang ruta…',
+          navSummary: 'Layo {d} — mga {m} minuto',
+          navNoTraffic: 'Pinili ang rutang ito ayon sa layo at oras mula sa datos ng mapa — hindi ito gumagamit ng live na trapiko.',
+          navClose: '✖ Isara ang ruta',
+          navError: 'Hindi makuha ang ruta — kailangan ng internet. Subukan muli.',
+          navGeoError: 'Hindi available ang kasalukuyan mong lokasyon — buksan ang location at subukan muli.',
+          navStepsTitle: 'Hakbang-hakbang:',
+          navDirDepart: 'Simulan ang biyahe',
+          navDirStraight: 'Dumiretso',
+          navDirLeft: 'Kumaliwa',
+          navDirRight: 'Kumanan',
+          navDirSlightLeft: 'Bahagyang kumaliwa',
+          navDirSlightRight: 'Bahagyang kumanan',
+          navDirSharpLeft: 'Matinding kumaliwa',
+          navDirSharpRight: 'Matinding kumanan',
+          navDirUturn: 'Mag-U-turn',
+          navDirRoundabout: 'Dumaan sa rotonda',
+          navDirArrive: 'Nakarating ka na',
+          navDirTurn: 'Lumiko',
+          navStart: '▶ Simulan ang nabigasyon',
+          navStop: '⏹ Itigil',
+          navAltRoute: 'Ibang daan: {m} min',
+          navArrived: 'Nakarating ka na 🎉',
+          navRecalc: 'Lumihis ka sa ruta — nakalkula ang bagong ruta',
+          navSpeed: 'Bilis',
+          navFollowing: 'Nagmamaneho ka — sumusunod ang mapa sa iyo',
+          sharedLocLabel: 'Ibinahaging lugar',
           jamIntro: 'Hindi ito hula — ito ang tunay mong record. Binuo mula sa bawat trip na na-record mo (idinagdag nang mano-mano o na-record ng GPS), para sa bawat kalsada — anumang kalsada — oras-oras. Habang dumarami ang na-record na trip, mas lalong nabubuo ang larawang ito.',
           jamEmpty: 'Wala pang na-record na trip. Kapag may nadagdag na trip (mano-mano sa Trip Log sa ibaba, o sa GPS auto record), kusang mabubuo dito ang mga record ng trapik para sa lahat ng kalsada.',
           jamLink: 'Tingnan ang mga record ng trapik ng lahat ng kalsada →',
@@ -2036,6 +2286,7 @@
           autoTitleOff: 'GPS 自动记录',
           autoTextOn: '已开启 — 开车时行程会自动记录，你无需输入任何内容。记录的行程会自动出现在下方的行程记录中。',
           autoTextOff: '打开开关后，开车时行程会自动记录 — 无需手动输入。',
+          autoRestarting: '已开启 — 如果手机中途停止记录，应用会自行重新启动。开关会按你的设置保持开启。',
           autoStarted: '✅ GPS 自动记录已开启 — 行程现在会自动保存。',
           autoStopped: 'GPS 自动记录已关闭。',
           autoError: '无法开启/关闭 GPS 自动记录 — 请重试。',
@@ -2099,7 +2350,7 @@
           pinResetConfirm: '这将删除旧 PIN。下次登录时你将设置新 PIN。继续吗？',
           pinResetDone: 'PIN 已清除 — 输入新 PIN 继续。',
           pinTitle: '📌 我保存的图钉',
-          pinHint: '在地图上任意点击即可放下一个图钉 — 然后自己输入道路或地点名称并保存。应用无法自动识别道路名称，名称需要你自己填写。',
+          pinHint: '在地图上任意点击即可放下一个图钉 — 有网络时，应用会自行尝试查找道路名称；你可以修改名称，也可以自己输入并保存。',
           pinEmpty: '尚未保存任何图钉。点击地图放下你的第一个图钉。',
           pinNewTitle: '📍 新图钉',
           pinNamePlaceholder: '输入道路 / 地点名称',
@@ -2108,6 +2359,38 @@
           pinNeedName: '请先输入名称。',
           pinShow: '查看 →',
           pinDelete: '删除',
+          pinLookingUp: '🔍 正在查找道路名称…',
+          pinFoundRoad: '🛣️ 道路：{name}',
+          pinLookupFail: '无法自动找到道路名称（需要联网）— 请自己输入名称并保存。',
+          pinNavigate: '🧭 导航到这里',
+          navTitle: '🧭 路线 — 怎么走',
+          navLoading: '🔍 正在查找路线…',
+          navSummary: '距离 {d} — 大约需要 {m} 分钟',
+          navNoTraffic: '此路线根据地图数据按距离和时间选择 — 不使用实时交通信息。',
+          navClose: '✖ 关闭路线',
+          navError: '无法获取路线 — 需要联网。请重试。',
+          navGeoError: '无法获取你当前的位置 — 请打开定位后重试。',
+          navStepsTitle: '分步指引：',
+          navDirDepart: '出发',
+          navDirStraight: '直行',
+          navDirLeft: '左转',
+          navDirRight: '右转',
+          navDirSlightLeft: '稍向左',
+          navDirSlightRight: '稍向右',
+          navDirSharpLeft: '大幅左转',
+          navDirSharpRight: '大幅右转',
+          navDirUturn: '掉头',
+          navDirRoundabout: '通过环岛',
+          navDirArrive: '已到达',
+          navDirTurn: '转弯',
+          navStart: '▶ 开始导航',
+          navStop: '⏹ 停止',
+          navAltRoute: '另一条路线：{m} 分钟',
+          navArrived: '你已到达 🎉',
+          navRecalc: '你已偏离路线 — 已重新计算路线',
+          navSpeed: '速度',
+          navFollowing: '你正在驾驶 — 地图会跟随你',
+          sharedLocLabel: '分享的地点',
           jamIntro: '这不是预测——这是你的真实记录。由你记录的每一次行程（手动添加或 GPS 记录）汇总而成，涵盖每条道路——任何道路——按小时统计。记录的行程越多，这幅图就越完整。',
           jamEmpty: '目前还没有行程记录。一旦添加行程（在下方行程日志中手动添加，或通过 GPS 自动记录），所有道路的拥堵记录就会自动在这里生成。',
           jamLink: '查看所有道路的拥堵记录 →',
@@ -2221,12 +2504,16 @@
           if(live) live.style.display = 'none';
           if(fb) fb.style.display = 'block';
         }
-        /* ---------- saved map pins (v3.8) ----------
+        /* ---------- saved map pins (v3.8, extended v3.9) ----------
            Tap anywhere on the live Leaflet map: a pin drops there and a
-           small form asks for the road/place name. The app does NOT detect
-           road names by itself — the user types the name (the pinHint text
-           says so honestly). Pins persist in localStorage noor_pins_v1 and
-           are listed under the map (Saved pins card) with Show/Delete. */
+           small form asks for the road/place name. v3.9: the app now
+           tries to look the road name up itself (OpenStreetMap Nominatim
+           reverse geocode — needs internet) and pre-fills the input; the
+           user can always edit it or type the name by hand, and saving
+           works fully offline. The popup also has a Navigate button
+           (driving route via OSRM — see the navigation block below).
+           Pins persist in localStorage noor_pins_v1 and are listed under
+           the map (Saved pins card) with Show/Delete. */
         var leafletMap = null;
         var pinArr = [];
         try{ pinArr = JSON.parse(localStorage.getItem('noor_pins_v1') || '[]'); if(!Array.isArray(pinArr)) pinArr = []; }catch(e){ pinArr = []; }
@@ -2242,23 +2529,97 @@
           if(!leafletMap || savedPinMarkers[p.id]) return;
           var m = L.marker([p.lat, p.lng]).addTo(leafletMap);
           m.bindPopup('<strong>' + escHtml(p.name) + '</strong><br />' +
+            '<button type="button" class="pin-nav-btn" data-pin-id="' + p.id + '" style="margin:6px 0;padding:8px 12px;border:none;border-radius:8px;background:#1a73e8;color:#fff;font-weight:700;">' + T('pinNavigate') + '</button><br />' +
             '<button type="button" class="pin-del-btn" data-pin-id="' + p.id + '">' + T('pinDelete') + '</button>');
           savedPinMarkers[p.id] = m;
         }
-        function openPinDraft(latlng){
+        function openPinDraft(latlng, opts){
           if(!leafletMap) return;
           draftLatLng = latlng;
+          var fallbackLabel = (opts && opts.fallbackLabel) || '';
           if(!draftMarker){ draftMarker = L.marker(latlng).addTo(leafletMap); }
           else { draftMarker.setLatLng(latlng); }
           var html = '<div style="min-width:180px;">' +
             '<div style="font-weight:700;margin-bottom:6px;">' + T('pinNewTitle') + '</div>' +
+            '<div id="pinLookupMsg" style="font-size:.88rem;color:#555;margin-bottom:6px;">' + T('pinLookingUp') + '</div>' +
             '<input id="pinNameInput" type="text" placeholder="' + T('pinNamePlaceholder') + '" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:8px;font-size:1rem;" />' +
             '<div id="pinFormMsg" style="color:#b03a2e;font-size:.85rem;margin-top:4px;"></div>' +
             '<div style="margin-top:8px;display:flex;gap:8px;">' +
             '<button type="button" id="pinSaveBtn" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0e7c66;color:#fff;font-weight:700;">' + T('pinSave') + '</button>' +
             '<button type="button" id="pinCancelBtn" style="flex:1;padding:9px;border:1px solid #bbb;border-radius:8px;background:#fff;">' + T('pinCancel') + '</button>' +
+            '</div>' +
+            '<div style="margin-top:8px;">' +
+            '<button type="button" id="pinNavBtn" style="width:100%;padding:9px;border:none;border-radius:8px;background:#1a73e8;color:#fff;font-weight:700;">' + T('pinNavigate') + '</button>' +
             '</div></div>';
           draftMarker.bindPopup(html).openPopup();
+          lookupRoadForDraft(latlng, fallbackLabel);
+        }
+        /* v3.9: reverse-geocode the tapped point (Nominatim) and pre-fill
+           the road name; also show this road's own Jam Records stats when
+           the found name matches a recorded road. Fully guarded: any
+           failure leaves the manual type-and-save flow untouched. */
+        var pinLookupSeq = 0;
+        function roadStatsFor(name){
+          if(!name || typeof tripArr === 'undefined' || !tripArr.length) return '';
+          var want = String(name).trim().toLowerCase();
+          var count = 0, total = 0;
+          tripArr.forEach(function(tr){
+            var key = tr.routeName || routeName(tr.routeKey || tr.route);
+            if(key && String(key).trim().toLowerCase() === want){
+              count++; total += parseInt(tr.mins, 10) || 0;
+            }
+          });
+          if(!count) return '';
+          return fmt(T('tripsRec'), { n: count }) + ' · ' + fmt(T('avg'), { m: Math.round(total / count) });
+        }
+        function lookupRoadForDraft(latlng, fallbackLabel){
+          var seq = ++pinLookupSeq;
+          var msg = document.getElementById('pinLookupMsg');
+          if(msg) msg.textContent = T('pinLookingUp');
+          function applyFallback(){
+            /* Shared locations (FIX C): when no road name is found, still
+               pre-fill a sensible name so the pin can be saved/navigated
+               at once. Manual taps pass no fallback — unchanged. */
+            if(!fallbackLabel) return;
+            var input = document.getElementById('pinNameInput');
+            if(input && !input.value.trim()) input.value = fallbackLabel;
+          }
+          if(typeof fetch !== 'function'){
+            if(msg) msg.textContent = T('pinLookupFail');
+            applyFallback();
+            return;
+          }
+          var lang = (typeof curLang === 'string' && curLang) ? curLang : 'en';
+          var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
+            encodeURIComponent(latlng.lat) + '&lon=' + encodeURIComponent(latlng.lng) +
+            '&zoom=17&addressdetails=1&accept-language=' + encodeURIComponent(lang);
+          fetch(url, { headers: { 'Accept': 'application/json' } })
+            .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+            .then(function(j){
+              if(seq !== pinLookupSeq) return; /* a newer tap superseded this lookup */
+              var msgEl = document.getElementById('pinLookupMsg');
+              var input = document.getElementById('pinNameInput');
+              var addr = (j && j.address) || {};
+              var road = addr.road || addr.pedestrian || addr.footway || addr.path || '';
+              if(!road && j && j.display_name){ road = String(j.display_name).split(',')[0].trim(); }
+              if(road){
+                if(input && !input.value.trim()) input.value = road;
+                if(msgEl){
+                  var stats = roadStatsFor(road);
+                  msgEl.textContent = fmt(T('pinFoundRoad'), { name: road }) + (stats ? ' · ' + stats : '');
+                  msgEl.style.color = '#0e7c66';
+                }
+              } else {
+                if(msgEl) msgEl.textContent = T('pinLookupFail');
+                applyFallback();
+              }
+            })
+            .catch(function(){
+              if(seq !== pinLookupSeq) return;
+              var msgEl = document.getElementById('pinLookupMsg');
+              if(msgEl) msgEl.textContent = T('pinLookupFail');
+              applyFallback();
+            });
         }
         function closePinDraft(){
           if(draftMarker && leafletMap){ leafletMap.removeLayer(draftMarker); }
@@ -2293,6 +2654,20 @@
           }
           document.querySelectorAll('.pin-del-btn').forEach(function(btn){
             btn.addEventListener('click', function(){ deletePin(btn.getAttribute('data-pin-id')); });
+          });
+          var draftNavBtn = document.getElementById('pinNavBtn');
+          if(draftNavBtn){
+            draftNavBtn.addEventListener('click', function(){
+              if(draftLatLng) navigateTo({ lat: draftLatLng.lat, lng: draftLatLng.lng });
+            });
+          }
+          document.querySelectorAll('.pin-nav-btn').forEach(function(btn){
+            btn.addEventListener('click', function(){
+              var id = Number(btn.getAttribute('data-pin-id'));
+              for(var i = 0; i < pinArr.length; i++){
+                if(pinArr[i].id === id){ navigateTo({ lat: pinArr[i].lat, lng: pinArr[i].lng }); break; }
+              }
+            });
           });
         }
         function deletePin(id){
@@ -2344,6 +2719,355 @@
           });
         }
         renderSavedPinsList();
+
+        /* ---------- driving navigation (v3.9) ----------
+           Google-Maps-style routing on free data: tap a pin (draft or
+           saved) → "Navigate here" → the route is fetched from the OSRM
+           demo server (needs internet) from the phone's current location
+           to the pin. Main route in blue + one alternative in grey, both
+           times shown in the nav card, with step-by-step directions.
+           "Start" begins live navigation: a blue dot follows the driver
+           (geolocation watch), the map follows him, the banner shows the
+           next instruction + his live speed, instructions are spoken as
+           he approaches them, going off-route recalculates, and arrival
+           is announced. Honest limit (navNoTraffic line in the card):
+           routes come from map data by distance/time — no live traffic. */
+        var routeLine = null, altRouteLine = null;
+        var navDest = null, navSteps = [], navRouteLatLngs = [];
+        var navLive = false, navWatchId = null, navMarker = null;
+        var navStepIdx = 0, navSpokenFor = -1, navOffRouteCount = 0, navLastFix = null;
+
+        function navDistM(a, b){
+          var R = 6371000, rad = Math.PI / 180;
+          var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+          var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(a.lat * rad) * Math.cos(b.lat * rad) *
+                  Math.sin(dLng / 2) * Math.sin(dLng / 2);
+          return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+        }
+        function fmtDist(m){
+          if(m == null || isNaN(m)) return '';
+          if(m < 1000) return Math.round(m) + ' m';
+          return (Math.round(m / 100) / 10) + ' km';
+        }
+        function navDirText(stp){
+          var man = (stp && stp.maneuver) || {};
+          var type = man.type || '', mod = man.modifier || '';
+          if(type === 'arrive') return T('navDirArrive');
+          if(type === 'depart') return T('navDirDepart');
+          if(type === 'roundabout' || type === 'rotary' || type === 'roundabout turn' || type === 'exit roundabout') return T('navDirRoundabout');
+          switch(mod){
+            case 'uturn': return T('navDirUturn');
+            case 'sharp left': return T('navDirSharpLeft');
+            case 'left': return T('navDirLeft');
+            case 'slight left': return T('navDirSlightLeft');
+            case 'straight': return T('navDirStraight');
+            case 'slight right': return T('navDirSlightRight');
+            case 'right': return T('navDirRight');
+            case 'sharp right': return T('navDirSharpRight');
+          }
+          if(type === 'continue' || type === 'new name') return T('navDirStraight');
+          return T('navDirTurn');
+        }
+        function navStepLabel(stp){
+          var name = ((stp && stp.name) || '').trim();
+          return navDirText(stp) + (name ? ' · ' + name : '');
+        }
+        function showNavCard(){ var c = document.getElementById('navCard'); if(c) c.style.display = ''; }
+        function setNavMsg(t){ var m = document.getElementById('navMsg'); if(m) m.textContent = t || ''; }
+        function setNavBanner(t){
+          var b = document.getElementById('navBanner'), bt = document.getElementById('navBannerText');
+          if(bt) bt.textContent = t || '';
+          if(b) b.style.display = t ? '' : 'none';
+        }
+        function clearRouteLines(){
+          if(routeLine && leafletMap){ leafletMap.removeLayer(routeLine); }
+          if(altRouteLine && leafletMap){ leafletMap.removeLayer(altRouteLine); }
+          routeLine = null; altRouteLine = null;
+        }
+        function navigateTo(dest){
+          stopLiveNav();
+          clearRouteLines();
+          navDest = dest; navSteps = []; navRouteLatLngs = [];
+          if(leafletMap) leafletMap.closePopup();
+          showNavCard();
+          setNavMsg(T('navLoading'));
+          var sum = document.getElementById('navSummary'); if(sum) sum.textContent = '';
+          var alt = document.getElementById('navAlt'); if(alt) alt.textContent = '';
+          var st = document.getElementById('navSteps'); if(st) st.innerHTML = '';
+          var sb = document.getElementById('navStartBtn'); if(sb) sb.style.display = 'none';
+          if(!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function'){
+            setNavMsg(T('navGeoError'));
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(function(pos){
+            fetchRoute({ lat: pos.coords.latitude, lng: pos.coords.longitude }, dest, false);
+          }, function(){ setNavMsg(T('navGeoError')); }, { timeout: 15000, maximumAge: 60000 });
+        }
+        function fetchRoute(from, to, isRecalc){
+          var url = 'https://router.project-osrm.org/route/v1/driving/' +
+            from.lng + ',' + from.lat + ';' + to.lng + ',' + to.lat +
+            '?overview=full&geometries=geojson&steps=true&alternatives=1';
+          fetch(url)
+            .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+            .then(function(j){
+              if(!j || j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error('no route');
+              renderRoute(j.routes);
+              if(isRecalc) setNavBanner(T('navRecalc'));
+            })
+            .catch(function(){ if(!isRecalc) setNavMsg(T('navError')); });
+        }
+        function renderRoute(routes){
+          var route = routes[0], altRoute = routes[1] || null;
+          clearRouteLines();
+          if(leafletMap){
+            if(altRoute && altRoute.geometry){
+              var altLatLngs = (altRoute.geometry.coordinates || []).map(function(c){ return [c[1], c[0]]; });
+              if(altLatLngs.length) altRouteLine = L.polyline(altLatLngs, { color: '#8a8a8a', weight: 5, opacity: 0.7 }).addTo(leafletMap);
+            }
+            var coords = (route.geometry && route.geometry.coordinates) || [];
+            navRouteLatLngs = coords.map(function(c){ return { lat: c[1], lng: c[0] }; });
+            var latlngs = coords.map(function(c){ return [c[1], c[0]]; });
+            if(latlngs.length){
+              routeLine = L.polyline(latlngs, { color: '#1a73e8', weight: 6, opacity: 0.9 }).addTo(leafletMap);
+              if(!navLive){ try{ leafletMap.fitBounds(routeLine.getBounds().pad(0.12)); }catch(e){} }
+            }
+          }
+          var mins = Math.max(1, Math.round(route.duration / 60));
+          var sum = document.getElementById('navSummary');
+          if(sum) sum.textContent = fmt(T('navSummary'), { d: fmtDist(route.distance), m: mins });
+          var altEl = document.getElementById('navAlt');
+          if(altEl) altEl.textContent = altRoute ? fmt(T('navAltRoute'), { m: Math.max(1, Math.round(altRoute.duration / 60)) }) : '';
+          setNavMsg('');
+          navSteps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+          navStepIdx = navSteps.length > 1 ? 1 : 0;
+          navSpokenFor = -1; navOffRouteCount = 0;
+          var box = document.getElementById('navSteps');
+          if(box){
+            box.innerHTML = '';
+            var h = document.createElement('div');
+            h.style.fontWeight = '700'; h.style.margin = '8px 0 4px';
+            h.textContent = T('navStepsTitle');
+            box.appendChild(h);
+            navSteps.forEach(function(stp){
+              var row = document.createElement('div');
+              row.className = 'trip-item';
+              var left = document.createElement('span'); left.textContent = navStepLabel(stp);
+              var right = document.createElement('span'); right.className = 'tt'; right.textContent = fmtDist(stp.distance);
+              row.appendChild(left); row.appendChild(right);
+              box.appendChild(row);
+            });
+          }
+          var sb = document.getElementById('navStartBtn');
+          if(sb) sb.style.display = navLive ? 'none' : '';
+        }
+        function speakNav(){
+          if(!navSteps.length) return;
+          var parts = [];
+          var sum = document.getElementById('navSummary');
+          if(sum && sum.textContent) parts.push(sum.textContent);
+          navSteps.slice(0, 4).forEach(function(stp){
+            parts.push(navStepLabel(stp) + ' · ' + fmtDist(stp.distance));
+          });
+          speakOutText(parts.join('. '));
+        }
+        function closeRoute(){
+          stopLiveNav();
+          clearRouteLines();
+          navDest = null; navSteps = []; navRouteLatLngs = [];
+          var c = document.getElementById('navCard'); if(c) c.style.display = 'none';
+          var s = document.getElementById('navSteps'); if(s) s.innerHTML = '';
+          var sum = document.getElementById('navSummary'); if(sum) sum.textContent = '';
+          var alt = document.getElementById('navAlt'); if(alt) alt.textContent = '';
+          setNavMsg('');
+        }
+
+        /* ----- live navigation: follow the driver ----- */
+        function distToRouteM(p){
+          if(!navRouteLatLngs.length) return Infinity;
+          var best = Infinity;
+          for(var i = 0; i < navRouteLatLngs.length; i++){
+            var d = navDistM(p, navRouteLatLngs[i]);
+            if(d < best) best = d;
+          }
+          return best;
+        }
+        function updateNavSpeed(pos){
+          var now = Date.now();
+          var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          var kmh = null;
+          if(pos.coords && typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed)){
+            kmh = Math.max(0, Math.round(pos.coords.speed * 3.6));
+          } else if(navLastFix){
+            var dt = (now - navLastFix.t) / 1000;
+            if(dt > 0.5){
+              var d = navDistM(me, navLastFix);
+              kmh = d < 2 ? 0 : Math.round((d / dt) * 3.6);
+            }
+          }
+          navLastFix = { lat: me.lat, lng: me.lng, t: now };
+          if(kmh == null) kmh = 0;
+          var el = document.getElementById('navSpeedLine');
+          if(el) el.textContent = T('navSpeed') + ': ' + kmh + ' km/h';
+        }
+        function updateNavBanner(me){
+          if(navStepIdx >= navSteps.length) return;
+          var stp = navSteps[navStepIdx];
+          var loc = (stp.maneuver && stp.maneuver.location)
+            ? { lng: stp.maneuver.location[0], lat: stp.maneuver.location[1] } : navDest;
+          if(!loc) return;
+          var d = navDistM(me, loc);
+          setNavBanner(navStepLabel(stp) + ' — ' + fmtDist(d));
+          var sl = document.getElementById('navSpeedLine');
+          if(sl && !sl.textContent) sl.textContent = T('navSpeed') + ': 0 km/h';
+          if(d <= 300 && navSpokenFor !== navStepIdx){
+            navSpokenFor = navStepIdx;
+            speakOutText(navStepLabel(stp));
+          }
+          if(d <= 40 && navStepIdx < navSteps.length - 1) navStepIdx++;
+        }
+        function onNavPosition(pos){
+          if(!navLive) return;
+          var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if(leafletMap){
+            if(!navMarker){
+              var icon = L.divIcon({
+                className: 'nav-dot-wrap',
+                html: '<div style="width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.5);"></div>',
+                iconSize: [24, 24], iconAnchor: [12, 12]
+              });
+              navMarker = L.marker([me.lat, me.lng], { icon: icon, zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
+            } else {
+              navMarker.setLatLng([me.lat, me.lng]);
+            }
+            var z = 15;
+            try{ z = Math.max(leafletMap.getZoom() || 15, 15); }catch(e){}
+            leafletMap.setView([me.lat, me.lng], z);
+          }
+          updateNavSpeed(pos);
+          if(navDest && navDistM(me, navDest) <= 40){
+            finishArrival();
+            return;
+          }
+          if(distToRouteM(me) > 60){
+            navOffRouteCount++;
+            if(navOffRouteCount >= 3 && navDest){
+              navOffRouteCount = 0;
+              fetchRoute(me, navDest, true);
+            }
+          } else {
+            navOffRouteCount = 0;
+          }
+          updateNavBanner(me);
+        }
+        function finishArrival(){
+          if(navWatchId != null && navigator.geolocation){
+            try{ navigator.geolocation.clearWatch(navWatchId); }catch(e){}
+          }
+          navWatchId = null; navLive = false;
+          setNavBanner(T('navArrived'));
+          speakOutText(T('navArrived'));
+          var sb = document.getElementById('navStartBtn'); if(sb) sb.style.display = 'none';
+          var pb = document.getElementById('navStopBtn'); if(pb) pb.style.display = 'none';
+        }
+        function startLiveNav(){
+          if(!navDest || !navSteps.length) return;
+          if(!navigator.geolocation || typeof navigator.geolocation.watchPosition !== 'function'){
+            setNavMsg(T('navGeoError'));
+            return;
+          }
+          navLive = true;
+          navStepIdx = navSteps.length > 1 ? 1 : 0;
+          navSpokenFor = -1; navOffRouteCount = 0; navLastFix = null;
+          setNavBanner(T('navFollowing'));
+          var sb = document.getElementById('navStartBtn'); if(sb) sb.style.display = 'none';
+          var pb = document.getElementById('navStopBtn'); if(pb) pb.style.display = '';
+          var first = navSteps[navStepIdx];
+          if(first){
+            var parts = [];
+            var sum = document.getElementById('navSummary');
+            if(sum && sum.textContent) parts.push(sum.textContent);
+            parts.push(navStepLabel(first));
+            speakOutText(parts.join('. '));
+            navSpokenFor = navStepIdx;
+          }
+          navWatchId = navigator.geolocation.watchPosition(onNavPosition,
+            function(){ setNavMsg(T('navGeoError')); },
+            { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+        }
+        function stopLiveNav(){
+          if(navWatchId != null && navigator.geolocation){
+            try{ navigator.geolocation.clearWatch(navWatchId); }catch(e){}
+          }
+          navWatchId = null; navLive = false;
+          if(navMarker && leafletMap){ leafletMap.removeLayer(navMarker); }
+          navMarker = null;
+          setNavBanner('');
+          var pb = document.getElementById('navStopBtn'); if(pb) pb.style.display = 'none';
+          var sb = document.getElementById('navStartBtn');
+          if(sb) sb.style.display = navSteps.length ? '' : 'none';
+        }
+        (function(){
+          var sb = document.getElementById('navStartBtn');
+          if(sb) sb.addEventListener('click', startLiveNav);
+          var pb = document.getElementById('navStopBtn');
+          if(pb) pb.addEventListener('click', function(){ stopLiveNav(); closeRoute(); });
+          var sp = document.getElementById('navSpeakBtn');
+          if(sp) sp.addEventListener('click', speakNav);
+          var cb = document.getElementById('navCloseBtn');
+          if(cb) cb.addEventListener('click', closeRoute);
+        })();
+
+        /* ---------- shared locations (v3.9, FIX C) ----------
+           A location shared from WhatsApp / another app opens in this
+           app (native intent filters for geo: and Google Maps links).
+           The native side hands the coordinates over two ways: the page
+           asks NoorNative.getSharedLocation() once on load, and the
+           native side can call window.NoorOnSharedLocation(json) any
+           time after the page has loaded. Either way: go to the map,
+           centre there, and drop the draft pin exactly like a manual
+           tap — the road-name lookup runs, and if no name is found the
+           input is pre-filled with "Shared place" (sharedLocLabel), so
+           the user can navigate or save right away. */
+        function parseSharedLoc(json){
+          try{
+            var o = (typeof json === 'string') ? JSON.parse(json) : json;
+            if(o && isFinite(o.lat) && isFinite(o.lng) &&
+               o.lat >= -90 && o.lat <= 90 && o.lng >= -180 && o.lng <= 180){
+              return { lat: Number(o.lat), lng: Number(o.lng) };
+            }
+          }catch(e){}
+          return null;
+        }
+        function handleSharedLocation(p){
+          gotoPage('map');
+          var tries = 0;
+          var iv = setInterval(function(){
+            tries++;
+            /* Wait until the user is inside the app (a share can arrive
+               at the login screen) and the map exists. */
+            if(inApp && leafletMap){
+              clearInterval(iv);
+              gotoPage('map');
+              try{ leafletMap.setView([p.lat, p.lng], 16); }catch(e){}
+              openPinDraft({ lat: p.lat, lng: p.lng }, { fallbackLabel: T('sharedLocLabel') });
+            } else if(tries > 200){
+              clearInterval(iv);
+            }
+          }, 150);
+        }
+        window.NoorOnSharedLocation = function(json){
+          var p = parseSharedLoc(json);
+          if(p) handleSharedLocation(p);
+        };
+        function checkSharedLocationOnLoad(){
+          try{
+            if(window.NoorNative && typeof window.NoorNative.getSharedLocation === 'function'){
+              var s = window.NoorNative.getSharedLocation();
+              if(s){ var p = parseSharedLoc(s); if(p) handleSharedLocation(p); }
+            }
+          }catch(e){}
+        }
 
         function initMap(){
           if(mapInited) return;
@@ -2625,6 +3349,12 @@
             text = (bt && bt.textContent) ? bt.textContent.replace(/\s+/g, ' ').trim() : '';
           }catch(e){ text = ''; }
           if(!text){ try{ text = T('speakText'); }catch(e){ text = ''; } }
+          speakOutText(text);
+        }
+        /* Speak any text through the same robust path as speakAdvice
+           (native bridge first, then guarded web speech). Used by the
+           navigation card to read the route summary + first steps. */
+        function speakOutText(text){
           if(!text) return;
           var lang = 'en-US';
           try{ lang = T('speech') || 'en-US'; }catch(e){}
@@ -2714,10 +3444,19 @@
 
         /* traffic GPS auto-record switch.
            WITH the native bridge (window.NoorNative from the Android
-           wrapper): the switch really starts/stops GPS recording and shows
-           the real state from isAutoRecording(). WITHOUT the bridge (plain
-           web preview): the honest "not active yet" placeholder, exactly as
-           before — the switch never turns on. */
+           wrapper): the switch really starts/stops GPS recording.
+           v3.9: the switch shows the user's SAVED choice
+           (isAutoRecordWanted() — the persisted auto_record_on flag), NOT
+           the momentary service state. HONOR/MagicOS keeps killing the
+           recording service in the background; with the old code the
+           switch then flipped off by itself even though the user never
+           turned it off. Now the switch stays as the user set it, the
+           status line honestly says the app restarts recording by itself
+           (autoRestarting) while the service is momentarily dead, and
+           renderAuto() also restarts it right away from this foreground
+           page (ensureAutoRecording below). WITHOUT the bridge (plain
+           web preview): the honest "not active yet" placeholder, exactly
+           as before — the switch never turns on. */
         function hasNativeAuto(){
           try{
             return !!(window.NoorNative &&
@@ -2729,17 +3468,43 @@
         function nativeIsRecording(){
           try{ return !!window.NoorNative.isAutoRecording(); }catch(e){ return false; }
         }
+        function nativeAutoWanted(){
+          try{
+            if(window.NoorNative && typeof window.NoorNative.isAutoRecordWanted === 'function'){
+              return !!window.NoorNative.isAutoRecordWanted();
+            }
+          }catch(e){}
+          return nativeIsRecording();
+        }
+        var autoEnsureAt = 0;
+        function ensureAutoRecording(){
+          /* Wanted on but the service is dead (phone killed it): restart
+             it now — starting a foreground service from this foreground
+             page is reliable, unlike a background restart. Guarded to at
+             most one attempt every 30 s so renders cannot spam it. The
+             native side only reaches this state with location permission
+             already granted (denial clears the wanted flag), so this does
+             not pop a permission dialog. */
+          if(!hasNativeAuto()) return;
+          if(!nativeAutoWanted() || nativeIsRecording()) return;
+          var now = Date.now();
+          if(now - autoEnsureAt < 30000) return;
+          autoEnsureAt = now;
+          try{ window.NoorNative.startAutoRecord(); }catch(e){}
+        }
         function renderAuto(feedbackKey){
           var sw = document.getElementById('autoSwitch');
           var titleEl = document.getElementById('autoTitle');
           var statusEl = document.getElementById('autoStatus');
           if(!sw || !titleEl || !statusEl) return;
           if(hasNativeAuto()){
-            var on = nativeIsRecording();
+            ensureAutoRecording();
+            var on = nativeAutoWanted();
             sw.setAttribute('aria-checked', on ? 'true' : 'false');
             sw.setAttribute('aria-label', on ? T('autoTitleOn') : T('autoTitleOff'));
             titleEl.textContent = on ? T('autoTitleOn') : T('autoTitleOff');
-            statusEl.textContent = feedbackKey ? T(feedbackKey) : (on ? T('autoTextOn') : T('autoTextOff'));
+            statusEl.textContent = feedbackKey ? T(feedbackKey) :
+              (on ? (nativeIsRecording() ? T('autoTextOn') : T('autoRestarting')) : T('autoTextOff'));
           } else {
             sw.setAttribute('aria-checked', 'false');
             titleEl.textContent = T('autoTitle');
@@ -2751,7 +3516,7 @@
             document.getElementById('autoStatus').textContent = T('autoSoon');
             return;
           }
-          var wasOn = nativeIsRecording();
+          var wasOn = nativeAutoWanted();
           try{
             if(wasOn){ window.NoorNative.stopAutoRecord(); }
             else { window.NoorNative.startAutoRecord(); }
@@ -2759,8 +3524,14 @@
             renderAuto('autoError');
             return;
           }
-          var nowOn = nativeIsRecording();
-          renderAuto(nowOn !== wasOn ? (nowOn ? 'autoStarted' : 'autoStopped') : (nowOn ? 'autoTextOn' : 'autoTextOff'));
+          /* The manual toggle just (re)started it — don't let the
+             render below immediately fire a second start via ensure
+             before the service has had a moment to report running. */
+          autoEnsureAt = Date.now();
+          renderAuto(wasOn ? 'autoStopped' : 'autoStarted');
+          /* The native side stores the choice asynchronously — re-sync
+             the switch a moment later so it settles on the saved choice. */
+          setTimeout(function(){ renderAuto(); }, 500);
         });
 
         /* Hourly road alerts — the agent informs the user every hour by
@@ -3822,6 +4593,7 @@
         renderHourly();
         pushRoutineToNative();
         refreshAgent();
+        checkSharedLocationOnLoad();
       })();
     </script>
   </body>
