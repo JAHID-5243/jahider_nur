@@ -365,6 +365,10 @@
       .ask-row{display:flex;gap:8px;align-items:center;}
       .ask-row input{flex:1;height:42px;min-height:42px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-size:1rem;font-family:inherit;background:var(--surface);color:var(--ink);}
       .ask-row button{width:42px;height:42px;min-height:42px;border-radius:50%;border:none;flex-shrink:0;background:var(--teal);color:#fff;font-size:1.15rem;line-height:1;cursor:pointer;}
+      #askMic.listening{background:#c0392b;animation:askPulse 1s ease-in-out infinite;}
+      @keyframes askPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.14);}}
+      #askVoiceMsg{margin-top:8px;font-size:.95rem;color:var(--teal);}
+      #askNewsStop{margin-top:10px;width:100%;padding:11px;border:none;border-radius:10px;background:#c0392b;color:#fff;font-weight:700;font-size:1rem;cursor:pointer;}
       .ask-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
       .ask-head h4{margin:0;}
       .ask-clear{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.9rem;font-family:inherit;cursor:pointer;flex-shrink:0;}
@@ -564,8 +568,11 @@
             </div>
             <div class="ask-row">
               <input id="askInput" type="text" data-i18n-ph="askPh" placeholder="রাস্তা নিয়ে লেখো…" aria-label="Ask the agent" />
+              <button type="button" id="askMic" aria-label="Voice">🎤</button>
               <button type="button" id="askSend" aria-label="Send">➤</button>
             </div>
+            <div id="askVoiceMsg" style="display:none;"></div>
+            <button type="button" id="askNewsStop" style="display:none;" data-i18n="newsStopBtn">⏹ থামাও</button>
           </div>
 
           <h3 class="sec-title" data-i18n="allFeatures">সব ফিচার</h3>
@@ -1235,7 +1242,28 @@
           ansReturn: 'ডিউটি শেষে {t}-এ {dir} — সেরা রাস্তা {r}, প্রায় {m} মিনিট। বাকিগুলো: {o}',
           ansWorst: 'তোমার রেকর্ডে সবচেয়ে বেশি জ্যাম {road}-এ — {h} সময়ে গড়ে {m} মিনিট লাগে ({n}টা ট্রিপ)।',
           ansNoRec: 'এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ লগে ট্রিপ যোগ করলে বা GPS-এ রেকর্ড হলে তখন বলতে পারবো কোন রাস্তায় জ্যাম বেশি।',
-          ansUnknown: 'দুঃখিত, এটা বুঝতে পারিনি। নিচের বাটনগুলোর একটা চাপো, বা এভাবে লেখো — “এখন কোন রাস্তা ভালো?”'
+          ansUnknown: 'দুঃখিত, এটা বুঝতে পারিনি। নিচের বাটনগুলোর একটা চাপো, বা এভাবে লেখো — “এখন কোন রাস্তা ভালো?”',
+          voiceListening: '🎤 শুনছি… বলো',
+          voiceErr: 'দুঃখিত, শুনতে পাইনি — আবার বলো।',
+          voiceNoPerm: 'Voice-এর জন্য microphone-এর অনুমতি লাগবে — অনুমতি দিয়ে আবার চাপো।',
+          voiceNoSupport: 'এই version-এ voice input নেই — লিখে জিজ্ঞেস করো।',
+          ansDelLeftNone: 'আজকের delivery list-এ কিছু নেই — Map page-এর Delivery অংশে pin যোগ করো।',
+          ansDelLeft: 'আজকে {n}টা delivery বাকি আছে: {names}',
+          ansDelNextNone: 'এখন কোনো delivery plan চলছে না — আগে Map page থেকে Delivery শুরু করো।',
+          ansDelNext: 'পরের delivery: {name}',
+          ansDelNextLeg: 'পরের delivery: {name} — {d} দূরে, প্রায় {m} মিনিট লাগবে।',
+          ansDelNearNoPos: 'কাছের delivery বের করতে তোমার এখনকার জায়গা দরকার — একবার Map page খুলে এসো, তাহলে বলতে পারবো।',
+          ansDelNear: 'সবচেয়ে কাছের delivery: {name} — {d} (সরলরেখায় মাপা; রাস্তা দিয়ে গেলে দূরত্ব বেশি হবে)।',
+          ansDelToday: 'আজকে {d}টা delivery শেষ হয়েছে; আজ মোট {t}টা trip record হয়েছে।',
+          ansDelNav: '{name}-এ navigation শুরু করছি — Map page খুলে দিলাম।',
+          ansDelNavNoMatch: '"{q}" নামে কোনো pin পাইনি।',
+          ansDelNavClose: 'কাছাকাছি নামের pin: {names} — ঠিক নামটা বলে আবার বলো।',
+          ansDelNavNoPins: 'এখনো কোনো pin সেভ করা নেই — আগে Map-এ pin করো।',
+          ansNewsNone: 'খবর এখনো আসেনি — News page-টা একবার খুলে এসো, তারপর আবার বলো।',
+          ansNewsStart: '{n}টা খবর পড়ে শোনাচ্ছি… থামাতে "থামো" বলো।',
+          ansNewsStopped: 'খবর শোনানো থামিয়ে দিলাম।',
+          ansNewsDone: 'আপাতত খবর এতটুকুই।',
+          newsStopBtn: '⏹ থামাও'
         },
         en: {
           locale: 'en-GB', speech: 'en-US',
@@ -1469,7 +1497,28 @@
           ansReturn: 'After duty at {t}, {dir} — best road {r}, about {m} minutes. Others: {o}',
           ansWorst: 'From your records, the worst jam is on {road} — around {h} it averages {m} minutes ({n} trips).',
           ansNoRec: 'No trips recorded yet. Add trips in the Trip Log or let GPS record them, and then I can tell you which road jams the most.',
-          ansUnknown: 'Sorry, I did not understand that. Tap one of the buttons below, or write like this — “Which road is best now?”'
+          ansUnknown: 'Sorry, I did not understand that. Tap one of the buttons below, or write like this — “Which road is best now?”',
+          voiceListening: '🎤 Listening… speak now',
+          voiceErr: 'Sorry, I could not hear that — please say it again.',
+          voiceNoPerm: 'Voice needs microphone permission — allow it and tap again.',
+          voiceNoSupport: 'This version has no voice input — please type your question.',
+          ansDelLeftNone: 'Nothing in today’s delivery list — add pins in the Delivery section of the Map page.',
+          ansDelLeft: '{n} deliveries left today: {names}',
+          ansDelNextNone: 'No delivery plan is running — start a Delivery from the Map page first.',
+          ansDelNext: 'Next delivery: {name}',
+          ansDelNextLeg: 'Next delivery: {name} — {d} away, about {m} minutes.',
+          ansDelNearNoPos: 'I need your current place to find the nearest delivery — open the Map page once, then ask again.',
+          ansDelNear: 'Nearest delivery: {name} — {d} (straight-line distance; by road it will be more).',
+          ansDelToday: 'Today {d} deliveries are completed; {t} trips recorded today in total.',
+          ansDelNav: 'Starting navigation to {name} — opening the Map.',
+          ansDelNavNoMatch: 'No pin named "{q}".',
+          ansDelNavClose: 'Pins with close names: {names} — say the exact name and ask again.',
+          ansDelNavNoPins: 'No pins saved yet — pin a place on the Map first.',
+          ansNewsNone: 'The news has not loaded yet — open the News page once, then ask again.',
+          ansNewsStart: 'Reading {n} headlines aloud… say "stop" to stop.',
+          ansNewsStopped: 'Stopped reading the news.',
+          ansNewsDone: 'That is all the news for now.',
+          newsStopBtn: '⏹ Stop'
         },
         ar: {
           locale: 'ar-AE', speech: 'ar-AE',
@@ -1703,7 +1752,28 @@
           ansReturn: 'بعد العمل في {t}، {dir} — أفضل طريق {r}، حوالي {m} دقيقة. الباقي: {o}',
           ansWorst: 'من سجلاتك، أسوأ ازدحام على {road} — حول {h} بمتوسط {m} دقيقة ({n} رحلة).',
           ansNoRec: 'لا توجد رحلات مسجلة بعد. أضف رحلات في سجل الرحلات أو دع GPS يسجلها، وبعدها أستطيع أن أخبرك أي طريق يزدحم أكثر.',
-          ansUnknown: 'عذرًا، لم أفهم ذلك. اضغط أحد الأزرار أدناه، أو اكتب هكذا — “ما هو أفضل طريق الآن؟”'
+          ansUnknown: 'عذرًا، لم أفهم ذلك. اضغط أحد الأزرار أدناه، أو اكتب هكذا — “ما هو أفضل طريق الآن؟”',
+          voiceListening: '🎤 أستمع… تكلّم الآن',
+          voiceErr: 'عذرًا، لم أستطع سماع ذلك — قلها مرة أخرى.',
+          voiceNoPerm: 'يحتاج الصوت إلى إذن الميكروفون — اسمح به واضغط مجددًا.',
+          voiceNoSupport: 'لا يوجد إدخال صوتي في هذا الإصدار — اكتب سؤالك.',
+          ansDelLeftNone: 'لا شيء في قائمة توصيل اليوم — أضف دبابيس في قسم التوصيل بصفحة الخريطة.',
+          ansDelLeft: 'تبقّى اليوم {n} توصيلات: {names}',
+          ansDelNextNone: 'لا توجد خطة توصيل تعمل الآن — ابدأ التوصيل من صفحة الخريطة أولًا.',
+          ansDelNext: 'التوصيل التالي: {name}',
+          ansDelNextLeg: 'التوصيل التالي: {name} — على بعد {d}، حوالي {m} دقيقة.',
+          ansDelNearNoPos: 'أحتاج إلى موقعك الحالي لمعرفة أقرب توصيل — افتح صفحة الخريطة مرة ثم اسأل مجددًا.',
+          ansDelNear: 'أقرب توصيل: {name} — {d} (مسافة خط مستقيم؛ عبر الطريق ستكون أكثر).',
+          ansDelToday: 'اليوم اكتملت {d} توصيلات؛ وسُجّلت {t} رحلات اليوم إجمالًا.',
+          ansDelNav: 'بدء الملاحة إلى {name} — أفتح الخريطة.',
+          ansDelNavNoMatch: 'لا يوجد دبوس باسم "{q}".',
+          ansDelNavClose: 'دبابيس بأسماء قريبة: {names} — قل الاسم الدقيق واسأل مجددًا.',
+          ansDelNavNoPins: 'لا دبابيس محفوظة بعد — ثبّت مكانًا على الخريطة أولًا.',
+          ansNewsNone: 'لم تُحمَّل الأخبار بعد — افتح صفحة الأخبار مرة ثم اسأل مجددًا.',
+          ansNewsStart: 'أقرأ {n} عناوين بصوت عالٍ… قل "توقف" للإيقاف.',
+          ansNewsStopped: 'توقفت عن قراءة الأخبار.',
+          ansNewsDone: 'هذا كل ما في الأخبار الآن.',
+          newsStopBtn: '⏹ إيقاف'
         },
         hi: {
           locale: 'hi-IN', speech: 'hi-IN',
@@ -1937,7 +2007,28 @@
           ansReturn: 'ड्यूटी के बाद {t} पर, {dir} — सबसे अच्छा रास्ता {r}, लगभग {m} मिनट। बाकी: {o}',
           ansWorst: 'तुम्हारे रिकॉर्ड में सबसे ज़्यादा जाम {road} पर है — {h} के आसपास औसत {m} मिनट लगता है ({n} ट्रिप)।',
           ansNoRec: 'अभी कोई ट्रिप रिकॉर्ड नहीं है। ट्रिप लॉग में ट्रिप जोड़ो या GPS से रिकॉर्ड होने दो, फिर बता पाऊँगा किस रास्ते पर जाम ज़्यादा है।',
-          ansUnknown: 'माफ़ करो, यह समझ नहीं आया। नीचे के बटनों में से एक दबाओ, या ऐसे लिखो — “अभी कौन सा रास्ता सबसे अच्छा है?”'
+          ansUnknown: 'माफ़ करो, यह समझ नहीं आया। नीचे के बटनों में से एक दबाओ, या ऐसे लिखो — “अभी कौन सा रास्ता सबसे अच्छा है?”',
+          voiceListening: '🎤 सुन रहा हूँ… बोलो',
+          voiceErr: 'माफ़ करो, सुन नहीं पाया — फिर से बोलो।',
+          voiceNoPerm: 'Voice के लिए microphone की अनुमति चाहिए — अनुमति देकर फिर दबाओ।',
+          voiceNoSupport: 'इस version में voice input नहीं है — लिखकर पूछो।',
+          ansDelLeftNone: 'आज की delivery list में कुछ नहीं — Map page के Delivery हिस्से में pin जोड़ो।',
+          ansDelLeft: 'आज {n} delivery बाकी हैं: {names}',
+          ansDelNextNone: 'अभी कोई delivery plan नहीं चल रहा — पहले Map page से Delivery शुरू करो।',
+          ansDelNext: 'अगली delivery: {name}',
+          ansDelNextLeg: 'अगली delivery: {name} — {d} दूर, लगभग {m} मिनट लगेगा।',
+          ansDelNearNoPos: 'सबसे पास की delivery बताने के लिए तुम्हारी मौजूदा जगह चाहिए — एक बार Map page खोलकर आओ, फिर पूछो।',
+          ansDelNear: 'सबसे पास की delivery: {name} — {d} (सीधी रेखा की दूरी; सड़क से ज़्यादा होगा)।',
+          ansDelToday: 'आज {d} delivery पूरी हुईं; आज कुल {t} trip record हुए।',
+          ansDelNav: '{name} की ओर navigation शुरू कर रहा हूँ — Map page खोल दिया।',
+          ansDelNavNoMatch: '"{q}" नाम का कोई pin नहीं मिला।',
+          ansDelNavClose: 'मिलते-जुलते नाम के pin: {names} — सही नाम बोलकर फिर कहो।',
+          ansDelNavNoPins: 'अभी कोई pin save नहीं है — पहले Map पर pin करो।',
+          ansNewsNone: 'खबरें अभी नहीं आईं — News page एक बार खोलकर आओ, फिर कहो।',
+          ansNewsStart: '{n} खबरें पढ़कर सुना रहा हूँ… रोकने के लिए "रुको" कहो।',
+          ansNewsStopped: 'खबरें सुनाना रोक दिया।',
+          ansNewsDone: 'फ़िलहाल खबरें इतनी ही हैं।',
+          newsStopBtn: '⏹ रोको'
         },
         ml: {
           locale: 'ml-IN', speech: 'ml-IN',
@@ -2171,7 +2262,28 @@
           ansReturn: 'ഡ്യൂട്ടി കഴിഞ്ഞ് {t}-ന്, {dir} — ഏറ്റവും നല്ല റോഡ് {r}, ഏകദേശം {m} മിനിറ്റ്. ബാക്കി: {o}',
           ansWorst: 'നിന്റെ റെക്കോർഡിൽ ഏറ്റവും കൂടുതൽ ജാം {road}-ൽ ആണ് — {h} സമയത്ത് ശരാശരി {m} മിനിറ്റ് ({n} ട്രിപ്പ്).',
           ansNoRec: 'ഇതുവരെ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്തിട്ടില്ല. ട്രിപ്പ് ലോഗിൽ ട്രിപ്പ് ചേർക്കൂ അല്ലെങ്കിൽ GPS റെക്കോർഡ് ചെയ്യട്ടെ, അപ്പോൾ ഏത് റോഡിലാണ് കൂടുതൽ ജാം എന്ന് പറയാം.',
-          ansUnknown: 'ക്ഷമിക്കൂ, അത് മനസ്സിലായില്ല. താഴെയുള്ള ബട്ടണുകളിൽ ഒന്ന് അമർത്തൂ, അല്ലെങ്കിൽ ഇങ്ങനെ എഴുതൂ — “ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്?”'
+          ansUnknown: 'ക്ഷമിക്കൂ, അത് മനസ്സിലായില്ല. താഴെയുള്ള ബട്ടണുകളിൽ ഒന്ന് അമർത്തൂ, അല്ലെങ്കിൽ ഇങ്ങനെ എഴുതൂ — “ഇപ്പോൾ ഏത് റോഡാണ് നല്ലത്?”',
+          voiceListening: '🎤 കേൾക്കുന്നു… പറയൂ',
+          voiceErr: 'ക്ഷമിക്കൂ, കേൾക്കാൻ കഴിഞ്ഞില്ല — വീണ്ടും പറയൂ.',
+          voiceNoPerm: 'Voice-ന് microphone അനുമതി വേണം — അനുമതി നൽകി വീണ്ടും അമർത്തൂ.',
+          voiceNoSupport: 'ഈ version-ൽ voice input ഇല്ല — എഴുതി ചോദിക്കൂ.',
+          ansDelLeftNone: 'ഇന്നത്തെ delivery list-ൽ ഒന്നുമില്ല — Map page-ലെ Delivery ഭാഗത്ത് pin ചേർക്കൂ.',
+          ansDelLeft: 'ഇന്ന് {n} delivery ബാക്കിയുണ്ട്: {names}',
+          ansDelNextNone: 'ഇപ്പോൾ delivery plan ഒന്നും നടക്കുന്നില്ല — ആദ്യം Map page-ൽ നിന്ന് Delivery തുടങ്ങൂ.',
+          ansDelNext: 'അടുത്ത delivery: {name}',
+          ansDelNextLeg: 'അടുത്ത delivery: {name} — {d} അകലെ, ഏകദേശം {m} മിനിറ്റ്.',
+          ansDelNearNoPos: 'ഏറ്റവും അടുത്ത delivery പറയാൻ നിന്റെ ഇപ്പോഴത്തെ സ്ഥലം വേണം — ഒരിക്കൽ Map page തുറന്ന് വരൂ, എന്നിട്ട് ചോദിക്കൂ.',
+          ansDelNear: 'ഏറ്റവും അടുത്ത delivery: {name} — {d} (നേർരേഖ ദൂരം; റോഡ് വഴി കൂടുതലാകും).',
+          ansDelToday: 'ഇന്ന് {d} delivery പൂർത്തിയായി; ഇന്ന് ആകെ {t} trip record ചെയ്തു.',
+          ansDelNav: '{name}-ലേക്ക് navigation തുടങ്ങുന്നു — Map page തുറന്നു.',
+          ansDelNavNoMatch: '"{q}" എന്ന പേരിൽ pin ഇല്ല.',
+          ansDelNavClose: 'അടുത്ത പേരുകളുള്ള pin-കൾ: {names} — കൃത്യമായ പേര് പറഞ്ഞ് വീണ്ടും ചോദിക്കൂ.',
+          ansDelNavNoPins: 'ഇതുവരെ pin save ചെയ്തിട്ടില്ല — ആദ്യം Map-ൽ pin ചെയ്യൂ.',
+          ansNewsNone: 'വാർത്തകൾ ഇതുവരെ വന്നിട്ടില്ല — News page ഒരിക്കൽ തുറന്ന് വരൂ, എന്നിട്ട് പറയൂ.',
+          ansNewsStart: '{n} വാർത്തകൾ വായിച്ച് കേൾപ്പിക്കുന്നു… നിർത്താൻ "നിർത്തൂ" എന്ന് പറയൂ.',
+          ansNewsStopped: 'വാർത്ത വായന നിർത്തി.',
+          ansNewsDone: 'ഇപ്പോൾ വാർത്തകൾ ഇത്രമാത്രം.',
+          newsStopBtn: '⏹ നിർത്തൂ'
         },
         ur: {
           locale: 'ur-PK', speech: 'ur-PK',
@@ -2405,7 +2517,28 @@
           ansReturn: 'ڈیوٹی کے بعد {t} پر، {dir} — سب سے اچھا راستہ {r}، تقریباً {m} منٹ۔ باقی: {o}',
           ansWorst: 'تمہارے ریکارڈ میں سب سے زیادہ جام {road} پر ہے — {h} کے آس پاس اوسطاً {m} منٹ لگتا ہے ({n} ٹرپس)۔',
           ansNoRec: 'ابھی کوئی ٹرپ ریکارڈ نہیں۔ ٹرپ لاگ میں ٹرپ شامل کرو یا GPS سے ریکارڈ ہونے دو، پھر بتا سکوں گا کس راستے پر جام زیادہ ہے۔',
-          ansUnknown: 'معذرت، یہ سمجھ نہیں آیا۔ نیچے کے بٹنوں میں سے ایک دباؤ، یا ایسے لکھو — “ابھی کون سا راستہ سب سے اچھا ہے؟”'
+          ansUnknown: 'معذرت، یہ سمجھ نہیں آیا۔ نیچے کے بٹنوں میں سے ایک دباؤ، یا ایسے لکھو — “ابھی کون سا راستہ سب سے اچھا ہے؟”',
+          voiceListening: '🎤 سن رہا ہوں… بولو',
+          voiceErr: 'معذرت، سن نہیں پایا — دوبارہ بولو۔',
+          voiceNoPerm: 'Voice کے لیے microphone کی اجازت چاہیے — اجازت دے کر دوبارہ دباؤ۔',
+          voiceNoSupport: 'اس version میں voice input نہیں ہے — لکھ کر پوچھو۔',
+          ansDelLeftNone: 'آج کی delivery list میں کچھ نہیں — Map page کے Delivery حصے میں pin شامل کرو۔',
+          ansDelLeft: 'آج {n} delivery باقی ہیں: {names}',
+          ansDelNextNone: 'ابھی کوئی delivery plan نہیں چل رہا — پہلے Map page سے Delivery شروع کرو۔',
+          ansDelNext: 'اگلی delivery: {name}',
+          ansDelNextLeg: 'اگلی delivery: {name} — {d} دور، تقریباً {m} منٹ لگیں گے۔',
+          ansDelNearNoPos: 'قریب ترین delivery بتانے کے لیے تمہاری موجودہ جگہ چاہیے — ایک بار Map page کھول کر آؤ، پھر پوچھو۔',
+          ansDelNear: 'قریب ترین delivery: {name} — {d} (سیدھی لکیر کی دوری؛ سڑک سے زیادہ ہوگی)۔',
+          ansDelToday: 'آج {d} delivery مکمل ہوئیں؛ آج کل {t} trip record ہوئے۔',
+          ansDelNav: '{name} کی طرف navigation شروع کر رہا ہوں — Map page کھول دیا۔',
+          ansDelNavNoMatch: '"{q}" نام کا کوئی pin نہیں ملا۔',
+          ansDelNavClose: 'ملتے جلتے ناموں کے pin: {names} — درست نام بول کر دوبارہ کہو۔',
+          ansDelNavNoPins: 'ابھی کوئی pin save نہیں — پہلے Map پر pin کرو۔',
+          ansNewsNone: 'خبریں ابھی نہیں آئیں — News page ایک بار کھول کر آؤ، پھر کہو۔',
+          ansNewsStart: '{n} خبریں پڑھ کر سنا رہا ہوں… روکنے کے لیے "رکو" کہو۔',
+          ansNewsStopped: 'خبریں سنانا روک دیا۔',
+          ansNewsDone: 'فی الحال خبریں اتنی ہی ہیں۔',
+          newsStopBtn: '⏹ روکو'
         },
         tl: {
           locale: 'tl-PH', speech: 'fil-PH',
@@ -2639,7 +2772,28 @@
           ansReturn: 'Pagkatapos ng duty ng {t}, {dir} — pinakamagandang kalsada {r}, mga {m} minuto. Iba pa: {o}',
           ansWorst: 'Mula sa iyong records, ang pinakamatinding jam ay sa {road} — bandang {h} ay uma-average ng {m} minuto ({n} biyahe).',
           ansNoRec: 'Wala pang naitalang biyahe. Magdagdag ng biyahe sa Trip Log o hayaang i-record ng GPS, at masasabi ko na kung aling kalsada ang pinakama-traffic.',
-          ansUnknown: 'Paumanhin, hindi ko iyon naintindihan. Pindutin ang isa sa mga button sa ibaba, o magsulat ng ganito — “Aling kalsada ang pinakamaganda ngayon?”'
+          ansUnknown: 'Paumanhin, hindi ko iyon naintindihan. Pindutin ang isa sa mga button sa ibaba, o magsulat ng ganito — “Aling kalsada ang pinakamaganda ngayon?”',
+          voiceListening: '🎤 Nakikinig… magsalita ka',
+          voiceErr: 'Paumanhin, hindi ko narinig — ulitin mo.',
+          voiceNoPerm: 'Kailangan ng pahintulot sa microphone ang voice — payagan at pindutin ulit.',
+          voiceNoSupport: 'Walang voice input sa version na ito — mag-type ng tanong.',
+          ansDelLeftNone: 'Walang laman ang delivery list ngayon — magdagdag ng pin sa Delivery section ng Map page.',
+          ansDelLeft: '{n} delivery ang natitira ngayon: {names}',
+          ansDelNextNone: 'Walang tumatakbong delivery plan — magsimula muna ng Delivery sa Map page.',
+          ansDelNext: 'Susunod na delivery: {name}',
+          ansDelNextLeg: 'Susunod na delivery: {name} — {d} ang layo, mga {m} minuto.',
+          ansDelNearNoPos: 'Kailangan ko ang kasalukuyan mong lugar para sa pinakamalapit na delivery — buksan mo muna ang Map page, saka magtanong ulit.',
+          ansDelNear: 'Pinakamalapit na delivery: {name} — {d} (tuwid na linya ang sukat; mas malayo sa kalsada).',
+          ansDelToday: 'Ngayon ay {d} delivery ang natapos; {t} trip ang na-record ngayon sa kabuuan.',
+          ansDelNav: 'Sinisimulan ang navigation papuntang {name} — binubuksan ang Map.',
+          ansDelNavNoMatch: 'Walang pin na may pangalang "{q}".',
+          ansDelNavClose: 'Mga pin na malapit ang pangalan: {names} — sabihin ang eksaktong pangalan at magtanong ulit.',
+          ansDelNavNoPins: 'Wala pang naka-save na pin — mag-pin muna sa Map.',
+          ansNewsNone: 'Hindi pa naglo-load ang balita — buksan mo muna ang News page, saka magtanong ulit.',
+          ansNewsStart: 'Binabasa nang malakas ang {n} headline… sabihin ang "stop" para huminto.',
+          ansNewsStopped: 'Huminto na sa pagbasa ng balita.',
+          ansNewsDone: 'Iyon lang ang balita sa ngayon.',
+          newsStopBtn: '⏹ Stop'
         },
         zh: {
           locale: 'zh-CN', speech: 'zh-CN',
@@ -2873,7 +3027,28 @@
           ansReturn: '下班后 {t}，{dir} ——最好的路线 {r}，大约 {m} 分钟。其他：{o}',
           ansWorst: '根据你的记录，最堵的是 {road} ——{h} 左右平均 {m} 分钟（{n} 次行程）。',
           ansNoRec: '还没有行程记录。在行程日志里添加行程，或让 GPS 记录，之后我就能告诉你哪条路最堵。',
-          ansUnknown: '抱歉，我没听懂。点下面的按钮，或者这样写——“现在哪条路最好？”'
+          ansUnknown: '抱歉，我没听懂。点下面的按钮，或者这样写——“现在哪条路最好？”',
+          voiceListening: '🎤 正在聆听……请说话',
+          voiceErr: '抱歉，我没听清——请再说一遍。',
+          voiceNoPerm: '语音需要麦克风权限——请允许后重试。',
+          voiceNoSupport: '此版本没有语音输入——请打字提问。',
+          ansDelLeftNone: '今天的配送清单是空的——请在地图页面的配送区添加标记。',
+          ansDelLeft: '今天还剩 {n} 个配送：{names}',
+          ansDelNextNone: '当前没有正在运行的配送计划——请先在地图页面开始配送。',
+          ansDelNext: '下一个配送：{name}',
+          ansDelNextLeg: '下一个配送：{name}——距离 {d}，约 {m} 分钟。',
+          ansDelNearNoPos: '要找最近的配送，我需要你现在的位置——先打开一次地图页面，再问我。',
+          ansDelNear: '最近的配送：{name}——{d}（直线距离；走道路会更远）。',
+          ansDelToday: '今天已完成 {d} 个配送；今天共记录 {t} 次行程。',
+          ansDelNav: '正在开始导航到 {name}——已打开地图。',
+          ansDelNavNoMatch: '没有名为“{q}”的标记。',
+          ansDelNavClose: '名称相近的标记：{names}——请说出确切名称再问。',
+          ansDelNavNoPins: '还没有保存任何标记——先在地图上标记一个地点。',
+          ansNewsNone: '新闻还没有加载——先打开一次新闻页面，再问我。',
+          ansNewsStart: '正在朗读 {n} 条新闻……说“停”即可停止。',
+          ansNewsStopped: '已停止朗读新闻。',
+          ansNewsDone: '目前的新闻就这些。',
+          newsStopBtn: '⏹ 停止'
         }
       };
       var curLang = 'bn';
@@ -5769,6 +5944,248 @@
             m: Math.round(worst.avg), n: worst.n
           });
         }
+        /* ================= v4.3: DELIVERY + NEWS + VOICE =================
+           The agent now also answers from the delivery side of the app
+           and reads the news aloud. Every answer is grounded ONLY in
+           data the app already holds — saved pins (pinArr /
+           noor_pins_v1), today's delivery list (delStopIds /
+           noor_delivery_v1), the active run (delRun: order + legs),
+           recorded trips (tripArr / noor_trips_v1) and the headlines
+           currently rendered in the News feed DOM. Nothing is invented;
+           when the data is not there, the answer says so. */
+        function askRemainingStops(){
+          /* Stops still to deliver today, in visit order: the active
+             run's remaining order when a plan is running (completed
+             stops are spliced out of delRun.orderIds), otherwise
+             today's chosen list as-is. */
+          if(delRun && delRun.orderIds && delRun.orderIds.length){
+            return delRun.orderIds.map(pinById).filter(Boolean);
+          }
+          return delStopIds.map(pinById).filter(Boolean);
+        }
+        function askDelLeft(){
+          var rem = askRemainingStops();
+          if(!rem.length) return T('ansDelLeftNone');
+          return fmt(T('ansDelLeft'), {
+            n: rem.length,
+            names: rem.map(function(p){ return p.name; }).join(', ')
+          });
+        }
+        function askDelNext(){
+          if(!delRun || !delRun.orderIds || !delRun.orderIds.length) return T('ansDelNextNone');
+          var p = pinById(delRun.orderIds[delRun.idx]);
+          if(!p) return T('ansDelNextNone');
+          var leg = (delRun.legs && delRun.legs[delRun.idx]) || null;
+          if(leg && (leg.distance || leg.duration)){
+            return fmt(T('ansDelNextLeg'), {
+              name: p.name, d: fmtDist(leg.distance),
+              m: Math.max(1, Math.round((leg.duration || 0) / 60))
+            });
+          }
+          return fmt(T('ansDelNext'), { name: p.name });
+        }
+        function askLastPos(){
+          /* Freshest GPS fix the app already holds: live navigation's
+             navLastFix, the live-share feed's liveLastFix, or the map
+             page's own live dot (liveLocPos, no timestamp). */
+          var best = null;
+          [navLastFix, liveLastFix].forEach(function(f){
+            if(f && typeof f.lat === 'number' && typeof f.lng === 'number'){
+              if(!best || (f.t || 0) >= (best.t || 0)) best = f;
+            }
+          });
+          if(!best && liveLocPos) best = liveLocPos;
+          return best;
+        }
+        function askDelNearest(){
+          var rem = askRemainingStops();
+          if(!rem.length) return T('ansDelLeftNone');
+          var me = askLastPos();
+          if(!me) return T('ansDelNearNoPos');
+          var bp = null, bd = Infinity;
+          rem.forEach(function(p){
+            var d = navDistM(me, p);
+            if(d < bd){ bd = d; bp = p; }
+          });
+          if(!bp) return T('ansDelNearNoPos');
+          /* navDistM is a haversine — the answer says straight-line. */
+          return fmt(T('ansDelNear'), { name: bp.name, d: fmtDist(bd) });
+        }
+        function askDelToday(now){
+          var dCount = 0, tCount = 0;
+          tripArr.forEach(function(tr){
+            if(!tr.when) return;
+            var d = new Date(tr.when);
+            if(isNaN(d.getTime())) return;
+            if(d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth() || d.getDate() !== now.getDate()) return;
+            tCount++;
+            /* A completed delivery leg is written by recordDeliveryLeg
+               with source 'auto' and NO autoKey — GPS-recorded trips
+               carry an autoKey, manual trips carry no source at all.
+               That is the grounded marker of a finished delivery. */
+            if(tr.source === 'auto' && !tr.autoKey) dCount++;
+          });
+          return fmt(T('ansDelToday'), { d: dCount, t: tCount });
+        }
+        function askPinNameHit(q){
+          /* The question contains a saved pin's full name
+             (case-insensitive). Longest matching name wins. */
+          var best = null;
+          pinArr.forEach(function(p){
+            var nm = (p.name || '').trim().toLowerCase();
+            if(nm && q.indexOf(nm) !== -1){
+              if(!best || nm.length > (best.name || '').length) best = p;
+            }
+          });
+          return best;
+        }
+        function askPinCloseMatches(q){
+          /* Loose matches for a partial/mistyped name: pins sharing a
+             word (3+ chars) with the question. At most 3. */
+          var words = q.split(/[\s,।.!?;\-]+/).filter(function(x){ return x.length >= 3; });
+          var out = [];
+          pinArr.forEach(function(p){
+            var nm = (p.name || '').trim().toLowerCase();
+            if(!nm) return;
+            var hit = words.some(function(wd){ return nm.indexOf(wd) !== -1 || wd.indexOf(nm) !== -1; });
+            if(hit) out.push(p);
+          });
+          return out.slice(0, 3);
+        }
+        function askNavigateByName(q, qRaw){
+          var go = /(যাব|যেতে|যাই|নিয়ে|চলো|যাওয়া|দিকে|go|navigate|navigation|take me)/.test(q);
+          if(!go) return null;
+          if(!pinArr.length) return T('ansDelNavNoPins');
+          var pin = askPinNameHit(q);
+          if(pin){
+            try{
+              gotoPage('map');
+              setTimeout(function(){
+                navigateAndStart({ lat: pin.lat, lng: pin.lng });
+              }, 60);
+            }catch(e){}
+            return fmt(T('ansDelNav'), { name: pin.name });
+          }
+          var close = askPinCloseMatches(q);
+          if(close.length){
+            return fmt(T('ansDelNavNoMatch'), { q: String(qRaw || '').trim() }) + ' ' +
+              fmt(T('ansDelNavClose'), {
+                names: close.map(function(p){ return p.name; }).join(', ')
+              });
+          }
+          return null; /* not a navigation request — other intents try */
+        }
+        function askDeliveryIntent(q, qRaw){
+          var hasDel = /(delivery|ডেলিভারি|ডেলিভারী)/.test(q);
+          if(hasDel && /(বাকি|left|remaining)/.test(q)) return askDelLeft();
+          if(hasDel && /(শেষ|হলো|হয়ে|done|complete|delivered)/.test(q)) return askDelToday(new Date());
+          if(/(কয়টা|কতগুলো|কত)\s*(টা\s*)?(trip|ট্রিপ)|((trip|ট্রিপ).*(কয়টা|কত|হলো))/.test(q)) return askDelToday(new Date());
+          if(hasDel && /(কয়টা|কত|আছে|list|লিস্ট)/.test(q)) return askDelLeft();
+          if(/(পরের|পরবর্তী|next)/.test(q) && (hasDel || /(stop|স্টপ)/.test(q))) return askDelNext();
+          if(/(কাছের|nearest|closest)/.test(q) && !/(রাস্তা|road|route)/.test(q)) return askDelNearest();
+          return askNavigateByName(q, qRaw);
+        }
+        function askNewsIntent(q){
+          if(/(খবর|সংবাদ)/.test(q) && /(শোনাও|শোনা|শুনি|শুনতে|শোন|শুন|পড়ো|পড়ে|পড়|বলো)/.test(q)) return true;
+          if(/\bnews\b/.test(q) && /(read|listen|play|tell)/.test(q)) return true;
+          return false;
+        }
+
+        /* ----- news read-aloud queue (v4.3) -----
+           Headlines are spoken one by one through speakAnyText (the
+           NoorNative.speak path). The native TTS has NO completion
+           callback, so the queue chains with a conservative delay
+           estimated from each headline's length — and it is always
+           stoppable: the stop intent, the ⏹ button, or starting a new
+           reading clears the queue and stops the engine. */
+        var newsReadQueue = [], newsReadTimer = null, newsReadOn = false;
+        function newsReadActive(){ return newsReadOn; }
+        function newsHeadlines(){
+          var out = [];
+          document.querySelectorAll('#newsFeed .post-text').forEach(function(el){
+            var t = (el.textContent || '').trim();
+            if(t) out.push(t);
+          });
+          return out.slice(0, 15);
+        }
+        function newsReadDelay(text){
+          var ms = 1200 + String(text || '').length * 95;
+          return Math.max(2000, Math.min(ms, 16000));
+        }
+        function showNewsStopBtn(show){
+          var b = document.getElementById('askNewsStop');
+          if(b) b.style.display = show ? '' : 'none';
+        }
+        function askReadNews(){
+          var heads = newsHeadlines();
+          if(!heads.length) return T('ansNewsNone');
+          stopNewsRead();
+          newsReadQueue = heads.slice();
+          newsReadOn = true;
+          showNewsStopBtn(true);
+          newsReadNext();
+          return fmt(T('ansNewsStart'), { n: heads.length });
+        }
+        function newsReadNext(){
+          if(!newsReadOn) return;
+          var h = newsReadQueue.shift();
+          if(h == null){
+            newsReadOn = false;
+            showNewsStopBtn(false);
+            askAddAgent(T('ansNewsDone'));
+            return;
+          }
+          speakAnyText(h);
+          newsReadTimer = setTimeout(newsReadNext, newsReadDelay(h));
+        }
+        function stopNewsRead(){
+          newsReadOn = false;
+          newsReadQueue = [];
+          if(newsReadTimer){ clearTimeout(newsReadTimer); newsReadTimer = null; }
+          showNewsStopBtn(false);
+          try{
+            if(window.NoorNative && typeof window.NoorNative.stopSpeak === 'function'){
+              window.NoorNative.stopSpeak();
+            }
+          }catch(e){}
+          try{
+            if('speechSynthesis' in window && window.speechSynthesis){
+              window.speechSynthesis.cancel();
+            }
+          }catch(e){}
+        }
+
+        /* ----- voice input (v4.3) -----
+           The 🎤 button asks the native side (NoorNative.startVoiceInput)
+           to listen for ONE spoken question in the current language.
+           The heard text comes back through NoorOnVoiceText and is
+           auto-sent through the normal ask flow; failures come back
+           through NoorOnVoiceError and show an honest line. A question
+           is never faked. */
+        var VOICE_TAGS = { bn: 'bn-BD', en: 'en-US', ar: 'ar-AE', hi: 'hi-IN', ml: 'ml-IN', ur: 'ur-PK', tl: 'fil-PH', zh: 'zh-CN' };
+        function askVoiceMsg(text){
+          var m = document.getElementById('askVoiceMsg');
+          if(!m) return;
+          m.textContent = text || '';
+          m.style.display = text ? '' : 'none';
+        }
+        function askVoiceState(on){
+          var b = document.getElementById('askMic');
+          if(b) b.classList.toggle('listening', !!on);
+          askVoiceMsg(on ? T('voiceListening') : '');
+        }
+        window.NoorOnVoiceText = function(text){
+          askVoiceState(false);
+          var t = String(text || '').trim();
+          if(!t){ askVoiceMsg(T('voiceErr')); return; }
+          askInputEl.value = t;
+          askSubmit();
+        };
+        window.NoorOnVoiceError = function(code){
+          askVoiceState(false);
+          askVoiceMsg(code === 'no_permission' ? T('voiceNoPerm') : T('voiceErr'));
+        };
+
         var ASK_CLEAR = '\u0001ask-clear';
         function agentAnswer(qRaw, now){
           now = now || new Date();
@@ -5778,6 +6195,17 @@
           if(/(মুছে|মুছো|ডিলিট|সাফ|delete|delet|muchhe|muche|clear)/.test(q)){
             return ASK_CLEAR;
           }
+          /* v4.3: stop the news read-aloud — before every other intent,
+             so it works while a reading is in progress. */
+          if(newsReadActive() && /(থামো|থাম|রুको|रुको|stop|বন্ধ)/.test(q)){
+            stopNewsRead();
+            return T('ansNewsStopped');
+          }
+          /* v4.3: "খবর শোনাও" — read the rendered News feed aloud. */
+          if(askNewsIntent(q)) return askReadNews();
+          /* v4.3: delivery questions, grounded in pins/list/run/trips. */
+          var delAns = askDeliveryIntent(q, qRaw);
+          if(delAns) return delAns;
           if(/(worst|jam record|জ্যাম রেকর্ড|খারাপ জ্যাম|বেশি জ্যাম|জ্যাম বেশি|সবচেয়ে.*জ্যাম)/.test(q)){
             return askWorstJam();
           }
@@ -5867,6 +6295,28 @@
           if(ans === ASK_CLEAR){ askClearChat(); return; }
           askAddAgent(ans || T('ansUnknown'));
         }
+        /* v4.3: 🎤 voice button + ⏹ news-stop button wiring. */
+        (function(){
+          var mic = document.getElementById('askMic');
+          if(mic){
+            mic.addEventListener('click', function(){
+              if(!(window.NoorNative && typeof window.NoorNative.startVoiceInput === 'function')){
+                askVoiceMsg(T('voiceNoSupport'));
+                return;
+              }
+              askVoiceState(true);
+              try{ window.NoorNative.startVoiceInput(VOICE_TAGS[curLang] || 'en-US'); }
+              catch(e){ askVoiceState(false); askVoiceMsg(T('voiceErr')); }
+            });
+          }
+          var nsb = document.getElementById('askNewsStop');
+          if(nsb){
+            nsb.addEventListener('click', function(){
+              stopNewsRead();
+              askAddAgent(T('ansNewsStopped'));
+            });
+          }
+        })();
         document.getElementById('askSend').addEventListener('click', askSubmit);
         askInputEl.addEventListener('keydown', function(e){
           if(e.key === 'Enter'){ e.preventDefault(); askSubmit(); }
