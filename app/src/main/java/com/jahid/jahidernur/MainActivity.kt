@@ -29,6 +29,7 @@ import android.webkit.WebViewClient
 import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URL
+import java.nio.charset.Charset
 import java.util.Locale
 import org.json.JSONObject
 
@@ -45,6 +46,11 @@ import org.json.JSONObject
  *                           (v4.3); the result is pushed to the page as
  *                           window.NoorOnVoiceText(text), failures as
  *                           window.NoorOnVoiceError(code)
+ *  - fetchArticle(url)   -> download one news article's page on a
+ *                           background thread and extract its text
+ *                           (v4.5); the text is pushed to the page as
+ *                           window.NoorOnArticleText(text), failures as
+ *                           window.NoorOnArticleError()
  *  - startAutoRecord()   -> start the GPS trip-recording foreground service
  *  - stopAutoRecord()    -> stop it
  *  - isAutoRecording()   -> whether it is currently running
@@ -277,6 +283,19 @@ class MainActivity : Activity() {
             mainHandler.post { beginVoiceInput(langTag) }
         }
 
+        /**
+         * v4.5: fetch one news article's page and extract its text, so
+         * the agent can read the FULL story aloud (the RSS feed carries
+         * only headlines). The download runs on a background thread —
+         * never the UI thread — and the result is pushed back as
+         * window.NoorOnArticleText(text); any failure (network, HTTP
+         * error, too little real text) as window.NoorOnArticleError().
+         */
+        @JavascriptInterface
+        fun fetchArticle(url: String) {
+            Thread { fetchArticleInBackground(url) }.start()
+        }
+
         @JavascriptInterface
         fun startAutoRecord() {
             mainHandler.post { requestAutoRecord() }
@@ -507,6 +526,167 @@ class MainActivity : Activity() {
         if (!::webView.isInitialized) return
         val js = "if (window.NoorOnVoiceError) { window.NoorOnVoiceError(" +
             JSONObject.quote(code) + "); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Article fetching (v4.5): the full news story, for read-aloud
+    // ------------------------------------------------------------------
+
+    /**
+     * Background-thread worker for NoorBridge.fetchArticle. Downloads
+     * the article page (following redirects, including the Google News
+     * hop to the publisher), extracts the story text and pushes it to
+     * the page. Anything short of ARTICLE_MIN_TEXT real characters is
+     * reported as an error — the page then answers honestly instead of
+     * reading menus or a paywall stub aloud.
+     */
+    private fun fetchArticleInBackground(startUrl: String) {
+        val text = try {
+            downloadArticleText(startUrl)
+        } catch (e: Exception) {
+            null
+        }
+        if (text != null && text.length >= ARTICLE_MIN_TEXT) {
+            pushArticleText(text)
+        } else {
+            pushArticleError()
+        }
+    }
+
+    /**
+     * GET the page (mobile-browser User-Agent, 15 s timeouts, redirects
+     * followed) and read at most ARTICLE_MAX_HTML characters of HTML.
+     * Returns the extracted article text, or null on an HTTP error.
+     */
+    private fun downloadArticleText(startUrl: String): String? {
+        val conn = URL(startUrl).openConnection() as HttpURLConnection
+        try {
+            conn.instanceFollowRedirects = true
+            conn.connectTimeout = 15000
+            conn.readTimeout = 15000
+            conn.setRequestProperty(
+                "User-Agent",
+                "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 " +
+                    "(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"
+            )
+            conn.setRequestProperty("Accept", "text/html,application/xhtml+xml")
+            if (conn.responseCode !in 200..299) return null
+            val charset = charsetFor(conn.contentType)
+            val sb = StringBuilder()
+            conn.inputStream.bufferedReader(charset).use { reader ->
+                val buf = CharArray(8192)
+                while (sb.length < ARTICLE_MAX_HTML) {
+                    val n = reader.read(buf)
+                    if (n < 0) break
+                    sb.append(buf, 0, n)
+                }
+            }
+            return extractArticleText(sb.toString())
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** The page's declared charset, or UTF-8 when absent/bogus. */
+    private fun charsetFor(contentType: String?): Charset {
+        val name = contentType
+            ?.substringAfter("charset=", "")
+            ?.trim()
+            ?.trim('"')
+            .orEmpty()
+        if (name.isNotEmpty()) {
+            try {
+                return Charset.forName(name)
+            } catch (e: Exception) {
+                // A bogus charset name must not sink the fetch.
+            }
+        }
+        return Charsets.UTF_8
+    }
+
+    /**
+     * Pull the story out of raw HTML with no external libraries: drop
+     * script/style/noscript blocks, take the text of every <p>…</p>,
+     * strip the tags inside it, decode HTML entities, collapse
+     * whitespace, and keep only paragraphs of 40+ characters (shorter
+     * ones are menus, captions and ad labels). The joined text is
+     * capped at ARTICLE_MAX_TEXT characters.
+     */
+    private fun extractArticleText(html: String): String {
+        val noScripts = Regex("(?is)<(script|style|noscript)\\b[^>]*>.*?</\\1>")
+            .replace(html, " ")
+        val tagRe = Regex("(?is)<[^>]+>")
+        val paras = mutableListOf<String>()
+        var total = 0
+        for (m in Regex("(?is)<p\\b[^>]*>(.*?)</p>").findAll(noScripts)) {
+            var t = tagRe.replace(m.groupValues[1], " ")
+            t = decodeHtmlEntities(t)
+            t = t.replace(Regex("\\s+"), " ").trim()
+            if (t.length >= 40) {
+                paras.add(t)
+                total += t.length
+                if (total >= ARTICLE_MAX_TEXT) break
+            }
+        }
+        var joined = paras.joinToString("\n")
+        if (joined.length > ARTICLE_MAX_TEXT) {
+            joined = joined.substring(0, ARTICLE_MAX_TEXT)
+        }
+        return joined
+    }
+
+    /** Common named entities + decimal/hex numeric character references. */
+    private fun decodeHtmlEntities(s: String): String {
+        var out = Regex("&#(\\d+);").replace(s) { m ->
+            charRefOrEmpty(m.groupValues[1].toIntOrNull())
+        }
+        out = Regex("&#[xX]([0-9a-fA-F]+);").replace(out) { m ->
+            charRefOrEmpty(m.groupValues[1].toIntOrNull(16))
+        }
+        return out
+            .replace("&nbsp;", " ")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&apos;", "'")
+            .replace("&rsquo;", "’")
+            .replace("&lsquo;", "‘")
+            .replace("&rdquo;", "”")
+            .replace("&ldquo;", "“")
+            .replace("&mdash;", "—")
+            .replace("&ndash;", "–")
+            .replace("&hellip;", "…")
+            .replace("&amp;", "&")
+    }
+
+    private fun charRefOrEmpty(code: Int?): String {
+        if (code == null || code !in 1..0x10FFFF || code in 0xD800..0xDFFF) return ""
+        return try {
+            String(Character.toChars(code))
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    private fun pushArticleText(text: String) {
+        if (!::webView.isInitialized) return
+        val js = "if (window.NoorOnArticleText) { window.NoorOnArticleText(" +
+            JSONObject.quote(text) + "); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    private fun pushArticleError() {
+        if (!::webView.isInitialized) return
+        val js = "if (window.NoorOnArticleError) { window.NoorOnArticleError(); }"
         runOnUiThread {
             if (!isFinishing && !isDestroyed) {
                 webView.evaluateJavascript(js, null)
@@ -885,6 +1065,13 @@ class MainActivity : Activity() {
         private const val REQ_AUTO_RECORD = 1002
         private const val REQ_NOTIFICATIONS = 1003
         private const val REQ_VOICE = 1004
+
+        // v4.5 article fetching: raw-HTML read cap (~400 KB), extracted
+        // text cap, and the minimum real text a page must yield before
+        // it counts as a story at all.
+        private const val ARTICLE_MAX_HTML = 400 * 1024
+        private const val ARTICLE_MAX_TEXT = 7000
+        private const val ARTICLE_MIN_TEXT = 300
 
         private var activeActivity: WeakReference<MainActivity>? = null
 
