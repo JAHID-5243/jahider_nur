@@ -14,6 +14,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Needed to restore the hourly-alert schedule after a phone reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- v3.8: lets the app ask (once) for a battery-optimisation exemption,
+         so HONOR/MagicOS stops killing the GPS recording service -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:allowBackup="true"
@@ -44,6 +47,12 @@
         <!-- Hourly road alerts: fired by our own AlarmManager PendingIntent only -->
         <receiver
             android:name=".HourlyAlertReceiver"
+            android:exported="false" />
+
+        <!-- v3.8: auto-record watchdog — revives TripRecordService if the
+             phone's battery management killed it while recording is wanted -->
+        <receiver
+            android:name=".RecordWatchdogReceiver"
             android:exported="false" />
 
         <!-- Restores the hourly-alert chain after a reboot. BOOT_COMPLETED is a
