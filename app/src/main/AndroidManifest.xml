@@ -12,6 +12,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Needed for the hourly road-situation notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v4.3: needed for the agent's voice input (SpeechRecognizer) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- v4.3: lets Android 11+ package visibility see the speech
+         recognition service, so SpeechRecognizer availability checks
+         and intents work on newer phones -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
     <!-- Needed to restore the hourly-alert schedule after a phone reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- v3.8: lets the app ask (once) for a battery-optimisation exemption,
