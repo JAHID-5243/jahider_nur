@@ -19,6 +19,7 @@ import android.view.View
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -105,15 +106,35 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(NoorBridge(), "NoorNative")
 
         webView.webViewClient = object : WebViewClient() {
-            // Keep link taps inside the app instead of opening a browser.
-            // (External http(s) links still load in the WebView; the page
-            // itself only links out to openstreetmap.org directions.)
+            // Keep ordinary link taps inside the app instead of opening
+            // a browser — EXCEPT links that belong to another app
+            // (WhatsApp share links, tel:, geo:, …): those are handed to
+            // Android via an intent (see openExternalLink), because the
+            // WebView cannot load non-http(s) schemes itself. Before
+            // v4.2 a WhatsApp share tap died here: the page's
+            // https://wa.me/ link redirects to whatsapp://send, the old
+            // client let the WebView try to load that scheme, and the
+            // user got "net::ERR_UNKNOWN_URL_SCHEME".
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                if (url != null && isExternalAppLink(url)) {
+                    openExternalLink(url)
+                    return true
+                }
                 if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
                     view?.loadUrl(url)
                     return true
                 }
                 return false
+            }
+
+            // Modern Android calls this variant; funnel it through the
+            // same logic so both entry points behave identically.
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                val url = request?.url?.toString() ?: return false
+                return shouldOverrideUrlLoading(view, url)
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -162,6 +183,51 @@ class MainActivity : Activity() {
         if (HourlyAlerts.isOn(this)) HourlyAlerts.scheduleNext(this)
 
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    // ------------------------------------------------------------------
+    // External-app links (v4.2): WhatsApp & friends leave via intents
+    // ------------------------------------------------------------------
+
+    /**
+     * True for links that belong to another app rather than to a web
+     * page: the whatsapp: scheme, wa.me share links (wa.me answers with
+     * a redirect to whatsapp://send, which is the hop that used to kill
+     * the share buttons), and the tel: / mailto: / geo: / sms: /
+     * intent: schemes. Ordinary http(s) is NOT external — it keeps
+     * loading inside the app exactly as before.
+     */
+    private fun isExternalAppLink(url: String): Boolean {
+        val uri = try {
+            Uri.parse(url)
+        } catch (e: Exception) {
+            return false
+        }
+        if (uri.host?.lowercase(Locale.ROOT) == "wa.me") return true
+        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+        return scheme == "whatsapp" || scheme == "tel" || scheme == "mailto" ||
+            scheme == "geo" || scheme == "sms" || scheme == "intent"
+    }
+
+    /**
+     * Hand an external-app link to Android: a plain ACTION_VIEW intent,
+     * except intent:// links, which need Intent.parseUri to become the
+     * intent they describe. Every failure (no app installed that can
+     * take the link, a malformed link) is swallowed — the WebView just
+     * stays on the current page instead of crashing or showing an
+     * error page.
+     */
+    private fun openExternalLink(url: String) {
+        try {
+            val intent = if (url.startsWith("intent:")) {
+                Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+            } else {
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            // No handler app (e.g. WhatsApp not installed): stay put.
+        }
     }
 
     // ------------------------------------------------------------------
