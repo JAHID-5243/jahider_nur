@@ -602,6 +602,29 @@
               <p data-i18n-html="mapHeadP">এটা <strong>সম্পূর্ণ OpenStreetMap</strong> — Dubai, Sharjah আর আশপাশের <strong>প্রতিটা রাস্তা, গলি, এলাকা আর জায়গা</strong> আছে। আঙুল দিয়ে টেনে পুরো এলাকা ঘোরা যায়, বড় করলে ছোট ছোট রাস্তাও দেখা যায় — আসল ম্যাপের মতোই। (ম্যাপের ছবিগুলো আসে OpenStreetMap-এর জার্মান community সার্ভার থেকে — মূল সার্ভার app-এর ভেতরে ম্যাপ দেখাতে বাধা দেয় বলে; data একই OpenStreetMap-এর।) এর <em>উপরে</em> শুধু তোমার ডিউটির ৩টা বড় রাস্তা (E11, E311, E611) রঙ দিয়ে হাইলাইট করা — বাকি সব রাস্তা ম্যাপে আছেই, ওই ৩টাই একমাত্র রাস্তা না।</p>
             </div>
             <div id="osmMap" dir="ltr" role="img" aria-label="OpenStreetMap: Dubai ও Sharjah-র সব রাস্তা, তার উপরে E11, E311 ও E611 হাইলাইট করা"></div>
+            <!-- v4.2: the route/navigation panel lives DIRECTLY under the map,
+                 so a drawn route and its Start button can never hide far
+                 down the page again (the user hit exactly that in v4.1). -->
+            <div id="routePanel" style="display:none;padding:10px 12px 4px;">
+              <div class="card" id="navCard" style="display:none;">
+                <h4 data-i18n="navTitle">🧭 রুট — কীভাবে যাবে</h4>
+                <div id="navBanner" style="display:none;background:#1a73e8;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+                  <div id="navBannerText" style="font-weight:700;"></div>
+                  <div id="navSpeedLine" style="font-weight:600;font-size:.92rem;margin-top:2px;"></div>
+                </div>
+                <p id="navSummary" style="font-weight:700;"></p>
+                <p id="navAlt" style="color:#666;"></p>
+                <p id="navMsg"></p>
+                <div id="navSteps"></div>
+                <p class="jam-nohours" data-i18n="navNoTraffic">এই রুট দূরত্ব আর সময় দেখে বেছে দেওয়া — এতে live জ্যামের হিসাব নেই।</p>
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-amber" id="navStartBtn" data-i18n="navStart" style="display:none;">▶ নেভিগেশন শুরু করো</button>
+                  <button type="button" class="btn-amber" id="navStopBtn" data-i18n="navStop" style="display:none;">⏹ থামাও</button>
+                  <button type="button" class="btn-amber" id="navSpeakBtn" data-i18n="speakBtn">🔊 শুনিয়ে বলো</button>
+                  <button type="button" class="link-btn" id="navCloseBtn" data-i18n="navClose">✖ রুট বন্ধ করো</button>
+                </div>
+              </div>
+            </div>
             <p id="liveLocNote"></p>
             <div style="padding:10px 14px 4px;">
               <button type="button" class="btn-amber" id="myLocBtn" data-i18n="myLocBtn" style="padding:11px 16px;border:none;border-radius:10px;font-weight:700;font-family:inherit;font-size:1rem;cursor:pointer;">📍 আমার জায়গা</button>
@@ -692,25 +715,6 @@
                 <button type="button" class="del-big-btn" id="delDoneBtn" data-i18n="delDone" style="background:#0e7c66;color:#fff;">✓ হয়ে গেছে</button>
               </div>
               <button type="button" class="link-btn" id="delStopBtn" data-i18n="delStopRun" style="margin-top:6px;">✖ Delivery বন্ধ করো</button>
-            </div>
-          </div>
-
-          <div class="card" id="navCard" style="display:none;">
-            <h4 data-i18n="navTitle">🧭 রুট — কীভাবে যাবে</h4>
-            <div id="navBanner" style="display:none;background:#1a73e8;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-              <div id="navBannerText" style="font-weight:700;"></div>
-              <div id="navSpeedLine" style="font-weight:600;font-size:.92rem;margin-top:2px;"></div>
-            </div>
-            <p id="navSummary" style="font-weight:700;"></p>
-            <p id="navAlt" style="color:#666;"></p>
-            <p id="navMsg"></p>
-            <div id="navSteps"></div>
-            <p class="jam-nohours" data-i18n="navNoTraffic">এই রুট দূরত্ব আর সময় দেখে বেছে দেওয়া — এতে live জ্যামের হিসাব নেই।</p>
-            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-amber" id="navStartBtn" data-i18n="navStart" style="display:none;">▶ নেভিগেশন শুরু করো</button>
-              <button type="button" class="btn-amber" id="navStopBtn" data-i18n="navStop" style="display:none;">⏹ থামাও</button>
-              <button type="button" class="btn-amber" id="navSpeakBtn" data-i18n="speakBtn">🔊 শুনিয়ে বলো</button>
-              <button type="button" class="link-btn" id="navCloseBtn" data-i18n="navClose">✖ রুট বন্ধ করো</button>
             </div>
           </div>
 
@@ -1117,6 +1121,7 @@
           pinNewTitle: '📍 নতুন পিন',
           pinNamePlaceholder: 'রাস্তা / জায়গার নাম লেখো',
           pinSave: '💾 সেভ করো',
+          pinAutoName: 'পিন {n}',
           pinCancel: 'বাদ দাও',
           pinNeedName: 'আগে নাম লেখো।',
           pinShow: 'দেখো →',
@@ -1350,6 +1355,7 @@
           pinNewTitle: '📍 New pin',
           pinNamePlaceholder: 'Type the road / place name',
           pinSave: '💾 Save',
+          pinAutoName: 'Pin {n}',
           pinCancel: 'Cancel',
           pinNeedName: 'Type a name first.',
           pinShow: 'Show →',
@@ -1583,6 +1589,7 @@
           pinNewTitle: '📍 دبوس جديد',
           pinNamePlaceholder: 'اكتب اسم الطريق / المكان',
           pinSave: '💾 حفظ',
+          pinAutoName: 'دبوس {n}',
           pinCancel: 'إلغاء',
           pinNeedName: 'اكتب الاسم أولًا.',
           pinShow: 'عرض ←',
@@ -1816,6 +1823,7 @@
           pinNewTitle: '📍 नया पिन',
           pinNamePlaceholder: 'रास्ते / जगह का नाम लिखो',
           pinSave: '💾 सेव करो',
+          pinAutoName: 'पिन {n}',
           pinCancel: 'रद्द करो',
           pinNeedName: 'पहले नाम लिखो।',
           pinShow: 'देखो →',
@@ -2049,6 +2057,7 @@
           pinNewTitle: '📍 പുതിയ പിൻ',
           pinNamePlaceholder: 'വഴി / സ്ഥലത്തിന്റെ പേര് എഴുതൂ',
           pinSave: '💾 സേവ് ചെയ്യൂ',
+          pinAutoName: 'പിൻ {n}',
           pinCancel: 'റദ്ദാക്കൂ',
           pinNeedName: 'ആദ്യം പേര് എഴുതൂ.',
           pinShow: 'കാണൂ →',
@@ -2282,6 +2291,7 @@
           pinNewTitle: '📍 نیا پن',
           pinNamePlaceholder: 'راستے / جگہ کا نام لکھو',
           pinSave: '💾 محفوظ کرو',
+          pinAutoName: 'پن {n}',
           pinCancel: 'منسوخ',
           pinNeedName: 'پہلے نام لکھو۔',
           pinShow: 'دیکھو ←',
@@ -2515,6 +2525,7 @@
           pinNewTitle: '📍 Bagong pin',
           pinNamePlaceholder: 'I-type ang pangalan ng daan / lugar',
           pinSave: '💾 I-save',
+          pinAutoName: 'Pin {n}',
           pinCancel: 'Kanselahin',
           pinNeedName: 'Mag-type muna ng pangalan.',
           pinShow: 'Ipakita →',
@@ -2748,6 +2759,7 @@
           pinNewTitle: '📍 新图钉',
           pinNamePlaceholder: '输入道路 / 地点名称',
           pinSave: '💾 保存',
+          pinAutoName: '图钉 {n}',
           pinCancel: '取消',
           pinNeedName: '请先输入名称。',
           pinShow: '查看 →',
@@ -2960,6 +2972,16 @@
         try{ pinArr = JSON.parse(localStorage.getItem('noor_pins_v1') || '[]'); if(!Array.isArray(pinArr)) pinArr = []; }catch(e){ pinArr = []; }
         function savePins(){ try{ localStorage.setItem('noor_pins_v1', JSON.stringify(pinArr)); }catch(e){} }
         var savedPinMarkers = {};
+        /* v4.2: saved pins live in their OWN Leaflet layer group. The
+           route lines, live-nav dot and delivery markers are added and
+           removed on the map itself, never through this group — so no
+           other feature can ever wipe a saved pin off the map. */
+        var savedPinsLayer = null;
+        function savedPinsGroup(){
+          if(!leafletMap || typeof L === 'undefined') return null;
+          if(!savedPinsLayer){ savedPinsLayer = L.layerGroup().addTo(leafletMap); }
+          return savedPinsLayer;
+        }
         var draftMarker = null, draftLatLng = null;
         function escHtml(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
         function drawSavedPinMarkers(){
@@ -2968,7 +2990,8 @@
         }
         function addSavedPinMarker(p){
           if(!leafletMap || savedPinMarkers[p.id]) return;
-          var m = L.marker([p.lat, p.lng]).addTo(leafletMap);
+          var grp = savedPinsGroup(); if(!grp) return;
+          var m = L.marker([p.lat, p.lng]).addTo(grp);
           m.bindPopup('<strong>' + escHtml(p.name) + '</strong><br />' +
             '<button type="button" class="pin-nav-btn" data-pin-id="' + p.id + '" style="margin:6px 0;padding:8px 12px;border:none;border-radius:8px;background:#1a73e8;color:#fff;font-weight:700;">' + T('pinNavigate') + '</button><br />' +
             '<button type="button" class="pin-del-btn" data-pin-id="' + p.id + '">' + T('pinDelete') + '</button>');
@@ -3073,7 +3096,12 @@
               var input = document.getElementById('pinNameInput');
               var msg = document.getElementById('pinFormMsg');
               var name = input ? input.value.trim() : '';
-              if(!name){ if(msg) msg.textContent = T('pinNeedName'); return; }
+              /* v4.2: an empty name must never silently eat the pin.
+                 If the road lookup has not pre-filled the box yet (slow
+                 or no internet) or the user simply taps Save, fall back
+                 to an automatic name — the pin is ALWAYS saved, so a
+                 tap can never leave him with just the moving draft. */
+              if(!name) name = fmt(T('pinAutoName'), { n: pinArr.length + 1 });
               if(!draftLatLng) return;
               var p = { id: Date.now(), name: name,
                         lat: Math.round(draftLatLng.lat * 1e6) / 1e6,
@@ -3116,7 +3144,10 @@
           pinArr = pinArr.filter(function(p){ return p.id !== numId; });
           savePins();
           var m = savedPinMarkers[numId];
-          if(m && leafletMap){ leafletMap.removeLayer(m); }
+          if(m){
+            if(savedPinsLayer){ savedPinsLayer.removeLayer(m); }
+            else if(leafletMap){ leafletMap.removeLayer(m); }
+          }
           delete savedPinMarkers[numId];
           if(leafletMap) leafletMap.closePopup();
           renderSavedPinsList();
@@ -3215,7 +3246,21 @@
           var name = ((stp && stp.name) || '').trim();
           return navDirText(stp) + (name ? ' · ' + name : '');
         }
-        function showNavCard(){ var c = document.getElementById('navCard'); if(c) c.style.display = ''; }
+        function showNavCard(){
+          var p = document.getElementById('routePanel'); if(p) p.style.display = '';
+          var c = document.getElementById('navCard'); if(c) c.style.display = '';
+          revealRoutePanel();
+        }
+        /* v4.2: the route panel sits directly under the map; when a
+           route is requested/drawn, pull it into view so the Start
+           button is impossible to miss (in v4.1 the card appeared far
+           down the page and the user never saw it). */
+        function revealRoutePanel(){
+          var p = document.getElementById('routePanel');
+          if(!p) return;
+          try{ p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          catch(e){ try{ p.scrollIntoView(); }catch(e2){} }
+        }
         function setNavMsg(t){ var m = document.getElementById('navMsg'); if(m) m.textContent = t || ''; }
         function setNavBanner(t){
           var b = document.getElementById('navBanner'), bt = document.getElementById('navBannerText');
@@ -3302,6 +3347,12 @@
           }
           var sb = document.getElementById('navStartBtn');
           if(sb) sb.style.display = navLive ? 'none' : '';
+          /* v4.2: a successfully drawn route always surfaces the panel
+             under the map; while already driving (off-route recalc) it
+             just stays put — no scrolling mid-drive. */
+          var rp = document.getElementById('routePanel'); if(rp) rp.style.display = '';
+          var nc = document.getElementById('navCard'); if(nc) nc.style.display = '';
+          if(!navLive) revealRoutePanel();
         }
         function speakNav(){
           if(!navSteps.length) return;
@@ -3317,6 +3368,7 @@
           stopLiveNav();
           clearRouteLines();
           navDest = null; navSteps = []; navRouteLatLngs = [];
+          var rp = document.getElementById('routePanel'); if(rp) rp.style.display = 'none';
           var c = document.getElementById('navCard'); if(c) c.style.display = 'none';
           var s = document.getElementById('navSteps'); if(s) s.innerHTML = '';
           var sum = document.getElementById('navSummary'); if(sum) sum.textContent = '';
