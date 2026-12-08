@@ -75,6 +75,18 @@ class TripRecordService : Service(), LocationListener {
         super.onDestroy()
     }
 
+    /**
+     * v3.8: if the user swipes the app away while auto-record is wanted,
+     * re-arm the watchdog — its next firing restarts this service, so
+     * recording survives instead of silently staying off.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (RecordWatchdog.wanted(this)) {
+            RecordWatchdog.schedule(this)
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     // ------------------------------------------------------------------

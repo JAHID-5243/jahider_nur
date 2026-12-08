@@ -21,14 +21,20 @@ class HourlyAlertReceiver : BroadcastReceiver() {
 
 /**
  * After a phone reboot all alarms are gone; if the user left hourly
- * alerts on, restore the chain. BOOT_COMPLETED is a protected broadcast
- * (only the system can send it), so exporting this receiver is safe.
+ * alerts on, restore the chain. Also (v3.8) restore GPS auto-record:
+ * if the user left it on, restart the recording service and re-arm its
+ * watchdog. BOOT_COMPLETED is a protected broadcast (only the system
+ * can send it), so exporting this receiver is safe.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return
         if (HourlyAlerts.isOn(context)) {
             HourlyAlerts.scheduleNext(context)
+        }
+        if (RecordWatchdog.wanted(context)) {
+            RecordWatchdog.ensureRunning(context)
+            RecordWatchdog.schedule(context)
         }
     }
 }

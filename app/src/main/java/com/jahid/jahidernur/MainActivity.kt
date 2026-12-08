@@ -6,10 +6,13 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.view.View
 import android.webkit.GeolocationPermissions
@@ -127,6 +130,11 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
 
         restoreAutoRecord()
+
+        // v3.8: keep the auto-record watchdog chain armed while the user
+        // wants recording on, so a service killed by the phone's battery
+        // management is restarted within ~15 minutes (see RecordWatchdog).
+        if (RecordWatchdog.wanted(this)) RecordWatchdog.schedule(this)
 
         // Hourly alerts survive via the alarm chain + boot receiver, but
         // re-arm here too in case alarms were cleared (e.g. app update).
@@ -263,11 +271,41 @@ class MainActivity : Activity() {
     private fun enableAutoRecord() {
         prefs.edit().putBoolean(KEY_AUTO_RECORD, true).apply()
         TripRecordService.start(this)
+        // v3.8: arm the watchdog that revives the service if the phone's
+        // battery management kills it, and (once) ask for the battery
+        // optimisation exemption that makes killing far less likely.
+        RecordWatchdog.schedule(this)
+        maybeRequestBatteryExemption()
     }
 
     private fun disableAutoRecord() {
         prefs.edit().putBoolean(KEY_AUTO_RECORD, false).apply()
         TripRecordService.stop(this)
+        RecordWatchdog.cancel(this)
+    }
+
+    /**
+     * v3.8: ask (once only) to exempt the app from battery optimisation.
+     * HONOR/MagicOS aggressively kills background services that are not
+     * exempt, which is what kept switching GPS auto-record off by itself.
+     * The exemption also lets the watchdog restart the foreground service
+     * from the background on Android 12+. Declining is fine — recording
+     * still works, the watchdog just retries when it can.
+     */
+    private fun maybeRequestBatteryExemption() {
+        if (prefs.getBoolean(KEY_BATT_EXEMPT_ASKED, false)) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
+            prefs.edit().putBoolean(KEY_BATT_EXEMPT_ASKED, true).apply()
+            if (pm.isIgnoringBatteryOptimizations(packageName)) return
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            // Some OEM builds block the system dialog; recording still works.
+        }
     }
 
     /** On app start, restart recording if the user left it on last time. */
@@ -419,6 +457,7 @@ class MainActivity : Activity() {
     companion object {
         const val PREFS_NAME = "noor_native_prefs"
         const val KEY_AUTO_RECORD = "auto_record_on"
+        const val KEY_BATT_EXEMPT_ASKED = "batt_exempt_asked"
         const val KEY_HOURLY_ALERTS = "hourly_alerts_on"
         const val KEY_DUTY_START = "routine_duty_start"
         const val KEY_DUTY_END = "routine_duty_end"
