@@ -434,6 +434,11 @@
       #liveLocNote{display:none;background:var(--amber-soft);color:var(--ink);border-radius:10px;padding:9px 12px;margin:10px 14px 0;font-size:.95rem;line-height:1.45;}
       .trip-item.del-sel{outline:2px solid var(--teal);background:var(--teal-soft);}
       .del-big-btn{flex:1;padding:13px;border:none;border-radius:12px;font-weight:700;font-family:inherit;font-size:1.05rem;cursor:pointer;min-height:52px;}
+      /* ---------- LIVE LOCATION SHARING (v4.1) ---------- */
+      #liveLinkText{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:.95rem;font-family:inherit;background:transparent;color:var(--ink);}
+      .live-on-btn{background:#c62828 !important;color:#fff !important;}
+      .cust-link-btn{display:inline-block;margin-top:6px;font-weight:700;text-decoration:none;}
+      #liveDelMsg{color:#b03a2e;font-weight:600;}
       .pin--on{background:var(--teal);transform:scale(1.15);}
       .osm-note{background:var(--amber-soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;line-height:1.55;}
       .osm-note strong{color:var(--ink);}
@@ -641,6 +646,21 @@
             </div>
           </div>
 
+          <div class="card" id="liveCard">
+            <h4 data-i18n="liveTitle">🔴 Live location</h4>
+            <p data-i18n="liveHint">Live চালু করলে একটা link তৈরি হবে — যাকে পাঠাবে, সে map-এ দেখতে পাবে তুমি এখন কোথায় আছো আর নড়ছো কিনা। বন্ধ করলেই link-টা মরে যাবে।</p>
+            <button type="button" class="btn-amber del-big-btn" id="liveToggleBtn" style="width:100%;">🔴 Live চালু করো</button>
+            <p id="liveStateLine" style="font-weight:600;margin:10px 0 0;">Live বন্ধ আছে — কেউ তোমার জায়গা দেখতে পাচ্ছে না।</p>
+            <div id="livePanel" style="display:none;margin-top:10px;">
+              <input type="text" id="liveLinkText" readonly dir="ltr" value="" />
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                <a id="liveWaBtn" href="#" target="_blank" rel="noopener" data-i18n="shareWa" style="display:inline-block;background:#25d366;color:#fff;padding:11px 16px;border-radius:10px;font-weight:700;font-size:1rem;text-decoration:none;">WhatsApp-এ পাঠাও</a>
+                <button type="button" class="btn-amber" id="liveCopyBtn" data-i18n="shareCopy" style="padding:11px 16px;border:none;border-radius:10px;font-weight:700;font-family:inherit;font-size:1rem;cursor:pointer;">📋 কপি করো</button>
+              </div>
+              <p id="liveMsg" style="margin:8px 0 0;font-size:.95rem;font-weight:600;color:#b03a2e;"></p>
+            </div>
+          </div>
+
           <div class="card" id="savedPinsCard">
             <h4 data-i18n="pinTitle">📌 আমার সেভ করা জায়গা (Saved pins)</h4>
             <p data-i18n="pinHint">ম্যাপে যেকোনো জায়গায় tap করলেই সেখানে একটা পিন পড়বে — ইন্টারনেট থাকলে অ্যাপ নিজে রাস্তার নাম খুঁজে বের করার চেষ্টা করবে; নামটা তুমি বদলেও দিতে পারো, বা নিজে লিখে সেভ করতে পারো।</p>
@@ -658,6 +678,7 @@
               <button type="button" class="btn-amber del-big-btn" id="delStartBtn" data-i18n="delStart">▶ Delivery শুরু করো</button>
             </div>
             <p id="delMsg" style="font-weight:600;"></p>
+            <p id="liveDelMsg" style="display:none;"></p>
             <div id="delPlanBox" style="display:none;">
               <div style="font-weight:700;margin:8px 0 4px;" data-i18n="delPlanTitle">আজকের order:</div>
               <p id="delTotalLine" style="font-weight:700;"></p>
@@ -1165,6 +1186,18 @@
           delNextIs: "এরপর: {name}",
           delAllDone: "সব delivery শেষ 🎉",
           delPlanTitle: "আজকের order:",
+          liveTitle: "🔴 Live location",
+          liveHint: "Live চালু করলে একটা link তৈরি হবে — যাকে পাঠাবে, সে map-এ দেখতে পাবে তুমি এখন কোথায় আছো আর নড়ছো কিনা। বন্ধ করলেই link-টা মরে যাবে।",
+          liveTurnOn: "🔴 Live চালু করো",
+          liveTurnOff: "⏹ Live বন্ধ করো",
+          liveOnState: "Live চালু আছে — তুমি নড়লে link-এও তোমার জায়গা বদলাবে।",
+          liveOffState: "Live বন্ধ আছে — কেউ তোমার জায়গা দেখতে পাচ্ছে না।",
+          liveWaText: "আমার live location দেখো — আমি এখন কোথায় আছি: {link}",
+          liveWriteFail: "⚠️ Server-এ জায়গা পাঠানো যাচ্ছে না — ইন্টারনেট এলে নিজে নিজেই আবার যাবে।",
+          liveNoPos: "তোমার জায়গা এখনো পাওয়া যায়নি — GPS চালু করে একটু অপেক্ষা করো, তারপর আবার চাপ দাও।",
+          delCustLink: "🔗 Customer link পাঠাও",
+          delCustText: "আপনার delivery আসছে — live দেখুন driver কোথায় আছে: {link}",
+          liveNoServer: "⚠️ Server-এ customer link তৈরি হয়নি — এর জন্য ইন্টারনেট লাগবে। Delivery ঠিকমতোই চলবে, শুধু live link যাবে না।",
           jamIntro: 'এটা পূর্বাভাস না — তোমার আসল রেকর্ড। হাতে যোগ করা আর GPS-এ রেকর্ড হওয়া সব ট্রিপ মিলিয়ে, প্রতিটা রাস্তার (যেকোনো রাস্তা) ঘণ্টা অনুযায়ী জ্যামের ছবি। যত বেশি ট্রিপ জমবে, ছবিটা তত পূর্ণ হবে।',
           jamEmpty: 'এখনো কোনো ট্রিপ রেকর্ড নেই। ট্রিপ যোগ হলেই (নিচের Trip Log-এ হাতে, বা GPS অটো রেকর্ডে) এখানে সব রাস্তার জ্যাম রেকর্ড নিজে নিজে তৈরি হবে।',
           jamLink: 'সব রাস্তার জ্যাম রেকর্ড দেখো →',
@@ -1386,6 +1419,18 @@
           delNextIs: "Next: {name}",
           delAllDone: "All deliveries done 🎉",
           delPlanTitle: "Today's order:",
+          liveTitle: "🔴 Live location",
+          liveHint: "Turn Live on and a link is created — whoever you send it to can see on a map where you are and whether you are moving. Turn it off and the link dies.",
+          liveTurnOn: "🔴 Turn Live on",
+          liveTurnOff: "⏹ Turn Live off",
+          liveOnState: "Live is ON — as you move, the place on the link moves too.",
+          liveOffState: "Live is off — nobody can see your place.",
+          liveWaText: "See my live location — where I am right now: {link}",
+          liveWriteFail: "⚠️ Your place could not be sent to the server — it will go by itself when the internet is back.",
+          liveNoPos: "Your position is not available yet — turn on GPS, wait a moment, then tap again.",
+          delCustLink: "🔗 Send customer link",
+          delCustText: "Your delivery is coming — see live where the driver is: {link}",
+          liveNoServer: "⚠️ The customer links could not be created on the server — that needs internet. The delivery itself runs fine; only the live links will not go.",
           jamIntro: 'This is not a prediction — it is your real record. Built from every trip you recorded (added by hand or recorded by GPS), for every road — any road — hour by hour. The more trips you record, the fuller this picture becomes.',
           jamEmpty: 'No trips recorded yet. As soon as trips are added (by hand in the Trip Log below, or by GPS auto record), the jam records for all roads will build up here by themselves.',
           jamLink: 'See jam records for all roads →',
@@ -1607,6 +1652,18 @@
           delNextIs: "التالي: {name}",
           delAllDone: "اكتملت كل التوصيلات 🎉",
           delPlanTitle: "ترتيب اليوم:",
+          liveTitle: "🔴 الموقع المباشر",
+          liveHint: "شغّل البث المباشر وسيتم إنشاء رابط — من ترسله إليه يستطيع أن يرى على الخريطة أين أنت وهل تتحرك. أوقفه فيموت الرابط.",
+          liveTurnOn: "🔴 تشغيل البث المباشر",
+          liveTurnOff: "⏹ إيقاف البث المباشر",
+          liveOnState: "البث المباشر يعمل — عندما تتحرك يتحرك مكانك في الرابط أيضًا.",
+          liveOffState: "البث المباشر متوقف — لا أحد يرى مكانك.",
+          liveWaText: "شاهد موقعي المباشر — أين أنا الآن: {link}",
+          liveWriteFail: "⚠️ تعذّر إرسال مكانك إلى الخادم — سيُرسل تلقائيًا عند عودة الإنترنت.",
+          liveNoPos: "موقعك غير متاح بعد — شغّل GPS وانتظر قليلًا ثم اضغط مجددًا.",
+          delCustLink: "🔗 إرسال رابط العميل",
+          delCustText: "طلبك في الطريق — شاهد مباشرة أين السائق: {link}",
+          liveNoServer: "⚠️ تعذّر إنشاء روابط العملاء على الخادم — يحتاج ذلك إلى إنترنت. التسليم نفسه يعمل بشكل طبيعي؛ فقط الروابط المباشرة لن تصل.",
           jamIntro: 'هذا ليس توقعًا — إنه سجلّك الحقيقي. مبني من كل رحلة سجّلتها (أضفتها يدويًا أو سجّلها GPS)، لكل طريق — أي طريق — ساعة بساعة. وكلما زادت الرحلات المسجلة، اكتملت هذه الصورة أكثر.',
           jamEmpty: 'لا رحلات مسجلة بعد. بمجرد إضافة الرحلات (يدويًا في سجل الرحلات في الأسفل، أو بالتسجيل التلقائي بـ GPS)، ستُبنى سجلات الزحام لكل الطرق هنا من تلقاء نفسها.',
           jamLink: 'شاهد سجلات الزحام لكل الطرق ←',
@@ -1828,6 +1885,18 @@
           delNextIs: "इसके बाद: {name}",
           delAllDone: "सारी delivery खत्म 🎉",
           delPlanTitle: "आज का order:",
+          liveTitle: "🔴 Live location",
+          liveHint: "Live चालू करते ही एक link बनेगा — जिसे भेजोगे, वह map पर देख पाएगा कि तुम कहाँ हो और चल रहे हो या नहीं। बंद करते ही link खत्म हो जाएगा।",
+          liveTurnOn: "🔴 Live चालू करो",
+          liveTurnOff: "⏹ Live बंद करो",
+          liveOnState: "Live चालू है — तुम चलोगे तो link पर तुम्हारी जगह भी बदलेगी।",
+          liveOffState: "Live बंद है — कोई तुम्हारी जगह नहीं देख सकता।",
+          liveWaText: "मेरी live location देखो — मैं अभी कहाँ हूँ: {link}",
+          liveWriteFail: "⚠️ Server पर जगह नहीं भेजी जा सकी — internet आते ही अपने आप चली जाएगी।",
+          liveNoPos: "तुम्हारी जगह अभी नहीं मिली — GPS चालू करके थोड़ी देर रुको, फिर फिर दबाओ।",
+          delCustLink: "🔗 Customer link भेजो",
+          delCustText: "आपकी delivery आ रही है — live देखें driver कहाँ है: {link}",
+          liveNoServer: "⚠️ Server पर customer link नहीं बन पाया — इसके लिए internet चाहिए। Delivery ठीक से चलेगी, बस live link नहीं जाएगा।",
           jamIntro: 'यह अनुमान नहीं है — यह तुम्हारा असली रिकॉर्ड है। तुम्हारी हर रिकॉर्ड की गई ट्रिप (हाथ से जोड़ी गई या GPS से रिकॉर्ड हुई) से बना, हर रास्ते के लिए — कोई भी रास्ता — घंटे के हिसाब से। जितनी ज़्यादा ट्रिप जमा होंगी, यह तस्वीर उतनी पूरी होगी।',
           jamEmpty: 'अभी तक कोई ट्रिप रिकॉर्ड नहीं हुई। जैसे ही ट्रिप जुड़ेंगी (नीचे Trip Log में हाथ से, या GPS ऑटो रिकॉर्ड से), सभी रास्तों के जाम रिकॉर्ड यहाँ अपने आप बन जाएँगे।',
           jamLink: 'सभी रास्तों के जाम रिकॉर्ड देखो →',
@@ -2049,6 +2118,18 @@
           delNextIs: "അടുത്തത്: {name}",
           delAllDone: "എല്ലാ delivery-യും കഴിഞ്ഞു 🎉",
           delPlanTitle: "ഇന്നത്തെ order:",
+          liveTitle: "🔴 Live location",
+          liveHint: "Live ഓൺ ചെയ്താൽ ഒരു link ഉണ്ടാകും — അത് അയയ്ക്കുന്ന ആൾക്ക് map-ൽ നിങ്ങൾ എവിടെയാണെന്നും നീങ്ങുന്നുണ്ടോ എന്നും കാണാം. ഓഫ് ചെയ്താൽ link ഇല്ലാതാകും.",
+          liveTurnOn: "🔴 Live ഓൺ ചെയ്യൂ",
+          liveTurnOff: "⏹ Live ഓഫ് ചെയ്യൂ",
+          liveOnState: "Live ഓൺ ആണ് — നിങ്ങൾ നീങ്ങുമ്പോൾ link-ലെ സ്ഥലവും മാറും.",
+          liveOffState: "Live ഓഫ് ആണ് — ആർക്കും നിങ്ങളുടെ സ്ഥലം കാണാനാവില്ല.",
+          liveWaText: "എന്റെ live location കാണൂ — ഞാൻ ഇപ്പോൾ എവിടെയാണ്: {link}",
+          liveWriteFail: "⚠️ Server-ലേക്ക് സ്ഥലം അയയ്ക്കാനായില്ല — internet വന്നാൽ താനേ പോകും.",
+          liveNoPos: "നിങ്ങളുടെ സ്ഥലം ഇതുവരെ കിട്ടിയില്ല — GPS ഓൺ ചെയ്ത് അൽപ്പം കാത്തിരുന്ന് വീണ്ടും അമർത്തൂ.",
+          delCustLink: "🔗 Customer link അയയ്ക്കൂ",
+          delCustText: "നിങ്ങളുടെ delivery വരുന്നു — driver എവിടെയാണെന്ന് live ആയി കാണൂ: {link}",
+          liveNoServer: "⚠️ Server-ൽ customer link ഉണ്ടാക്കാനായില്ല — അതിന് internet വേണം. Delivery സാധാരണ പോലെ നടക്കും, live link മാത്രം പോകില്ല.",
           jamIntro: 'ഇത് പ്രവചനമല്ല — നിന്റെ യഥാർത്ഥ റെക്കോർഡാണ്. നീ റെക്കോർഡ് ചെയ്ത എല്ലാ ട്രിപ്പുകളിൽ നിന്നും (കൈകൊണ്ട് ചേർത്തതോ GPS റെക്കോർഡ് ചെയ്തതോ), എല്ലാ വഴികൾക്കും — ഏത് വഴിക്കും — മണിക്കൂർ തിരിച്ച്. കൂടുതൽ ട്രിപ്പുകൾ റെക്കോർഡ് ചെയ്യുന്തോറും ഈ ചിത്രം കൂടുതൽ പൂർണ്ണമാകും.',
           jamEmpty: 'ഇതുവരെ ഒരു ട്രിപ്പും റെക്കോർഡ് ചെയ്തിട്ടില്ല. ട്രിപ്പുകൾ ചേർത്താലുടൻ (താഴെയുള്ള Trip Log-ൽ കൈകൊണ്ട്, അല്ലെങ്കിൽ GPS ഓട്ടോ റെക്കോർഡ് വഴി) എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ ഇവിടെ താനേ ഉണ്ടാകും.',
           jamLink: 'എല്ലാ വഴികളുടെയും ജാം റെക്കോർഡുകൾ കാണൂ →',
@@ -2270,6 +2351,18 @@
           delNextIs: "اس کے بعد: {name}",
           delAllDone: "ساری delivery ختم 🎉",
           delPlanTitle: "آج کا order:",
+          liveTitle: "🔴 Live location",
+          liveHint: "Live آن کرتے ہی ایک link بنے گا — جسے بھیجو گے، وہ map پر دیکھ سکے گا کہ تم کہاں ہو اور چل رہے ہو یا نہیں۔ بند کرتے ہی link ختم ہو جائے گا۔",
+          liveTurnOn: "🔴 Live آن کرو",
+          liveTurnOff: "⏹ Live بند کرو",
+          liveOnState: "Live آن ہے — تم چلو گے تو link پر تمہاری جگہ بھی بدلے گی۔",
+          liveOffState: "Live بند ہے — کوئی تمہاری جگہ نہیں دیکھ سکتا۔",
+          liveWaText: "میری live location دیکھو — میں ابھی کہاں ہوں: {link}",
+          liveWriteFail: "⚠️ Server پر جگہ نہیں بھیجی جا سکی — internet آتے ہی خود چلی جائے گی۔",
+          liveNoPos: "تمہاری جگہ ابھی نہیں ملی — GPS آن کر کے تھوڑا انتظار کرو، پھر دوبارہ دباؤ۔",
+          delCustLink: "🔗 Customer link بھیجو",
+          delCustText: "آپ کی delivery آ رہی ہے — live دیکھیں driver کہاں ہے: {link}",
+          liveNoServer: "⚠️ Server پر customer link نہیں بن سکا — اس کے لیے internet چاہیے۔ Delivery ٹھیک سے چلے گی، بس live link نہیں جائے گا۔",
           jamIntro: 'یہ پیش گوئی نہیں ہے — یہ آپ کا اصل ریکارڈ ہے۔ آپ کی ہر ریکارڈ شدہ ٹرپ (ہاتھ سے شامل کی گئی یا GPS سے ریکارڈ شدہ) سے بنا، ہر راستے کے لیے — کوئی بھی راستہ — گھنٹے کے حساب سے۔ جتنی زیادہ ٹرپیں ریکارڈ ہوں گی، یہ تصویر اتنی ہی مکمل ہوگی۔',
           jamEmpty: 'ابھی تک کوئی ٹرپ ریکارڈ نہیں ہوئی۔ جیسے ہی ٹرپیں شامل ہوں گی (نیچے Trip Log میں ہاتھ سے، یا GPS آٹو ریکارڈ سے)، تمام راستوں کے جام ریکارڈ یہاں خود بخود بن جائیں گے۔',
           jamLink: 'تمام راستوں کے جام ریکارڈ دیکھیں ←',
@@ -2491,6 +2584,18 @@
           delNextIs: "Susunod: {name}",
           delAllDone: "Tapos na lahat ng delivery 🎉",
           delPlanTitle: "Order ngayon:",
+          liveTitle: "🔴 Live location",
+          liveHint: "Kapag binuksan ang Live, gagawa ng link — sinumang padalhan mo ay makikita sa mapa kung nasaan ka at kung gumagalaw ka. Kapag pinatay mo, mamamatay ang link.",
+          liveTurnOn: "🔴 Buksan ang Live",
+          liveTurnOff: "⏹ Patayin ang Live",
+          liveOnState: "Bukas ang Live — kapag gumalaw ka, gagalaw din ang lugar mo sa link.",
+          liveOffState: "Patay ang Live — walang makakakita ng lugar mo.",
+          liveWaText: "Tingnan ang live location ko — kung nasaan ako ngayon: {link}",
+          liveWriteFail: "⚠️ Hindi maipadala ang lugar mo sa server — kusa itong mapapadala pagbalik ng internet.",
+          liveNoPos: "Hindi pa makuha ang lugar mo — buksan ang GPS, maghintay sandali, saka pindutin ulit.",
+          delCustLink: "🔗 Ipadala ang customer link",
+          delCustText: "Paparating na ang delivery mo — tingnan nang live kung nasaan ang driver: {link}",
+          liveNoServer: "⚠️ Hindi nagawa ang mga customer link sa server — kailangan nito ng internet. Tuloy pa rin ang delivery; ang live link lang ang hindi mapapadala.",
           jamIntro: 'Hindi ito hula — ito ang tunay mong record. Binuo mula sa bawat trip na na-record mo (idinagdag nang mano-mano o na-record ng GPS), para sa bawat kalsada — anumang kalsada — oras-oras. Habang dumarami ang na-record na trip, mas lalong nabubuo ang larawang ito.',
           jamEmpty: 'Wala pang na-record na trip. Kapag may nadagdag na trip (mano-mano sa Trip Log sa ibaba, o sa GPS auto record), kusang mabubuo dito ang mga record ng trapik para sa lahat ng kalsada.',
           jamLink: 'Tingnan ang mga record ng trapik ng lahat ng kalsada →',
@@ -2712,6 +2817,18 @@
           delNextIs: "下一站：{name}",
           delAllDone: "全部配送完成 🎉",
           delPlanTitle: "今日顺序：",
+          liveTitle: "🔴 实时位置",
+          liveHint: "打开实时位置后会生成一个链接——收到链接的人可以在地图上看到你在哪里、是否在移动。关闭后链接立即失效。",
+          liveTurnOn: "🔴 打开实时位置",
+          liveTurnOff: "⏹ 关闭实时位置",
+          liveOnState: "实时位置已打开——你移动时，链接上的位置也会跟着变。",
+          liveOffState: "实时位置已关闭——没有人能看到你的位置。",
+          liveWaText: "看我的实时位置——我现在在哪里：{link}",
+          liveWriteFail: "⚠️ 位置没能发到服务器——网络恢复后会自动发送。",
+          liveNoPos: "还没获取到你的位置——请打开 GPS，稍等一下再点一次。",
+          delCustLink: "🔗 发送客户链接",
+          delCustText: "您的快递正在路上——实时查看司机在哪里：{link}",
+          liveNoServer: "⚠️ 服务器上没能生成客户链接——这需要网络。配送本身照常进行，只是实时链接发不出去。",
           jamIntro: '这不是预测——这是你的真实记录。由你记录的每一次行程（手动添加或 GPS 记录）汇总而成，涵盖每条道路——任何道路——按小时统计。记录的行程越多，这幅图就越完整。',
           jamEmpty: '目前还没有行程记录。一旦添加行程（在下方行程日志中手动添加，或通过 GPS 自动记录），所有道路的拥堵记录就会自动在这里生成。',
           jamLink: '查看所有道路的拥堵记录 →',
@@ -2804,6 +2921,7 @@
           renderSavedPinsList();
           if(typeof renderDelivery === 'function') renderDelivery();
           if(typeof refreshSharePanel === 'function') refreshSharePanel();
+          if(typeof renderLiveCard === 'function') renderLiveCard();
           if(typeof refreshAgent === 'function') refreshAgent();
           renderUserPosts();
           if(newsLoaded) loadNews();
@@ -3252,6 +3370,7 @@
         }
         function onNavPosition(pos){
           if(!navLive) return;
+          if(typeof liveFeedFix === 'function') liveFeedFix(pos);
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           if(leafletMap){
             if(!navMarker){
@@ -3521,6 +3640,7 @@
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           liveLocPos = me;
           hideLiveLocNote();
+          if(typeof liveFeedFix === 'function') liveFeedFix(pos);
           if(navLive) return; /* live navigation's own follow wins */
           if(!leafletMap || typeof L === 'undefined') return;
           if(!liveLocMarker){
@@ -3664,10 +3784,11 @@
           if(keep.length === delRun.orderIds.length) return;
           delRun.orderIds = keep.map(function(i){ return delRun.orderIds[i]; });
           delRun.legs = keep.map(function(i){ return delRun.legs[i]; });
-          if(!delRun.orderIds.length){ delRun = null; clearDelRoute(); return; }
+          if(!delRun.orderIds.length){ delRun = null; clearDelRoute(); if(typeof liveEndRunNodes === 'function') liveEndRunNodes(); return; }
           var ni = delRun.orderIds.indexOf(curId);
           delRun.idx = (ni === -1) ? Math.min(delRun.idx, delRun.orderIds.length - 1) : ni;
           drawDelRoute();
+          if(typeof livePruneTokens === 'function') livePruneTokens();
         }
         function renderDelPlan(){
           var box = document.getElementById('delPlanBox');
@@ -3694,6 +3815,15 @@
               : fmt(T('delLeg'), { d: fmtDist(leg.distance), m: Math.max(1, Math.round(leg.duration / 60)) });
             left.appendChild(tt); left.appendChild(document.createElement('br')); left.appendChild(ts);
             row.appendChild(left);
+            if(typeof delLiveTokens !== 'undefined' && delLiveTokens && delLiveTokens[id]){
+              var cb = document.createElement('a');
+              cb.className = 'link-btn cust-link-btn';
+              cb.target = '_blank'; cb.rel = 'noopener';
+              cb.textContent = T('delCustLink');
+              cb.href = 'https://wa.me/?text=' + encodeURIComponent(fmt(T('delCustText'), { link: VIEWER_BASE + delLiveTokens[id] }));
+              cb.addEventListener('click', function(e){ e.stopPropagation(); });
+              row.appendChild(cb);
+            }
             list.appendChild(row);
           });
           if(runBox){
@@ -3771,6 +3901,7 @@
             recordedForId: null
           };
           setDelMsg('');
+          if(typeof liveStartRunNodes === 'function') liveStartRunNodes(start);
           drawDelRoute();
           renderDelivery();
         }
@@ -3838,6 +3969,7 @@
           var curId = delRun.orderIds[delRun.idx];
           var donePinRef = pinById(curId);
           recordDeliveryLeg(donePinRef);
+          if(typeof liveCompleteStop === 'function') liveCompleteStop(curId);
           if(navLive || navDest){ closeRoute(); }
           delStopIds = delStopIds.filter(function(id){ return id !== curId; });
           saveDelStops();
@@ -3849,6 +3981,7 @@
           if(!delRun.orderIds.length){
             clearDelRoute();
             delRun = null;
+            if(typeof liveEndRunNodes === 'function') liveEndRunNodes();
             setDelMsg(T('delAllDone'));
             speakOutText(T('delAllDone'));
             renderDelivery();
@@ -3906,10 +4039,12 @@
           if(!cur) return;
           if(Math.abs(navDest.lat - cur.lat) > 1e-7 || Math.abs(navDest.lng - cur.lng) > 1e-7) return;
           recordDeliveryLeg(cur);
+          if(typeof liveCompleteStop === 'function') liveCompleteStop(cur.id);
         }
         function delStopRun(){
           if(navLive || navDest){ closeRoute(); }
           delRun = null;
+          if(typeof liveEndRunNodes === 'function') liveEndRunNodes();
           clearDelRoute();
           setDelMsg('');
           renderDelivery();
@@ -3930,6 +4065,253 @@
           if(xb) xb.addEventListener('click', delStopRun);
         })();
         renderDelivery();
+
+        /* ---------- live location via Firebase (v4.1) ----------
+           A free Firebase Realtime Database is the relay server: the
+           app PUTs his position under /live/<unguessable-token> (the
+           database root is locked; only /live/<id> is readable and
+           writable, and the token IS the key). Anyone holding the
+           viewer link (jahid-5243.github.io/noor-live/?id=<token>)
+           watches that node — nothing else in the database is visible
+           to them, and each customer token carries ONLY that customer's
+           own stop. Two uses:
+           (1) HIS OWN live location: a personal token (persisted as
+               noor_live_id); ON writes his fixes, OFF deletes the node
+               so the link dies.
+           (2) PER-CUSTOMER DELIVERY TRACKING: starting a delivery run
+               creates one token per stop; every throttled fix rewrites
+               all remaining stop nodes with his position and each stop's
+               "ahead" count; completing a stop replaces its node with a
+               done-only payload (his position is GONE from it, so that
+               customer can no longer see him); ending the run deletes
+               whatever nodes remain.
+           Writes are throttled: at most one publish per 5 s, or sooner
+           when he moved more than 25 m. Fixes are fed from whichever
+           GPS watch is alive (map page, live navigation, or this
+           module's own watch). A failed write is NEVER shown as
+           success: his own card shows the honest failure line and the
+           next fix retries; a run that starts offline shows the
+           "links need internet" note once and carries on locally —
+           delivery never blocks on the server. */
+        var FB_BASE = 'https://jahider-noor-live-default-rtdb.firebaseio.com';
+        var VIEWER_BASE = 'https://jahid-5243.github.io/noor-live/?id=';
+        var liveMeOn = false;
+        var liveMeToken = null;
+        try{ liveMeToken = localStorage.getItem('noor_live_id') || null; }catch(e){ liveMeToken = null; }
+        var liveWatchId = null;
+        var liveLastFix = null;   /* {lat,lng,t} — last fix seen */
+        var liveLastWrite = null; /* {lat,lng,t} — last fix published */
+        var liveMeFail = false;
+        var liveDelFailShown = false;
+        var delLiveTokens = {};   /* pinId -> viewer token, active run only */
+        try{
+          var _dlt = JSON.parse(localStorage.getItem('noor_live_run_v1') || '{}');
+          if(_dlt && typeof _dlt === 'object' && !Array.isArray(_dlt)) delLiveTokens = _dlt;
+        }catch(e){ delLiveTokens = {}; }
+        function saveDelLiveTokens(){ try{ localStorage.setItem('noor_live_run_v1', JSON.stringify(delLiveTokens)); }catch(e){} }
+        function liveHasRunTokens(){
+          for(var k in delLiveTokens){ if(Object.prototype.hasOwnProperty.call(delLiveTokens, k)) return true; }
+          return false;
+        }
+        function liveNewToken(){
+          var chars = 'abcdefghijklmnopqrstuvwxyz0123456789', out = '', rnd = [], i;
+          if(window.crypto && typeof window.crypto.getRandomValues === 'function'){
+            var b = new Uint8Array(24); window.crypto.getRandomValues(b);
+            for(i = 0; i < 24; i++) rnd.push(b[i]);
+          } else { for(i = 0; i < 24; i++) rnd.push(Math.floor(Math.random() * 256)); }
+          for(i = 0; i < 24; i++) out += chars[rnd[i] % 36];
+          return out;
+        }
+        function fbPut(token, payload){
+          if(typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+          return fetch(FB_BASE + '/live/' + token + '.json', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          }).then(function(r){ if(!r || !r.ok) throw new Error('fb http ' + (r ? r.status : '?')); return r; });
+        }
+        function fbDelete(token){
+          if(typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+          return fetch(FB_BASE + '/live/' + token + '.json', { method: 'DELETE' })
+            .then(function(r){ if(!r || !r.ok) throw new Error('fb http ' + (r ? r.status : '?')); return r; });
+        }
+        function liveSpeedKmh(pos){
+          if(pos && pos.coords && typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed))
+            return Math.max(0, Math.round(pos.coords.speed * 3.6));
+          if(liveLastFix){
+            var dt = (Date.now() - liveLastFix.t) / 1000;
+            if(dt > 0.5){
+              var d = navDistM({ lat: pos.coords.latitude, lng: pos.coords.longitude }, liveLastFix);
+              return d < 2 ? 0 : Math.round((d / dt) * 3.6);
+            }
+          }
+          return null;
+        }
+        function liveFeedFix(pos){
+          if(!pos || !pos.coords) return;
+          var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          var kmh = liveSpeedKmh(pos);
+          liveLastFix = { lat: me.lat, lng: me.lng, t: Date.now() };
+          if(!liveMeOn && !liveHasRunTokens()) return;
+          var now = Date.now();
+          if(liveLastWrite && (now - liveLastWrite.t) < 5000 && navDistM(me, liveLastWrite) <= 25) return;
+          liveLastWrite = { lat: me.lat, lng: me.lng, t: now };
+          livePublish(me, kmh);
+        }
+        function livePublish(me, kmh){
+          var ts = Date.now();
+          if(liveMeOn && liveMeToken){
+            fbPut(liveMeToken, { kind: 'me', name: 'Jahid', lat: me.lat, lng: me.lng, speedKmh: kmh, ts: ts })
+              .then(function(){ if(liveMeFail){ liveMeFail = false; renderLiveCard(); } })
+              .catch(function(){ if(!liveMeFail){ liveMeFail = true; renderLiveCard(); } });
+          }
+          if(delRun && liveHasRunTokens()){
+            delRun.orderIds.forEach(function(id, i){
+              var tok = delLiveTokens[id]; if(!tok) return;
+              var p = pinById(id); if(!p) return;
+              var leg = delRun.legs[i] || {};
+              fbPut(tok, {
+                kind: 'delivery', driverLat: me.lat, driverLng: me.lng, speedKmh: kmh, ts: ts,
+                stopName: p.name, stopLat: p.lat, stopLng: p.lng, ahead: i,
+                etaMins: (typeof leg.duration === 'number' && leg.duration > 0) ? Math.max(1, Math.round(leg.duration / 60)) : null,
+                lang: curLang, done: false
+              }).catch(function(){});
+            });
+          }
+        }
+        function ensureLiveWatch(){
+          if(liveWatchId != null) return;
+          if(!liveMeOn && !liveHasRunTokens()) return;
+          if(!navigator.geolocation || typeof navigator.geolocation.watchPosition !== 'function') return;
+          try{ liveWatchId = navigator.geolocation.watchPosition(liveFeedFix, function(){}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }); }
+          catch(e){ liveWatchId = null; }
+        }
+        function maybeStopLiveWatch(){
+          if(liveMeOn || liveHasRunTokens()) return;
+          if(liveWatchId != null && navigator.geolocation){ try{ navigator.geolocation.clearWatch(liveWatchId); }catch(e){} }
+          liveWatchId = null;
+        }
+
+        /* ----- feature 1: his own live location ----- */
+        function renderLiveCard(){
+          var btn = document.getElementById('liveToggleBtn'); if(!btn) return;
+          btn.textContent = liveMeOn ? T('liveTurnOff') : T('liveTurnOn');
+          btn.classList.toggle('live-on-btn', !!liveMeOn);
+          var st = document.getElementById('liveStateLine');
+          if(st) st.textContent = liveMeOn ? T('liveOnState') : T('liveOffState');
+          var panel = document.getElementById('livePanel');
+          if(panel) panel.style.display = liveMeOn ? 'block' : 'none';
+          if(liveMeOn && liveMeToken){
+            var link = VIEWER_BASE + liveMeToken;
+            var lt = document.getElementById('liveLinkText'); if(lt) lt.value = link;
+            var wa = document.getElementById('liveWaBtn');
+            if(wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(fmt(T('liveWaText'), { link: link }));
+          }
+          var m = document.getElementById('liveMsg');
+          if(m) m.textContent = (liveMeOn && liveMeFail) ? T('liveWriteFail') : '';
+        }
+        function liveToggle(){
+          if(liveMeOn){
+            liveMeOn = false; liveMeFail = false;
+            if(liveMeToken) fbDelete(liveMeToken).catch(function(){});
+            maybeStopLiveWatch();
+            renderLiveCard();
+            return;
+          }
+          if(!liveMeToken){
+            liveMeToken = liveNewToken();
+            try{ localStorage.setItem('noor_live_id', liveMeToken); }catch(e){}
+          }
+          liveMeOn = true; liveMeFail = false;
+          renderLiveCard();
+          ensureLiveWatch();
+          var p = (navLive && navLastFix) ? navLastFix : liveLocPos;
+          if(p){ liveLastWrite = null; liveFeedFix({ coords: { latitude: p.lat, longitude: p.lng, speed: null } }); }
+          else if(navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function'){
+            try{
+              navigator.geolocation.getCurrentPosition(function(pos){ liveFeedFix(pos); },
+                function(){ var m = document.getElementById('liveMsg'); if(m) m.textContent = T('liveNoPos'); },
+                { timeout: 10000, maximumAge: 60000 });
+            }catch(e){}
+          }
+        }
+        function fallbackCopyLive(done){
+          var lt = document.getElementById('liveLinkText'); if(!lt) return;
+          try{ lt.focus(); lt.select(); if(document.execCommand('copy')) done(); }catch(e){}
+        }
+        (function(){
+          var b = document.getElementById('liveToggleBtn');
+          if(b) b.addEventListener('click', liveToggle);
+          var c = document.getElementById('liveCopyBtn');
+          if(c) c.addEventListener('click', function(){
+            if(!liveMeToken) return;
+            var link = VIEWER_BASE + liveMeToken;
+            var done = function(){ var m = document.getElementById('liveMsg'); if(m) m.textContent = T('shareCopied'); };
+            if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+              try{ navigator.clipboard.writeText(link).then(done, function(){ fallbackCopyLive(done); }); }
+              catch(e){ fallbackCopyLive(done); }
+            } else fallbackCopyLive(done);
+          });
+        })();
+        renderLiveCard();
+
+        /* ----- feature 2: per-customer delivery tracking ----- */
+        function liveDelNote(show){
+          var m = document.getElementById('liveDelMsg'); if(!m) return;
+          if(show){ m.textContent = T('liveNoServer'); m.style.display = 'block'; }
+          else { m.textContent = ''; m.style.display = 'none'; }
+        }
+        function liveStartRunNodes(startPos){
+          delLiveTokens = {}; saveDelLiveTokens();
+          liveDelFailShown = false; liveDelNote(false);
+          if(!delRun || !delRun.orderIds.length) return;
+          var anyFail = false, jobs = [];
+          delRun.orderIds.forEach(function(id, i){
+            var p = pinById(id); if(!p) return;
+            var tok = liveNewToken();
+            delLiveTokens[id] = tok;
+            var leg = delRun.legs[i] || {};
+            jobs.push(fbPut(tok, {
+              kind: 'delivery', driverLat: startPos.lat, driverLng: startPos.lng, speedKmh: null, ts: Date.now(),
+              stopName: p.name, stopLat: p.lat, stopLng: p.lng, ahead: i,
+              etaMins: (typeof leg.duration === 'number' && leg.duration > 0) ? Math.max(1, Math.round(leg.duration / 60)) : null,
+              lang: curLang, done: false
+            }).then(function(){}, function(){ anyFail = true; }));
+          });
+          saveDelLiveTokens();
+          ensureLiveWatch();
+          if(jobs.length){
+            Promise.all(jobs).then(function(){
+              if(anyFail && !liveDelFailShown){ liveDelFailShown = true; liveDelNote(true); }
+            });
+          }
+          renderDelivery(); /* plan rows gain their customer-link buttons */
+        }
+        function liveCompleteStop(pinId){
+          var tok = delLiveTokens[pinId]; if(!tok) return;
+          delete delLiveTokens[pinId]; saveDelLiveTokens();
+          var p = pinById(pinId);
+          fbPut(tok, { kind: 'delivery', done: true, stopName: p ? p.name : '', ts: Date.now() }).catch(function(){});
+          maybeStopLiveWatch();
+        }
+        function liveEndRunNodes(){
+          var toks = delLiveTokens;
+          delLiveTokens = {}; saveDelLiveTokens();
+          for(var id in toks){
+            if(Object.prototype.hasOwnProperty.call(toks, id)) fbDelete(toks[id]).catch(function(){});
+          }
+          maybeStopLiveWatch();
+        }
+        function livePruneTokens(){
+          if(!delRun){ liveEndRunNodes(); return; }
+          var changed = false;
+          for(var id in delLiveTokens){
+            if(Object.prototype.hasOwnProperty.call(delLiveTokens, id) && delRun.orderIds.indexOf(Number(id)) === -1){
+              fbDelete(delLiveTokens[id]).catch(function(){});
+              delete delLiveTokens[id]; changed = true;
+            }
+          }
+          if(changed) saveDelLiveTokens();
+          maybeStopLiveWatch();
+        }
 
         function initMap(){
           if(mapInited) return;
