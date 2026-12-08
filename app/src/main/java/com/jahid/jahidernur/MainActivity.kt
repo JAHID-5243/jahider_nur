@@ -14,6 +14,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.view.View
 import android.webkit.GeolocationPermissions
@@ -37,6 +40,11 @@ import org.json.JSONObject
  *
  * It also exposes a small native bridge to the page as `NoorNative`:
  *  - speak(text, lang)   -> the phone's own TextToSpeech engine
+ *  - stopSpeak()         -> stop the TTS engine mid-utterance (v4.3)
+ *  - startVoiceInput(tag)-> one spoken question via SpeechRecognizer
+ *                           (v4.3); the result is pushed to the page as
+ *                           window.NoorOnVoiceText(text), failures as
+ *                           window.NoorOnVoiceError(code)
  *  - startAutoRecord()   -> start the GPS trip-recording foreground service
  *  - stopAutoRecord()    -> stop it
  *  - isAutoRecording()   -> whether it is currently running
@@ -74,6 +82,14 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private val pendingSpeech = mutableListOf<Pair<String, String>>()
+
+    // Voice input state (v4.3). Only ONE listening session at a time;
+    // the recognizer is created per session and destroyed afterwards.
+    // pendingVoiceLang remembers the requested language while the
+    // RECORD_AUDIO permission dialog is on screen.
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var voiceListening = false
+    private var pendingVoiceLang: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -242,6 +258,25 @@ class MainActivity : Activity() {
             mainHandler.post { speakQueued(text, lang) }
         }
 
+        /** v4.3: stop speaking right now (the news read-aloud stop). */
+        @JavascriptInterface
+        fun stopSpeak() {
+            mainHandler.post { stopSpeaking() }
+        }
+
+        /**
+         * v4.3: listen for ONE spoken question. langTag is a BCP-47 tag
+         * chosen by the page from its current language (bn-BD, en-US,
+         * ar-AE, hi-IN, ml-IN, ur-PK, fil-PH, zh-CN). The heard text is
+         * pushed back as window.NoorOnVoiceText(text); any failure as
+         * window.NoorOnVoiceError(code) — the page never fakes a
+         * question that was not actually heard.
+         */
+        @JavascriptInterface
+        fun startVoiceInput(langTag: String) {
+            mainHandler.post { beginVoiceInput(langTag) }
+        }
+
         @JavascriptInterface
         fun startAutoRecord() {
             mainHandler.post { requestAutoRecord() }
@@ -328,6 +363,16 @@ class MainActivity : Activity() {
         )
     }
 
+    /** v4.3: stop the current utterance and drop anything queued. */
+    private fun stopSpeaking() {
+        synchronized(pendingSpeech) { pendingSpeech.clear() }
+        try {
+            tts?.stop()
+        } catch (e: Exception) {
+            // Engine already gone — nothing to stop.
+        }
+    }
+
     /**
      * Map a page language code ("bn", "en", "ar", "hi", "ml", "ur", "tl",
      * "zh", or a full locale like "bn-BD" / "en_US") to a Locale the TTS
@@ -350,6 +395,123 @@ class MainActivity : Activity() {
             }
         }
         return Locale.US
+    }
+
+    // ------------------------------------------------------------------
+    // Voice input (v4.3): one spoken question via SpeechRecognizer
+    // ------------------------------------------------------------------
+
+    /**
+     * Entry point (main thread). Single-session guard first; then the
+     * RECORD_AUDIO permission — if it is missing, ask for it and
+     * remember the language; the permission result restarts the
+     * session (or reports "no_permission" to the page).
+     */
+    private fun beginVoiceInput(langTag: String) {
+        if (voiceListening) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingVoiceLang = langTag
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_VOICE)
+            return
+        }
+        startListening(langTag)
+    }
+
+    private fun startListening(langTag: String) {
+        if (voiceListening) return
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            pushVoiceError("unavailable")
+            return
+        }
+        destroyRecognizer()
+        val rec = SpeechRecognizer.createSpeechRecognizer(this)
+        speechRecognizer = rec
+        rec.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+
+            override fun onResults(results: Bundle?) {
+                val text = results
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()
+                    ?.trim()
+                    .orEmpty()
+                endVoiceSession()
+                if (text.isNotEmpty()) pushVoiceText(text) else pushVoiceError("no_match")
+            }
+
+            override fun onError(error: Int) {
+                endVoiceSession()
+                pushVoiceError(
+                    when (error) {
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "no_permission"
+                        SpeechRecognizer.ERROR_NO_MATCH,
+                        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no_match"
+                        else -> "error_$error"
+                    }
+                )
+            }
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, langTag)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+        }
+        voiceListening = true
+        try {
+            rec.startListening(intent)
+        } catch (e: Exception) {
+            endVoiceSession()
+            pushVoiceError("unavailable")
+        }
+    }
+
+    /** End the current session (if any) and destroy its recognizer. */
+    private fun endVoiceSession() {
+        voiceListening = false
+        destroyRecognizer()
+    }
+
+    private fun destroyRecognizer() {
+        try {
+            speechRecognizer?.destroy()
+        } catch (e: Exception) {
+            // Already gone — destroying twice must never crash.
+        }
+        speechRecognizer = null
+    }
+
+    private fun pushVoiceText(text: String) {
+        if (!::webView.isInitialized) return
+        val js = "if (window.NoorOnVoiceText) { window.NoorOnVoiceText(" +
+            JSONObject.quote(text) + "); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    private fun pushVoiceError(code: String) {
+        if (!::webView.isInitialized) return
+        val js = "if (window.NoorOnVoiceError) { window.NoorOnVoiceError(" +
+            JSONObject.quote(code) + "); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -672,6 +834,19 @@ class MainActivity : Activity() {
                 // Denied: recording simply stays off.
                 prefs.edit().putBoolean(KEY_AUTO_RECORD, false).apply()
             }
+        } else if (requestCode == REQ_VOICE) {
+            // v4.3: the page asked for one spoken question. Granted ->
+            // start listening with the remembered language; denied ->
+            // tell the page honestly (it shows the permission line).
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            val lang = pendingVoiceLang ?: "en-US"
+            pendingVoiceLang = null
+            if (granted) {
+                mainHandler.post { startListening(lang) }
+            } else {
+                pushVoiceError("no_permission")
+            }
         } else if (requestCode == REQ_NOTIFICATIONS) {
             // Granted or denied, the alert chain is already armed. If the
             // permission was denied, HourlyAlerts.postAlert simply stays
@@ -687,6 +862,7 @@ class MainActivity : Activity() {
         if (activeActivity?.get() === this) {
             activeActivity = null
         }
+        endVoiceSession()
         try {
             tts?.stop()
             tts?.shutdown()
@@ -708,6 +884,7 @@ class MainActivity : Activity() {
         const val KEY_OFF_DAY = "routine_off_day"
         private const val REQ_AUTO_RECORD = 1002
         private const val REQ_NOTIFICATIONS = 1003
+        private const val REQ_VOICE = 1004
 
         private var activeActivity: WeakReference<MainActivity>? = null
 
