@@ -37,6 +37,12 @@ import java.util.concurrent.Executors
  *    (jahid-5243.github.io/noor-live) already reads — the same fields
  *    the page's own JS writes produced in v4.1:
  *      "me"   -> {kind:"me", name, lat, lng, speedKmh, ts}
+ *                plus, ONLY while a delivery run is active (v4.7),
+ *                the target's optional delivery fields passed
+ *                through untouched: nextName, nextLat, nextLng,
+ *                remaining, etaMin — so the personal link shows the
+ *                same delivery picture as a customer link. Absent
+ *                in the target → absent in the node.
  *      "stop" -> {kind:"delivery", driverLat, driverLng, speedKmh, ts,
  *                 stopName, stopLat, stopLng, ahead, etaMins, lang,
  *                 done:false}
@@ -201,6 +207,26 @@ object LiveShare {
             node.put("lng", lng)
             node.put("speedKmh", speedVal)
             node.put("ts", ts)
+            // v4.7: pass the target's optional delivery fields
+            // through (present only while a run is active); a field
+            // absent or null in the target stays absent in the node,
+            // so a plain "me" node is byte-for-byte the v4.6 shape.
+            if (t.has("nextName") && !t.isNull("nextName")) {
+                val nn = t.optString("nextName")
+                if (nn.isNotEmpty()) node.put("nextName", nn)
+            }
+            if (t.has("nextLat") && !t.isNull("nextLat")) {
+                node.put("nextLat", t.optDouble("nextLat"))
+            }
+            if (t.has("nextLng") && !t.isNull("nextLng")) {
+                node.put("nextLng", t.optDouble("nextLng"))
+            }
+            if (t.has("remaining") && !t.isNull("remaining")) {
+                node.put("remaining", t.optInt("remaining"))
+            }
+            if (t.has("etaMin") && !t.isNull("etaMin")) {
+                node.put("etaMin", t.optInt("etaMin"))
+            }
         }
         return node
     }
