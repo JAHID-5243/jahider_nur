@@ -51,6 +51,14 @@ import org.json.JSONObject
  *                           (v4.5); the text is pushed to the page as
  *                           window.NoorOnArticleText(text), failures as
  *                           window.NoorOnArticleError()
+ *  - setLiveTargets(json)-> the active live-location targets (v4.6);
+ *                           the GPS foreground service then writes
+ *                           those Firebase nodes ITSELF, so customer
+ *                           tracking keeps moving with the app
+ *                           backgrounded and the screen off — page JS
+ *                           writes died in that state (see LiveShare)
+ *  - clearLiveTarget(id) -> drop one live target (delivery done /
+ *                           personal session off) (v4.6)
  *  - startAutoRecord()   -> start the GPS trip-recording foreground service
  *  - stopAutoRecord()    -> stop it
  *  - isAutoRecording()   -> whether it is currently running
@@ -194,6 +202,7 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
 
         restoreAutoRecord()
+        restoreLiveShare()
 
         // v3.8: keep the auto-record watchdog chain armed while the user
         // wants recording on, so a service killed by the phone's battery
@@ -294,6 +303,27 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun fetchArticle(url: String) {
             Thread { fetchArticleInBackground(url) }.start()
+        }
+
+        /**
+         * v4.6: hand the foreground service the live-location targets
+         * ([{id, kind:"me"|"stop", name, stopLat, stopLng, ahead,
+         * etaMin, lang}]). From here the SERVICE writes the Firebase
+         * nodes from its own GPS fixes — no page JS involved, so the
+         * writes survive the app being backgrounded with the screen
+         * off. An empty array clears all targets. Bridge methods run
+         * on a background thread, which is where the (tiny) JSON parse
+         * and the service start belong anyway.
+         */
+        @JavascriptInterface
+        fun setLiveTargets(jsonArrayString: String) {
+            LiveShare.setTargets(this@MainActivity, jsonArrayString)
+        }
+
+        /** v4.6: drop ONE live target (delivery done / session off). */
+        @JavascriptInterface
+        fun clearLiveTarget(id: String) {
+            LiveShare.clearTarget(this@MainActivity, id)
         }
 
         @JavascriptInterface
@@ -752,6 +782,27 @@ class MainActivity : Activity() {
             startActivity(intent)
         } catch (e: Exception) {
             // Some OEM builds block the system dialog; recording still works.
+        }
+    }
+
+    /**
+     * v4.6: on app start, if live targets were left active (personal
+     * live on, or a delivery run in progress) but the service is not
+     * running — e.g. the phone killed it — start it again, so customer
+     * tracking resumes instead of silently staying frozen. Needs the
+     * location permission; without it there is nothing legal to start.
+     */
+    private fun restoreLiveShare() {
+        if (!LiveShare.hasTargets(this)) return
+        if (TripRecordService.isRunning()) return
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                TripRecordService.start(this)
+            } catch (e: Exception) {
+                // Start refused: the next setLiveTargets retries.
+            }
         }
     }
 
