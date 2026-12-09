@@ -31,6 +31,14 @@ import java.util.Locale
  *
  * No external geocoding is used: the from/to areas are simply the rounded
  * start/end coordinates labelled "GPS".
+ *
+ * v4.6: this service ALSO owns live-location sharing. While the page has
+ * handed over live targets (see [LiveShare]), a second, faster location
+ * listener feeds [maybeWriteLive], which writes each target's Firebase
+ * node natively — so customer tracking keeps moving with the app
+ * backgrounded and the screen off, where the old page-JS writes died.
+ * The service stays alive while EITHER auto-record is wanted OR at
+ * least one live target exists.
  */
 class TripRecordService : Service(), LocationListener {
 
@@ -47,20 +55,48 @@ class TripRecordService : Service(), LocationListener {
     private var stationarySinceMs = 0L
     private var stationaryStartLoc: Location? = null
 
+    // Live-sharing state (v4.6): a dedicated faster listener plus the
+    // cadence bookkeeping for the native Firebase writes.
+    private var liveListenerRegistered = false
+    private var lastLiveFix: Location? = null
+    private var lastLiveWriteMs = 0L
+    private var lastLiveWriteLoc: Location? = null
+
+    private val liveLocationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            onLiveFix(location)
+        }
+
+        override fun onProviderEnabled(provider: String) {
+            // Nothing special: fixes resume on their own.
+        }
+
+        override fun onProviderDisabled(provider: String) {
+            // Nothing special: the other provider may still deliver fixes.
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         running = true
         startForegroundWithNotification()
         startListening()
+        syncLiveListener()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // If the user turned auto-record off in the meantime, do not linger.
+        // Stay alive while EITHER job needs the service: auto-record
+        // (the user's saved choice) or live sharing (≥1 target). Only
+        // when neither is wanted should the service linger no longer.
         val prefs = getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(MainActivity.KEY_AUTO_RECORD, false)) {
+        val autoWanted = prefs.getBoolean(MainActivity.KEY_AUTO_RECORD, false)
+        if (!autoWanted && !LiveShare.hasTargets(this)) {
             stopSelf()
             return START_NOT_STICKY
         }
+        // setLiveTargets starts this service when the first target
+        // appears; a (re)start is our cue to re-check the listener.
+        syncLiveListener()
         return START_STICKY
     }
 
@@ -70,6 +106,12 @@ class TripRecordService : Service(), LocationListener {
         } catch (e: Exception) {
             // ignore
         }
+        try {
+            locationManager?.removeUpdates(liveLocationListener)
+        } catch (e: Exception) {
+            // ignore
+        }
+        liveListenerRegistered = false
         locationManager = null
         running = false
         super.onDestroy()
@@ -122,9 +164,19 @@ class TripRecordService : Service(), LocationListener {
                 Notification.Builder(this)
             }
 
+        // v4.6: the notification names the job the service is actually
+        // doing — live sharing when that is the only reason it runs.
+        val autoWanted = getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(MainActivity.KEY_AUTO_RECORD, false)
+        val noteText = when {
+            autoWanted -> "GPS auto trip recording is on"
+            LiveShare.hasTargets(this) -> "Live location sharing is on"
+            else -> "GPS auto trip recording is on"
+        }
+
         val notification: Notification = builder
             .setContentTitle("Jahider Noor")
-            .setContentText("GPS auto trip recording is on")
+            .setContentText(noteText)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentIntent(openIntent)
             .setOngoing(true)
@@ -212,6 +264,108 @@ class TripRecordService : Service(), LocationListener {
         }
 
         lastLocation = location
+
+        // v4.6: the trip-recording fixes double as live-share fixes —
+        // and each one re-checks whether the live listener should be
+        // registered (targets can appear/disappear while we run).
+        syncLiveListener()
+        val kmh: Int? = when {
+            location.hasSpeed() -> Math.round(location.speed * 3.6f)
+            prev != null -> Math.round(speed * 3.6f)
+            else -> null
+        }
+        maybeWriteLive(location, kmh)
+    }
+
+    // ------------------------------------------------------------------
+    // Live sharing (v4.6): native Firebase writes from THIS service
+    // ------------------------------------------------------------------
+
+    /**
+     * Register the faster live listener while at least one live target
+     * exists; unregister it when the last target goes away (auto-record
+     * keeps its own slower listener either way). Cheap to call often:
+     * it only touches the LocationManager on an actual change.
+     */
+    private fun syncLiveListener() {
+        val want = LiveShare.hasTargets(this)
+        if (want == liveListenerRegistered) return
+        val lm = locationManager ?: return
+        if (want) {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+            try {
+                lm.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER,
+                    LIVE_MIN_TIME_MS,
+                    LIVE_MIN_DISTANCE_M,
+                    liveLocationListener
+                )
+            } catch (e: Exception) {
+                // GPS provider may be unavailable; network below may work.
+            }
+            try {
+                lm.requestLocationUpdates(
+                    LocationManager.NETWORK_PROVIDER,
+                    LIVE_MIN_TIME_MS,
+                    LIVE_MIN_DISTANCE_M,
+                    liveLocationListener
+                )
+            } catch (e: Exception) {
+                // ignore
+            }
+            liveListenerRegistered = true
+        } else {
+            try {
+                lm.removeUpdates(liveLocationListener)
+            } catch (e: Exception) {
+                // ignore
+            }
+            liveListenerRegistered = false
+            lastLiveFix = null
+            lastLiveWriteLoc = null
+            lastLiveWriteMs = 0L
+        }
+    }
+
+    /** One fix from the dedicated live listener. */
+    private fun onLiveFix(location: Location) {
+        val prev = lastLiveFix
+        val kmh: Int? = when {
+            location.hasSpeed() -> Math.round(location.speed * 3.6f)
+            prev != null -> {
+                val dtSec = (fixTime(location) - fixTime(prev)) / 1000f
+                if (dtSec > 0f) Math.round(prev.distanceTo(location) / dtSec * 3.6f) else null
+            }
+            else -> null
+        }
+        lastLiveFix = location
+        maybeWriteLive(location, kmh)
+    }
+
+    /**
+     * The write cadence: publish at most once every ~8 s, or sooner
+     * when the driver moved ≥20 m since the last write — frequent
+     * enough for a customer to watch the dot move, gentle enough for
+     * the free database and the phone's battery. No targets = no
+     * writes, ever. The HTTP itself runs inside [LiveShare.writeAll]
+     * on its own executor; nothing here touches the WebView, so the
+     * writes happen with the screen off and the page destroyed.
+     */
+    private fun maybeWriteLive(location: Location, speedKmh: Int?) {
+        if (!LiveShare.hasTargets(this)) return
+        val now = System.currentTimeMillis()
+        val lastLoc = lastLiveWriteLoc
+        val due = lastLoc == null ||
+            now - lastLiveWriteMs >= LIVE_WRITE_MIN_INTERVAL_MS ||
+            lastLoc.distanceTo(location) >= LIVE_WRITE_MIN_MOVE_M
+        if (!due) return
+        lastLiveWriteMs = now
+        lastLiveWriteLoc = Location(location)
+        LiveShare.writeAll(this, location.latitude, location.longitude, speedKmh)
     }
 
     override fun onProviderEnabled(provider: String) {
@@ -290,6 +444,14 @@ class TripRecordService : Service(), LocationListener {
         private const val MIN_TRIP_MS = 300_000L         // keep trips >= 5 min
         private const val MIN_TRIP_DISTANCE_M = 1000f    // and >= 1 km
         private const val MAX_SEGMENT_M = 3000f          // ignore GPS jumps
+
+        // Live sharing (v4.6): the dedicated listener asks for a fix
+        // every ~5 s / 10 m; writes are then throttled to ≥8 s apart
+        // or ≥20 m moved, whichever comes first.
+        private const val LIVE_MIN_TIME_MS = 5_000L
+        private const val LIVE_MIN_DISTANCE_M = 10f
+        private const val LIVE_WRITE_MIN_INTERVAL_MS = 8_000L
+        private const val LIVE_WRITE_MIN_MOVE_M = 20f
 
         @Volatile
         var running: Boolean = false
