@@ -427,6 +427,7 @@
       .place-row.map-selected{border-color:var(--teal);background:var(--teal-soft);}
       .pin-wrap{background:none;border:none;}
       .pin{width:30px;height:30px;border-radius:50%;background:#e4572e;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:.95rem;}
+      .car-badge{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #9333ea;box-shadow:0 0 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;}
       /* ---------- PLACE SEARCH + LIVE LOCATION + DELIVERY (v4.0) ---------- */
       #placeSearchInput{width:100%;box-sizing:border-box;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font-size:1.05rem;font-family:inherit;background:var(--surface);color:var(--ink);}
       #placeSearchInput:focus{outline:none;border-color:var(--teal);}
@@ -717,6 +718,7 @@
             </div>
             <div id="delRunBox" style="display:none;margin-top:10px;background:var(--teal-soft);border-radius:12px;padding:12px;">
               <div id="delNextText" style="font-weight:700;font-size:1.12rem;"></div>
+              <div id="delAutoNote" style="display:none;margin-top:6px;font-weight:600;color:#0e7c66;"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                 <button type="button" class="btn-amber del-big-btn" id="delNavBtn" data-i18n="delNavigate">🧭 Navigate</button>
                 <button type="button" class="del-big-btn" id="delDoneBtn" data-i18n="delDone" style="background:#0e7c66;color:#fff;">✓ হয়ে গেছে</button>
@@ -1197,6 +1199,8 @@
           delStopRun: "✖ Delivery বন্ধ করো",
           delNextIs: "এরপর: {name}",
           delAllDone: "সব delivery শেষ 🎉",
+          delArrivedAt: "পৌঁছে গেছো — {name}",
+          delAutoNote: "✓ {name} — তুমি পৌঁছাতেই নিজে নিজেই সম্পন্ন হয়েছে",
           delPlanTitle: "আজকের order:",
           liveTitle: "🔴 Live location",
           liveHint: "Live চালু করলে একটা link তৈরি হবে — যাকে পাঠাবে, সে map-এ দেখতে পাবে তুমি এখন কোথায় আছো আর নড়ছো কিনা। বন্ধ করলেই link-টা মরে যাবে।",
@@ -1454,6 +1458,8 @@
           delStopRun: "✖ End delivery",
           delNextIs: "Next: {name}",
           delAllDone: "All deliveries done 🎉",
+          delArrivedAt: "You've arrived — {name}",
+          delAutoNote: "✓ {name} — completed automatically when you arrived",
           delPlanTitle: "Today's order:",
           liveTitle: "🔴 Live location",
           liveHint: "Turn Live on and a link is created — whoever you send it to can see on a map where you are and whether you are moving. Turn it off and the link dies.",
@@ -1711,6 +1717,8 @@
           delStopRun: "✖ إنهاء التوصيل",
           delNextIs: "التالي: {name}",
           delAllDone: "اكتملت كل التوصيلات 🎉",
+          delArrivedAt: "لقد وصلت — {name}",
+          delAutoNote: "✓ {name} — اكتمل تلقائيًا عند وصولك",
           delPlanTitle: "ترتيب اليوم:",
           liveTitle: "🔴 الموقع المباشر",
           liveHint: "شغّل البث المباشر وسيتم إنشاء رابط — من ترسله إليه يستطيع أن يرى على الخريطة أين أنت وهل تتحرك. أوقفه فيموت الرابط.",
@@ -1968,6 +1976,8 @@
           delStopRun: "✖ Delivery बंद करो",
           delNextIs: "इसके बाद: {name}",
           delAllDone: "सारी delivery खत्म 🎉",
+          delArrivedAt: "पहुँच गए — {name}",
+          delAutoNote: "✓ {name} — आपके पहुँचते ही अपने आप पूरा हो गया",
           delPlanTitle: "आज का order:",
           liveTitle: "🔴 Live location",
           liveHint: "Live चालू करते ही एक link बनेगा — जिसे भेजोगे, वह map पर देख पाएगा कि तुम कहाँ हो और चल रहे हो या नहीं। बंद करते ही link खत्म हो जाएगा।",
@@ -2225,6 +2235,8 @@
           delStopRun: "✖ Delivery നിർത്തൂ",
           delNextIs: "അടുത്തത്: {name}",
           delAllDone: "എല്ലാ delivery-യും കഴിഞ്ഞു 🎉",
+          delArrivedAt: "എത്തി — {name}",
+          delAutoNote: "✓ {name} — നിങ്ങൾ എത്തിയപ്പോൾ തന്നെ സ്വയം പൂർത്തിയായി",
           delPlanTitle: "ഇന്നത്തെ order:",
           liveTitle: "🔴 Live location",
           liveHint: "Live ഓൺ ചെയ്താൽ ഒരു link ഉണ്ടാകും — അത് അയയ്ക്കുന്ന ആൾക്ക് map-ൽ നിങ്ങൾ എവിടെയാണെന്നും നീങ്ങുന്നുണ്ടോ എന്നും കാണാം. ഓഫ് ചെയ്താൽ link ഇല്ലാതാകും.",
@@ -2482,6 +2494,8 @@
           delStopRun: "✖ Delivery بند کرو",
           delNextIs: "اس کے بعد: {name}",
           delAllDone: "ساری delivery ختم 🎉",
+          delArrivedAt: "پہنچ گئے — {name}",
+          delAutoNote: "✓ {name} — آپ کے پہنچتے ہی خود بخود مکمل ہو گیا",
           delPlanTitle: "آج کا order:",
           liveTitle: "🔴 Live location",
           liveHint: "Live آن کرتے ہی ایک link بنے گا — جسے بھیجو گے، وہ map پر دیکھ سکے گا کہ تم کہاں ہو اور چل رہے ہو یا نہیں۔ بند کرتے ہی link ختم ہو جائے گا۔",
@@ -2739,6 +2753,8 @@
           delStopRun: "✖ Itigil ang delivery",
           delNextIs: "Susunod: {name}",
           delAllDone: "Tapos na lahat ng delivery 🎉",
+          delArrivedAt: "Dumating ka na — {name}",
+          delAutoNote: "✓ {name} — awtomatikong natapos pagdating mo",
           delPlanTitle: "Order ngayon:",
           liveTitle: "🔴 Live location",
           liveHint: "Kapag binuksan ang Live, gagawa ng link — sinumang padalhan mo ay makikita sa mapa kung nasaan ka at kung gumagalaw ka. Kapag pinatay mo, mamamatay ang link.",
@@ -2996,6 +3012,8 @@
           delStopRun: "✖ 结束配送",
           delNextIs: "下一站：{name}",
           delAllDone: "全部配送完成 🎉",
+          delArrivedAt: "已到达 — {name}",
+          delAutoNote: "✓ {name} — 你到达时已自动完成",
           delPlanTitle: "今日顺序：",
           liveTitle: "🔴 实时位置",
           liveHint: "打开实时位置后会生成一个链接——收到链接的人可以在地图上看到你在哪里、是否在移动。关闭后链接立即失效。",
@@ -3345,6 +3363,27 @@
           renderSavedPinsList();
           if(typeof renderDelivery === 'function') renderDelivery();
         }
+        /* v4.8: marker clutter — while a delivery run is active, a
+           stop that is IN the run shows ONLY its purple number; its
+           blue saved-pin is hidden (the marker object is kept, just
+           taken out of the pins layer) and comes back when the run
+           ends or the stop leaves the run. A completed stop's pin is
+           deleted outright by the run itself, as before. */
+        function refreshPinMarkerVisibility(){
+          if(!savedPinsLayer) return;
+          var inRun = {};
+          if(typeof delRun !== 'undefined' && delRun && delRun.orderIds){
+            delRun.orderIds.forEach(function(id){ inRun[id] = true; });
+          }
+          pinArr.forEach(function(p){
+            var m = savedPinMarkers[p.id];
+            if(!m) return;
+            var has = false;
+            try{ has = savedPinsLayer.hasLayer(m); }catch(e){ has = false; }
+            if(inRun[p.id]){ if(has){ try{ savedPinsLayer.removeLayer(m); }catch(e){} } }
+            else if(!has){ try{ savedPinsLayer.addLayer(m); }catch(e){} }
+          });
+        }
         function renderSavedPinsList(){
           var list = document.getElementById('pinsList');
           var emptyEl = document.getElementById('pinsEmpty');
@@ -3612,20 +3651,22 @@
           }
           if(d <= 40 && navStepIdx < navSteps.length - 1) navStepIdx++;
         }
+        var navIconCar = false;
         function onNavPosition(pos){
           if(!navLive) return;
           if(typeof liveFeedFix === 'function') liveFeedFix(pos);
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           if(leafletMap){
             if(!navMarker){
-              var icon = L.divIcon({
-                className: 'nav-dot-wrap',
-                html: '<div style="width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.5);"></div>',
-                iconSize: [24, 24], iconAnchor: [12, 12]
-              });
-              navMarker = L.marker([me.lat, me.lng], { icon: icon, zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
+              navMarker = L.marker([me.lat, me.lng], { icon: posMarkerIcon(), zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
+              navIconCar = (typeof delRun !== 'undefined' && !!delRun);
             } else {
               navMarker.setLatLng([me.lat, me.lng]);
+              var wantCar = (typeof delRun !== 'undefined' && !!delRun);
+              if(wantCar !== navIconCar){
+                navIconCar = wantCar;
+                try{ navMarker.setIcon(posMarkerIcon()); }catch(e){}
+              }
             }
             var z = 15;
             try{ z = Math.max(leafletMap.getZoom() || 15, 15); }catch(e){}
@@ -3879,6 +3920,21 @@
             iconSize: [24, 24], iconAnchor: [12, 12]
           });
         }
+        /* v4.8: during a delivery run his position marker IS a
+           delivery car, not a dot — the swap happens on the next fix
+           after the run starts/ends, on both position markers (the
+           map-page dot and the live-navigation dot). */
+        function carIcon(){
+          return L.divIcon({
+            className: 'nav-dot-wrap',
+            html: '<div class="car-badge">🚚</div>',
+            iconSize: [36, 36], iconAnchor: [18, 18]
+          });
+        }
+        function posMarkerIcon(){
+          return (typeof delRun !== 'undefined' && delRun) ? carIcon() : blueDotIcon();
+        }
+        var liveLocIconCar = false;
         function onLiveLocFix(pos){
           if(!pos || !pos.coords) return;
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -3888,8 +3944,16 @@
           if(navLive) return; /* live navigation's own follow wins */
           if(!leafletMap || typeof L === 'undefined') return;
           if(!liveLocMarker){
-            liveLocMarker = L.marker([me.lat, me.lng], { icon: blueDotIcon(), zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
-          } else { liveLocMarker.setLatLng([me.lat, me.lng]); }
+            liveLocMarker = L.marker([me.lat, me.lng], { icon: posMarkerIcon(), zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
+            liveLocIconCar = !!delRun;
+          } else {
+            liveLocMarker.setLatLng([me.lat, me.lng]);
+            var wantCar = !!delRun;
+            if(wantCar !== liveLocIconCar){
+              liveLocIconCar = wantCar;
+              try{ liveLocMarker.setIcon(posMarkerIcon()); }catch(e){}
+            }
+          }
           if(!liveLocCentered && !navDest){
             liveLocCentered = true;
             try{ leafletMap.setView([me.lat, me.lng], Math.max(leafletMap.getZoom() || 15, 15)); }catch(e){}
@@ -3998,27 +4062,31 @@
           if(leafletMap){ delNumMarkers.forEach(function(mk){ try{ leafletMap.removeLayer(mk); }catch(e){} }); }
           delNumMarkers = [];
         }
-        function drawDelRoute(){
+        function drawDelRoute(noFit){
           if(!delRun || !leafletMap || typeof L === 'undefined') return;
           clearDelRoute();
           var pts = [];
           if(delRun.geometry && delRun.geometry.length > 1){ pts = delRun.geometry; }
           else if(delRun.startPos){
-            pts = [delRun.startPos].concat(delRun.orderIds.map(function(id){ return pinById(id); }).filter(Boolean));
+            /* v4.8: the straight fallback also starts at the CURRENT
+               position (startPos is moved by every re-plan) and runs
+               only through the stops still ahead. */
+            pts = [delRun.startPos].concat(delRun.orderIds.slice(delRun.idx).map(function(id){ return pinById(id); }).filter(Boolean));
           }
           if(pts.length > 1){
             var latlngs = pts.map(function(p){ return [p.lat, p.lng]; });
             delRouteLine = L.polyline(latlngs, delRun.fallback
               ? { color: '#9333ea', weight: 5, opacity: 0.85, dashArray: '8 8' }
               : { color: '#9333ea', weight: 6, opacity: 0.9 }).addTo(leafletMap);
-            try{ leafletMap.fitBounds(delRouteLine.getBounds().pad(0.12)); }catch(e){}
+            if(!noFit){ try{ leafletMap.fitBounds(delRouteLine.getBounds().pad(0.12)); }catch(e){} }
           }
           delRun.orderIds.forEach(function(id, i){
             var p = pinById(id); if(!p) return;
             var icon = L.divIcon({ className: 'pin-wrap', html: '<div class="pin" style="background:#9333ea;">' + (i + 1) + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] });
-            var mk = L.marker([p.lat, p.lng], { icon: icon, zIndexOffset: 900 }).addTo(leafletMap);
+            var mk = L.marker([p.lat, p.lng], { icon: icon, zIndexOffset: 950 }).addTo(leafletMap);
             delNumMarkers.push(mk);
           });
+          refreshPinMarkerVisibility();
         }
         function pruneDelRun(){
           if(!delRun) return;
@@ -4076,6 +4144,11 @@
             var nt = document.getElementById('delNextText');
             var cur = pinById(delRun.orderIds[delRun.idx]);
             if(nt) nt.textContent = cur ? fmt(T('delNext'), { name: cur.name, i: (delRun.doneCount || 0) + delRun.idx + 1, n: delRun.totalStops }) : '';
+            var an = document.getElementById('delAutoNote');
+            if(an){
+              if(delRun.autoNote){ an.textContent = fmt(T('delAutoNote'), { name: delRun.autoNote }); an.style.display = ''; }
+              else { an.textContent = ''; an.style.display = 'none'; }
+            }
           }
         }
         function renderDelivery(){
@@ -4112,6 +4185,7 @@
           if(startBtn) startBtn.style.display = delRun ? 'none' : '';
           if(addAllBtn) addAllBtn.style.display = delRun ? 'none' : '';
           renderDelPlan();
+          refreshPinMarkerVisibility();
         }
         function nnOrder(start, stops){
           var remaining = stops.slice();
@@ -4143,40 +4217,162 @@
             legStartIdx: -1,
             legFromName: 'Start',
             prevName: '',
-            recordedForId: null
+            recordedForId: null,
+            /* v4.8 live re-planning: where the current order/line was
+               computed from, and when the last re-plan ran. */
+            planAnchor: { lat: start.lat, lng: start.lng },
+            lastReplanTs: Date.now(),
+            autoNote: ''
           };
+          delNearId = null; delNearCount = 0;
           setDelMsg('');
           if(typeof liveStartRunNodes === 'function') liveStartRunNodes(start);
           drawDelRoute();
           renderDelivery();
         }
+        /* v4.8: one planning engine for the first plan AND every live
+           re-plan — OSRM Trip from a given start over a given stop
+           set, nearest-neighbour on straight lines when the service
+           is unreachable (the caller labels that honestly, as before).
+           Resolves with { order, legs, totalDistance, totalDuration,
+           fallback, geometry }; never rejects. */
+        function osrmTripPlan(start, stops){
+          return new Promise(function(resolve){
+            if(typeof fetch !== 'function'){
+              var nn0 = nnOrder(start, stops);
+              resolve({ order: nn0.order, legs: nn0.legs, totalDistance: nn0.totalDistance, totalDuration: nn0.totalDuration, fallback: true, geometry: null });
+              return;
+            }
+            var coords = [start].concat(stops).map(function(p){ return p.lng + ',' + p.lat; }).join(';');
+            var url = 'https://router.project-osrm.org/trip/v1/driving/' + coords +
+              '?source=first&roundtrip=false&geometries=geojson&overview=full&steps=false';
+            fetch(url)
+              .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+              .then(function(j){
+                if(!j || j.code !== 'Ok' || !j.trips || !j.trips.length || !j.waypoints) throw new Error('no trip');
+                var trip = j.trips[0];
+                var order = stops.map(function(p, k){
+                  var wp = j.waypoints[k + 1] || {};
+                  return { pin: p, pos: (typeof wp.waypoint_index === 'number') ? wp.waypoint_index : k + 1 };
+                }).sort(function(a, b){ return a.pos - b.pos; }).map(function(o){ return o.pin; });
+                var legs = (trip.legs || []).map(function(l){ return { distance: l.distance || 0, duration: l.duration || 0 }; });
+                while(legs.length < order.length) legs.push({ distance: 0, duration: 0 });
+                var geom = ((trip.geometry && trip.geometry.coordinates) || []).map(function(c){ return { lat: c[1], lng: c[0] }; });
+                resolve({ order: order, legs: legs, totalDistance: trip.distance || 0, totalDuration: trip.duration || 0, fallback: false, geometry: geom });
+              })
+              .catch(function(){
+                var nn = nnOrder(start, stops);
+                resolve({ order: nn.order, legs: nn.legs, totalDistance: nn.totalDistance, totalDuration: nn.totalDuration, fallback: true, geometry: null });
+              });
+          });
+        }
         function planDeliveryRoute(start, stops){
-          if(typeof fetch !== 'function'){
-            var nn0 = nnOrder(start, stops);
-            applyDelPlan(start, { order: nn0.order, legs: nn0.legs, totalDistance: nn0.totalDistance, totalDuration: nn0.totalDuration, fallback: true, geometry: null });
-            return;
+          osrmTripPlan(start, stops).then(function(plan){ applyDelPlan(start, plan); });
+        }
+        /* ----- v4.8: live re-planning + auto-arrival -----
+           The plan is no longer made once and left behind. While a
+           run is active, every GPS fix flows through delOnFix (fed
+           from liveFeedFix, the one funnel every watcher uses):
+           - MOVEMENT: more than 300 m from the position the current
+             order/line was computed from (and at most once per 45 s)
+             re-plans the REMAINING stops by road from where he IS —
+             the nearest / easiest stop becomes next, the purple line
+             is redrawn from his current position, and the native
+             live targets are re-synced so customer pages follow the
+             new order. Live navigation (▶ Start) suppresses the
+             movement trigger: it recalculates its own route already.
+           - ARRIVAL: two consecutive fixes within 75 m of the NEXT
+             stop complete it through the exact manual-✓ path. Only
+             the next stop can auto-complete — passing near a later
+             stop completes nothing. */
+        var delReplanSeq = 0, delReplanning = false, delReplanQueued = false;
+        var delNearId = null, delNearCount = 0, delFixTsSeen = 0;
+        function delCurrentPos(){
+          if(navLive && navLastFix) return { lat: navLastFix.lat, lng: navLastFix.lng };
+          if(liveLocPos) return { lat: liveLocPos.lat, lng: liveLocPos.lng };
+          if(liveLastFix) return { lat: liveLastFix.lat, lng: liveLastFix.lng };
+          if(delRun && delRun.startPos) return { lat: delRun.startPos.lat, lng: delRun.startPos.lng };
+          return null;
+        }
+        function delRemainingIds(){
+          if(!delRun || !delRun.orderIds) return [];
+          return delRun.orderIds.slice(delRun.idx);
+        }
+        function delReplan(pos){
+          if(!delRun || !pos) return;
+          var ids = delRemainingIds();
+          if(!ids.length) return;
+          var stops = ids.map(pinById).filter(Boolean);
+          if(!stops.length) return;
+          if(delReplanning){ delReplanQueued = true; return; }
+          delReplanning = true;
+          var seq = ++delReplanSeq;
+          var idsKey = ids.join(',');
+          var fromIdx = delRun.idx;
+          delRun.lastReplanTs = Date.now();
+          osrmTripPlan(pos, stops).then(function(plan){
+            delReplanning = false;
+            var fresh = (seq === delReplanSeq && delRun && delRun.idx === fromIdx &&
+              delRemainingIds().join(',') === idsKey);
+            if(!fresh){
+              /* The run moved on while this plan was being made —
+                 if a newer re-plan was requested in the meantime
+                 (e.g. a completion), honour it now from the
+                 freshest position instead of dropping it. */
+              if(delReplanQueued){
+                delReplanQueued = false;
+                var qp = delCurrentPos();
+                if(qp && delRun) delReplan(qp);
+              }
+              return;
+            }
+            var prefixIds = delRun.orderIds.slice(0, delRun.idx);
+            var prefixLegs = delRun.legs.slice(0, delRun.idx);
+            delRun.orderIds = prefixIds.concat(plan.order.map(function(p){ return p.id; }));
+            delRun.legs = prefixLegs.concat(plan.legs);
+            delRun.totalDistance = delRun.legs.reduce(function(s, l){ return s + (l.distance || 0); }, 0);
+            delRun.totalDuration = delRun.legs.reduce(function(s, l){ return s + (l.duration || 0); }, 0);
+            delRun.fallback = plan.fallback;
+            delRun.startPos = { lat: pos.lat, lng: pos.lng };
+            delRun.geometry = plan.geometry;
+            delRun.planAnchor = { lat: pos.lat, lng: pos.lng };
+            delRun.lastReplanTs = Date.now();
+            drawDelRoute(true);
+            renderDelivery();
+            if(typeof liveSyncNativeTargets === 'function') liveSyncNativeTargets();
+            if(delReplanQueued){
+              delReplanQueued = false;
+              var qp = delCurrentPos();
+              if(qp && delRun) delReplan(qp);
+            }
+          });
+        }
+        function delOnFix(pos){
+          if(!pos || !pos.coords) return;
+          /* The same GPS sample can arrive through two watchers at
+             once (map watch + live watch both feed liveFeedFix) —
+             count each sample once. */
+          var ts = (typeof pos.timestamp === 'number') ? pos.timestamp : 0;
+          if(ts){ if(ts === delFixTsSeen) return; delFixTsSeen = ts; }
+          if(!delRun) return;
+          var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          var cur = pinById(delRun.orderIds[delRun.idx]);
+          if(cur){
+            if(navDistM(me, cur) <= 75){
+              if(delNearId === cur.id) delNearCount++;
+              else { delNearId = cur.id; delNearCount = 1; }
+              if(delNearCount >= 2){
+                delNearId = null; delNearCount = 0;
+                delDoneCurrent(true);
+                return; /* the completion path re-plans itself */
+              }
+            } else if(delNearId === cur.id){ delNearId = null; delNearCount = 0; }
           }
-          var coords = [start].concat(stops).map(function(p){ return p.lng + ',' + p.lat; }).join(';');
-          var url = 'https://router.project-osrm.org/trip/v1/driving/' + coords +
-            '?source=first&roundtrip=false&geometries=geojson&overview=full&steps=false';
-          fetch(url)
-            .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
-            .then(function(j){
-              if(!j || j.code !== 'Ok' || !j.trips || !j.trips.length || !j.waypoints) throw new Error('no trip');
-              var trip = j.trips[0];
-              var order = stops.map(function(p, k){
-                var wp = j.waypoints[k + 1] || {};
-                return { pin: p, pos: (typeof wp.waypoint_index === 'number') ? wp.waypoint_index : k + 1 };
-              }).sort(function(a, b){ return a.pos - b.pos; }).map(function(o){ return o.pin; });
-              var legs = (trip.legs || []).map(function(l){ return { distance: l.distance || 0, duration: l.duration || 0 }; });
-              while(legs.length < order.length) legs.push({ distance: 0, duration: 0 });
-              var geom = ((trip.geometry && trip.geometry.coordinates) || []).map(function(c){ return { lat: c[1], lng: c[0] }; });
-              applyDelPlan(start, { order: order, legs: legs, totalDistance: trip.distance || 0, totalDuration: trip.duration || 0, fallback: false, geometry: geom });
-            })
-            .catch(function(){
-              var nn = nnOrder(start, stops);
-              applyDelPlan(start, { order: nn.order, legs: nn.legs, totalDistance: nn.totalDistance, totalDuration: nn.totalDuration, fallback: true, geometry: null });
-            });
+          if(!navLive && delRun.planAnchor){
+            if(navDistM(me, delRun.planAnchor) > 300 && (Date.now() - (delRun.lastReplanTs || 0)) >= 45000){
+              delReplan(me);
+            }
+          }
         }
         function startDelivery(){
           var stops = delStopIds.map(pinById).filter(Boolean);
@@ -4209,8 +4405,11 @@
           var nc = document.getElementById('navCard');
           if(nc){ try{ nc.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }catch(e){} }
         }
-        function delDoneCurrent(){
+        function delDoneCurrent(autoArg){
           if(!delRun) return;
+          /* The ✓ button passes its click event here — only the
+             literal true from the auto-arrival watcher counts. */
+          var isAuto = (autoArg === true);
           var curId = delRun.orderIds[delRun.idx];
           var donePinRef = pinById(curId);
           recordDeliveryLeg(donePinRef);
@@ -4221,14 +4420,22 @@
           delRun.doneCount = (delRun.doneCount || 0) + 1;
           delRun.orderIds.splice(delRun.idx, 1);
           delRun.legs.splice(delRun.idx, 1);
+          delRun.autoNote = isAuto ? (donePinRef ? donePinRef.name : '') : '';
+          delNearId = null; delNearCount = 0;
           deletePin(curId); /* auto-delete: pin, its marker and its saved-list row all go */
           if(!delRun) return;
           if(!delRun.orderIds.length){
             clearDelRoute();
             delRun = null;
             if(typeof liveEndRunNodes === 'function') liveEndRunNodes();
-            setDelMsg(T('delAllDone'));
-            speakOutText(T('delAllDone'));
+            if(isAuto && donePinRef){
+              var arrTxt = fmt(T('delArrivedAt'), { name: donePinRef.name });
+              setDelMsg(arrTxt + ' · ' + T('delAllDone'));
+              speakOutText(arrTxt);
+            } else {
+              setDelMsg(T('delAllDone'));
+              speakOutText(T('delAllDone'));
+            }
             renderDelivery();
             return;
           }
@@ -4238,10 +4445,20 @@
           delRun.legStartTs = Date.now();
           delRun.legStartIdx = delRun.idx;
           delRun.legFromName = delRun.prevName || 'Start';
+          /* v4.8: a completion re-plans what is left from where he
+             IS — until the fresh plan lands, the line is redrawn
+             straight from his current position, not the old start. */
+          var cpos = delCurrentPos();
+          if(cpos){ delRun.geometry = null; delRun.startPos = { lat: cpos.lat, lng: cpos.lng }; }
           drawDelRoute();
           renderDelivery();
-          var nxt = pinById(delRun.orderIds[delRun.idx]);
-          if(nxt) speakOutText(fmt(T('delNextIs'), { name: nxt.name }));
+          if(cpos) delReplan(cpos);
+          if(isAuto){
+            speakOutText(fmt(T('delArrivedAt'), { name: donePinRef ? donePinRef.name : '' }));
+          } else {
+            var nxt = pinById(delRun.orderIds[delRun.idx]);
+            if(nxt) speakOutText(fmt(T('delNextIs'), { name: nxt.name }));
+          }
         }
         /* Automatic delivery trip records: when a delivery leg ends
            (the done button, or live navigation auto-arriving at the
@@ -4290,6 +4507,7 @@
         function delStopRun(){
           if(navLive || navDest){ closeRoute(); }
           delRun = null;
+          delNearId = null; delNearCount = 0;
           if(typeof liveEndRunNodes === 'function') liveEndRunNodes();
           clearDelRoute();
           setDelMsg('');
@@ -4478,6 +4696,10 @@
         }
         function liveFeedFix(pos){
           if(!pos || !pos.coords) return;
+          /* v4.8: every GPS fix in the app flows through here exactly
+             once per watcher — the delivery run's live re-planning
+             and auto-arrival watcher rides on the same funnel. */
+          if(typeof delOnFix === 'function') delOnFix(pos);
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           var kmh = liveSpeedKmh(pos);
           liveLastFix = { lat: me.lat, lng: me.lng, t: Date.now() };
