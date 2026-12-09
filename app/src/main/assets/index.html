@@ -3125,6 +3125,7 @@
           if(typeof renderDelivery === 'function') renderDelivery();
           if(typeof refreshSharePanel === 'function') refreshSharePanel();
           if(typeof renderLiveCard === 'function') renderLiveCard();
+          if(typeof liveSyncNativeTargets === 'function') liveSyncNativeTargets(); /* v4.6: live nodes follow the new language */
           if(typeof refreshAgent === 'function') refreshAgent();
           renderUserPosts();
           if(newsLoaded) loadNews();
@@ -4335,7 +4336,15 @@
            success: his own card shows the honest failure line and the
            next fix retries; a run that starts offline shows the
            "links need internet" note once and carries on locally —
-           delivery never blocks on the server. */
+           delivery never blocks on the server.
+           v4.6: position WRITES moved to the native foreground
+           service (see the native-targets block below) — this page
+           only creates the initial nodes, writes the "done"
+           payloads itself, and maintains the target list; the
+           service's own GPS keeps the nodes moving with the app
+           backgrounded and the screen off, where page JS dies. On
+           an old APK (no native bridge for it) the page-side
+           writes below still run exactly as before. */
         var FB_BASE = 'https://jahider-noor-live-default-rtdb.firebaseio.com';
         var VIEWER_BASE = 'https://jahid-5243.github.io/noor-live/?id=';
         var liveMeOn = false;
@@ -4376,6 +4385,57 @@
           return fetch(FB_BASE + '/live/' + token + '.json', { method: 'DELETE' })
             .then(function(r){ if(!r || !r.ok) throw new Error('fb http ' + (r ? r.status : '?')); return r; });
         }
+        /* ----- v4.6: native live targets -----
+           The page hands the native foreground service the TARGET
+           LIST on every lifecycle change (personal live on/off, run
+           start, stop completed, run end, language change); the
+           service's own GPS then writes the nodes (see LiveShare.kt).
+           "ahead" counts only stops that still have a live token, in
+           run order — so right after a completion, before the run
+           array itself is spliced, the remaining stops already get
+           their shifted-up counts. liveNativeActive flips true only
+           after a successful hand-over; while it is true, liveFeedFix
+           below does NOT publish (the service does). On an old APK
+           the bridge methods are absent, liveNativeActive stays
+           false, and the v4.1 page-side writes run unchanged. */
+        var liveNativeActive = false;
+        function liveNativeAvailable(){
+          return !!(window.NoorNative && typeof NoorNative.setLiveTargets === 'function' &&
+            typeof NoorNative.clearLiveTarget === 'function');
+        }
+        function liveBuildTargets(){
+          var list = [];
+          if(liveMeOn && liveMeToken){
+            list.push({ id: liveMeToken, kind: 'me', name: 'Jahid', lang: curLang });
+          }
+          if(delRun){
+            var aheadCount = 0;
+            delRun.orderIds.forEach(function(id, i){
+              var tok = delLiveTokens[id]; if(!tok) return;
+              var p = pinById(id); if(!p) return;
+              var leg = delRun.legs[i] || {};
+              list.push({
+                id: tok, kind: 'stop', name: p.name, stopLat: p.lat, stopLng: p.lng,
+                ahead: aheadCount++,
+                etaMin: (typeof leg.duration === 'number' && leg.duration > 0) ? Math.max(1, Math.round(leg.duration / 60)) : null,
+                lang: curLang
+              });
+            });
+          }
+          return list;
+        }
+        function liveSyncNativeTargets(){
+          if(!liveNativeAvailable()){ liveNativeActive = false; return false; }
+          try{
+            NoorNative.setLiveTargets(JSON.stringify(liveBuildTargets()));
+            liveNativeActive = true;
+            return true;
+          }catch(e){ liveNativeActive = false; return false; }
+        }
+        function liveClearNativeTarget(token){
+          if(!liveNativeAvailable() || !token) return;
+          try{ NoorNative.clearLiveTarget(token); }catch(e){}
+        }
         function liveSpeedKmh(pos){
           if(pos && pos.coords && typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed))
             return Math.max(0, Math.round(pos.coords.speed * 3.6));
@@ -4394,6 +4454,7 @@
           var kmh = liveSpeedKmh(pos);
           liveLastFix = { lat: me.lat, lng: me.lng, t: Date.now() };
           if(!liveMeOn && !liveHasRunTokens()) return;
+          if(liveNativeActive) return; /* v4.6: the native service publishes from its own GPS now */
           var now = Date.now();
           if(liveLastWrite && (now - liveLastWrite.t) < 5000 && navDistM(me, liveLastWrite) <= 25) return;
           liveLastWrite = { lat: me.lat, lng: me.lng, t: now };
@@ -4454,6 +4515,11 @@
         function liveToggle(){
           if(liveMeOn){
             liveMeOn = false; liveMeFail = false;
+            /* v4.6: stop the native writer for this target FIRST, so
+               no service fix can resurrect the node after the delete
+               below; then re-sync what remains (run targets, if any). */
+            if(liveMeToken) liveClearNativeTarget(liveMeToken);
+            liveSyncNativeTargets();
             if(liveMeToken) fbDelete(liveMeToken).catch(function(){});
             maybeStopLiveWatch();
             renderLiveCard();
@@ -4475,6 +4541,11 @@
                 { timeout: 10000, maximumAge: 60000 });
             }catch(e){}
           }
+          /* v4.6: hand the target to the native service — from here
+             its GPS writes the node, screen on or off. (Done after
+             the first-fix feed above so the page still creates the
+             initial node and the link is alive at once.) */
+          liveSyncNativeTargets();
         }
         function fallbackCopyLive(done){
           var lt = document.getElementById('liveLinkText'); if(!lt) return;
@@ -4526,13 +4597,24 @@
               if(anyFail && !liveDelFailShown){ liveDelFailShown = true; liveDelNote(true); }
             });
           }
+          /* v4.6: initial nodes are created (above); position updates
+             from here are the native service's job. */
+          liveSyncNativeTargets();
           renderDelivery(); /* plan rows gain their customer-link buttons */
         }
         function liveCompleteStop(pinId){
           var tok = delLiveTokens[pinId]; if(!tok) return;
           delete delLiveTokens[pinId]; saveDelLiveTokens();
           var p = pinById(pinId);
+          /* The terminal "done" payload is still written by the page
+             itself — the driver position is gone from it, so this
+             customer can no longer see him. */
           fbPut(tok, { kind: 'delivery', done: true, stopName: p ? p.name : '', ts: Date.now() }).catch(function(){});
+          /* v4.6: then clear the target natively (no service fix may
+             overwrite the done node) and re-sync the rest, so the
+             remaining stops' ahead counts shift up. */
+          liveClearNativeTarget(tok);
+          liveSyncNativeTargets();
           maybeStopLiveWatch();
         }
         function liveEndRunNodes(){
@@ -4541,6 +4623,9 @@
           for(var id in toks){
             if(Object.prototype.hasOwnProperty.call(toks, id)) fbDelete(toks[id]).catch(function(){});
           }
+          /* v4.6: the service keeps only what is still live (the
+             personal target, if on) — usually nothing at all. */
+          liveSyncNativeTargets();
           maybeStopLiveWatch();
         }
         function livePruneTokens(){
@@ -4552,7 +4637,7 @@
               delete delLiveTokens[id]; changed = true;
             }
           }
-          if(changed) saveDelLiveTokens();
+          if(changed){ saveDelLiveTokens(); liveSyncNativeTargets(); }
           maybeStopLiveWatch();
         }
 
