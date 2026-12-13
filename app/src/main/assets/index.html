@@ -1082,6 +1082,12 @@
             <p data-noor-i18n="smsNote" style="margin-top:14px;"></p>
             <button class="noor-btn-cancel" type="button" id="noorSmsPermBtn" data-noor-i18n="smsBtn">Allow automatic family SMS</button>
             <p id="noorSmsPermState" style="margin-top:8px;font-weight:700;"></p>
+            <div id="noorSmsRestricted" style="display:none;margin-top:10px;">
+              <p data-noor-i18n="smsRestrictedSteps" style="white-space:pre-line;font-weight:700;"></p>
+              <button class="noor-btn-cancel" type="button" id="noorSmsSettingsBtn" data-noor-i18n="smsSettingsBtn">⚙️ Open app settings</button>
+            </div>
+            <button class="noor-btn-cancel" type="button" id="noorSmsTestBtn" data-noor-i18n="smsTestBtn" style="margin-top:10px;">🧪 Send a test SMS now</button>
+            <p id="noorSmsTestState" style="margin-top:8px;font-weight:700;"></p>
             <p data-noor-i18n="voiceNote" style="margin-top:14px;"></p>
             <button class="noor-btn-cancel" type="button" id="noorVoiceSosBtn" data-noor-i18n="voiceOff">🎤 Voice SOS listening: OFF</button>
             <p id="noorVoiceSosState" style="margin-top:8px;font-weight:700;"></p>
@@ -7855,7 +7861,7 @@
            Native bridge (NoorNative) is guarded everywhere — in a
            plain browser every feature degrades, never crashes.
            ============================================================ */
-        var APP_VERSION_CODE = 23;
+        var APP_VERSION_CODE = 24;
         var NOOR_VERSION_URL = 'https://jahid-5243.github.io/noor-live/version.json';
         var NOOR_STR = {
           bn: {
@@ -7865,6 +7871,17 @@
             emergSave:'Emergency contact সেভ করো', saved:'সেভ হয়েছে ✓',
             smsNote:'SMS allow করলে accident alert-এর পর app নিজে family-কে SMS পাঠাবে। না হলে এক tap-এ পাঠাতে হবে।',
             smsBtn:'Automatic family SMS allow করো', smsGranted:'✅ SMS allow করা আছে — family-কে নিজে SMS যাবে।', smsDenied:'SMS allow করা নেই — alert-এর পর এক tap-এ SMS/WhatsApp পাঠাতে হবে।',
+            smsRestrictedSteps:'⚠️ Allow button কাজ না করলে (grey থাকলে) এভাবে করো:\n1) উপরের "Automatic family SMS allow করো" button-এ একবার tap করো\n2) নিচের "App settings খোলো" button চাপো\n3) App info page-এ উপরে ডানে ⋮ চাপো → "Allow restricted settings"\n4) তারপর Permissions → SMS → Allow\n5) App-এ ফিরে এসো',
+            smsSettingsBtn:'⚙️ App settings খোলো',
+            smsTestBtn:'🧪 এখনই test SMS পাঠাও', smsTestSending:'⏳ Test SMS পাঠাচ্ছি… একটু অপেক্ষা করো',
+            smsTestOk:'✅ Test SMS গেছে! Family-র phone-এ SMS পৌঁছেছে কিনা দেখো।',
+            smsTestFail:'❌ Test SMS যায়নি ({code})। SIM-এ balance / network আছে কিনা দেখো, number ঠিক আছে কিনা দেখো।',
+            smsTestNoNumber:'⚠️ আগে family-র number সেভ করো — যেমন +8801XXXXXXXXX',
+            smsTestNoPerm:'⚠️ আগে SMS allow করো — উপরের ধাপগুলো দেখো।',
+            emergPhoneEmpty:'⚠️ Family-র phone number দাও — খালি থাকলে SMS যাবে না। যেমন +8801XXXXXXXXX',
+            emergPhoneInvalid:'⚠️ Number ঠিক না। দেশের code সহ দাও — যেমন +8801XXXXXXXXX (বাংলাদেশ) বা +9715XXXXXXXX (UAE)',
+            familySmsSending:'Family-কে SMS পাঠাচ্ছি…',
+            familySmsFail:'❌ Family-কে automatic SMS যায়নি — নিচের button-এ tap করে নিজে পাঠাও।',
             voiceNote:'Voice SOS: এটা ON থাকলে আর app খোলা থাকলে "Accident, help me, help me" বলে চিৎকার করলেই alert শুরু হবে। "Call 999" বললে dialler খুলবে।',
             voiceOff:'🎤 Voice SOS শোনা: OFF', voiceOn:'🎤 Voice SOS শোনা: ON',
             voiceDenied:'Microphone allow করা নেই — voice SOS শুনতে পারবে না।', voiceUnsupported:'এই ফোনে / browser-এ Voice SOS নেই।',
@@ -7883,7 +7900,7 @@
             sentNote:'Family-র কাছে তোমার location-সহ alert পাঠানো হয়েছে। দরকার হলে 999-এ call করো।',
             testSentNote:'এটা শুধু test ছিল — family-কে কোনো SMS যায়নি।',
             familyAutoSent:'Family-কে SMS নিজে পাঠানো হয়েছে।',
-            smsText:'🚨 Accident alert! {name} হয়তো accident করেছে আর উত্তর দিচ্ছে না। Location: {link} Phone: {phone} — দয়া করে এখনই call করো / সাহায্য পাঠাও।',
+            smsText:'🚨 Accident alert! {name} হয়তো accident করেছে আর উত্তর দিচ্ছে না। Location: {link} Phone: {phone} — দয়া করে এখনই call করো / সাহায্য পাঠাও।', smsNoLoc:'Location পাওয়া যায়নি',
             updateTitle:'🔄 App update', updateCheck:'Update আছে কিনা দেখো', updateChecking:'Update দেখছি…',
             updateAvailable:'🔄 নতুন update আছে — উপরের banner-এ tap করো, বা এখানে tap করো।', updateUpToDate:'✅ App up to date আছে।', updateFail:'Update দেখা যায়নি — internet দেখে আবার try করো।',
             chatTitle:'💬 Customer-এর message', chatEmpty:'এখনো কোনো message নেই।', chatPh:'Reply লেখো…', chatSend:'পাঠাও',
@@ -7899,6 +7916,17 @@
             emergSave:'Save emergency contact', saved:'Saved ✓',
             smsNote:'Allow SMS so the app can text your family automatically after an accident alert. Without it, you tap one button to send.',
             smsBtn:'Allow automatic family SMS', smsGranted:'✅ SMS allowed — your family will be texted automatically.', smsDenied:'SMS not allowed — after an alert you tap one button to send SMS/WhatsApp.',
+            smsRestrictedSteps:'⚠️ If Allow is greyed out, do this:\n1) Tap "Allow automatic family SMS" above once\n2) Tap "Open app settings" below\n3) On the App info page tap ⋮ (top right) → "Allow restricted settings"\n4) Then Permissions → SMS → Allow\n5) Come back to the app',
+            smsSettingsBtn:'⚙️ Open app settings',
+            smsTestBtn:'🧪 Send a test SMS now', smsTestSending:'⏳ Sending test SMS… please wait',
+            smsTestOk:'✅ Test SMS sent! Check the family phone.',
+            smsTestFail:'❌ Test SMS did not go ({code}). Check SIM balance / network and the number.',
+            smsTestNoNumber:'⚠️ Save the family number first — like +8801XXXXXXXXX',
+            smsTestNoPerm:'⚠️ Allow SMS first — see the steps above.',
+            emergPhoneEmpty:'⚠️ Enter the family phone number — empty means no SMS. Like +8801XXXXXXXXX',
+            emergPhoneInvalid:'⚠️ Number looks wrong. Use the country code — like +8801XXXXXXXXX (Bangladesh) or +9715XXXXXXXX (UAE)',
+            familySmsSending:'Texting your family…',
+            familySmsFail:'❌ Automatic SMS to your family failed — tap a button below to send it yourself.',
             voiceNote:'Voice SOS: while this is on and the app is open, shout "Accident, help me, help me" and the alert starts. Say "Call 999" to open the dialler.',
             voiceOff:'🎤 Voice SOS listening: OFF', voiceOn:'🎤 Voice SOS listening: ON',
             voiceDenied:'Microphone not allowed — voice SOS cannot listen.', voiceUnsupported:'Voice SOS is not available on this phone / browser.',
@@ -7917,7 +7945,7 @@
             sentNote:'An alert with your location has been sent for your family. Call 999 if you need help.',
             testSentNote:'That was only a test — no SMS was sent to your family.',
             familyAutoSent:'Your family was texted automatically.',
-            smsText:'🚨 Accident alert! {name} may have had an accident and is not answering. Location: {link} Phone: {phone} — please call now / send help.',
+            smsText:'🚨 Accident alert! {name} may have had an accident and is not answering. Location: {link} Phone: {phone} — please call now / send help.', smsNoLoc:'Location not available',
             updateTitle:'🔄 App update', updateCheck:'Check for update', updateChecking:'Checking for update…',
             updateAvailable:'🔄 A new update is available — tap the banner above, or tap here.', updateUpToDate:'✅ The app is up to date.', updateFail:'Could not check — check the internet and try again.',
             chatTitle:'💬 Customer messages', chatEmpty:'No messages yet.', chatPh:'Write a reply…', chatSend:'Send',
@@ -7951,7 +7979,7 @@
             sentNote:'تم إرسال تنبيه مع موقعك إلى عائلتك. اتصل بـ 999 إذا احتجت إلى مساعدة.',
             testSentNote:'كان هذا اختبارًا فقط — لم يتم إرسال أي رسالة إلى عائلتك.',
             familyAutoSent:'تم إرسال رسالة إلى عائلتك تلقائيًا.',
-            smsText:'🚨 تنبيه حادث! ربما تعرض {name} لحادث ولا يرد. الموقع: {link} الهاتف: {phone} — يرجى الاتصال الآن / إرسال المساعدة.',
+            smsText:'🚨 تنبيه حادث! ربما تعرض {name} لحادث ولا يرد. الموقع: {link} الهاتف: {phone} — يرجى الاتصال الآن / إرسال المساعدة.', smsNoLoc:'الموقع غير متاح',
             updateTitle:'🔄 تحديث التطبيق', updateCheck:'التحقق من التحديث', updateChecking:'جارٍ التحقق من التحديث…',
             updateAvailable:'🔄 يوجد تحديث جديد — اضغط الشريط أعلاه أو اضغط هنا.', updateUpToDate:'✅ التطبيق محدّث.', updateFail:'تعذر التحقق — تحقق من الإنترنت وحاول مجددًا.',
             chatTitle:'💬 رسائل العملاء', chatEmpty:'لا رسائل بعد.', chatPh:'اكتب ردًا…', chatSend:'إرسال',
@@ -8292,13 +8320,57 @@
         var noorBangSens = 'medium';
         try{ noorBangSens = localStorage.getItem('noor_bang_sens_v1') || 'medium'; }catch(e){}
         if(noorBangSens !== 'high') noorBangSens = 'medium';
-        function noorSosPos(){
-          var p = null;
-          if(typeof liveLocPos !== 'undefined' && liveLocPos) p = liveLocPos;
-          else if(typeof navLastFix !== 'undefined' && navLastFix) p = navLastFix;
-          else if(typeof liveLastFix !== 'undefined' && liveLastFix) p = liveLastFix;
-          return (p && typeof p.lat === 'number' && typeof p.lng === 'number') ? p : null;
+        var noorSosFreshPos = null; /* GPS fetched at SOS trigger */
+        function noorSosValidPos(p){
+          return (p && typeof p.lat === 'number' && typeof p.lng === 'number' &&
+            isFinite(p.lat) && isFinite(p.lng)) ? p : null;
         }
+        function noorSosRememberPos(p){
+          p = noorSosValidPos(p); if(!p) return null;
+          var rec = { lat: p.lat, lng: p.lng, t: p.t || Date.now() };
+          try{ localStorage.setItem('noor_last_pos_v1', JSON.stringify(rec)); }catch(e){}
+          return rec;
+        }
+        function noorSosStoredPos(){
+          try{ return noorSosValidPos(JSON.parse(localStorage.getItem('noor_last_pos_v1') || 'null')); }
+          catch(e){ return null; }
+        }
+        function noorSosPos(){
+          /* Freshest fix wins; every fix seen is persisted so a later
+             alert (Live off, map never opened) still has last-known. */
+          var cands = [noorSosFreshPos];
+          if(typeof navLastFix !== 'undefined') cands.push(navLastFix);
+          if(typeof liveLastFix !== 'undefined') cands.push(liveLastFix);
+          if(typeof liveLocPos !== 'undefined') cands.push(liveLocPos);
+          var best = null;
+          cands.forEach(function(f){
+            f = noorSosValidPos(f);
+            if(f && (!best || (f.t || 0) >= (best.t || 0))) best = f;
+          });
+          if(best) return noorSosRememberPos(best);
+          return noorSosStoredPos();
+        }
+        /* Fetch a FRESH GPS fix now (at trigger, and again at send if
+           still missing). cb(posOrNull) always called exactly once. */
+        function noorSosFetchPos(timeoutMs, cb){
+          var done = false;
+          function finish(p){
+            if(done) return; done = true;
+            if(p){ noorSosFreshPos = noorSosRememberPos(p); }
+            if(cb) cb(noorSosFreshPos || noorSosPos());
+          }
+          if(!navigator.geolocation){ finish(null); return; }
+          var guard = setTimeout(function(){ finish(null); }, (timeoutMs || 15000) + 2000);
+          try{
+            navigator.geolocation.getCurrentPosition(function(pos){
+              clearTimeout(guard);
+              finish({ lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() });
+            }, function(){ clearTimeout(guard); finish(null); },
+            { enableHighAccuracy: true, timeout: timeoutMs || 15000, maximumAge: 0 });
+          }catch(e){ clearTimeout(guard); finish(null); }
+        }
+        /* Keep last-known fresh while app is open. */
+        setInterval(function(){ noorSosPos(); }, 20000);
         function noorSosAlarm(on){
           try{
             if(on){
@@ -8353,6 +8425,7 @@
           var sub = document.getElementById('noorSosSub');
           if(sub){ sub.textContent = NT('sendingIn') + ' / Alert sends to your family in / سيصل التنبيه إلى عائلتك خلال'; sub.style.display = ''; }
           noorSosAlarm(true);
+          noorSosFetchPos(45000, null); /* fresh GPS during countdown */
           noorSosTick();
           if(noorSos.timer) clearInterval(noorSos.timer);
           noorSos.timer = setInterval(noorSosTick, 200);
@@ -8381,9 +8454,61 @@
           var ov = document.getElementById('noorSosOverlay');
           if(ov) ov.style.display = 'none';
         }
+        /* v5.1: emergency number cleanup/validation. Bengali digits,
+           spaces/dashes removed; BD 01XXXXXXXXX -> +8801XXXXXXXXX;
+           00 -> +; must end as +<country><number> or null. */
+        function noorNormalizePhone(raw){
+          var t = String(raw || '').replace(/[০-৯]/g, function(d){ return '০১২৩৪৫৬৭৮৯'.indexOf(d); })
+            .replace(/[\s\-().]/g, '');
+          if(!t) return null;
+          if(t.indexOf('00') === 0) t = '+' + t.slice(2);
+          else if(/^01[3-9]\d{8}$/.test(t)) t = '+880' + t.slice(1);
+          else if(/^8801[3-9]\d{8}$/.test(t)) t = '+' + t;
+          return /^\+\d{7,15}$/.test(t) ? t : null;
+        }
+        var noorSmsWait = null; /* 'test' | 'alert' | null */
+        var noorSmsWaitTimer = null;
+        var noorSosFamilyCache = null; /* {phone, text} for one-tap fallback */
+        function noorSmsWaitStart(kind){
+          noorSmsWait = kind;
+          if(noorSmsWaitTimer) clearTimeout(noorSmsWaitTimer);
+          noorSmsWaitTimer = setTimeout(function(){
+            if(noorSmsWait) window.NoorOnSmsResult('timeout');
+          }, 90000);
+        }
+        function noorShowFamilyFallback(){
+          if(!noorSosFamilyCache) return;
+          var sms = document.getElementById('noorSosFamilySms');
+          if(sms){ sms.href = 'sms:' + noorSosFamilyCache.phone + '?&body=' + encodeURIComponent(noorSosFamilyCache.text); sms.style.display = ''; }
+          var wa = document.getElementById('noorSosFamilyWa');
+          if(wa){
+            wa.href = 'https://wa.me/' + noorSosFamilyCache.phone.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(noorSosFamilyCache.text);
+            wa.style.display = '';
+          }
+        }
+        /* v5.1: REAL sent result from native — no false success. */
+        window.NoorOnSmsResult = function(code){
+          var kind = noorSmsWait;
+          noorSmsWait = null;
+          if(noorSmsWaitTimer){ clearTimeout(noorSmsWaitTimer); noorSmsWaitTimer = null; }
+          if(kind === 'test'){
+            var st = document.getElementById('noorSmsTestState');
+            if(st) st.textContent = (code === 'ok') ? NT('smsTestOk')
+              : fmt(NT('smsTestFail'), { code: code || 'error' });
+          } else if(kind === 'alert'){
+            var note = document.getElementById('noorSosSentNote');
+            if(code === 'ok'){
+              if(note) note.textContent = NT('sentNote') + ' ' + NT('familyAutoSent');
+            } else {
+              if(note) note.textContent = NT('sentNote') + ' ' + NT('familySmsFail');
+              noorShowFamilyFallback();
+            }
+          }
+        };
         function noorSosFamilyText(payload){
           var link = (payload.lat != null && payload.lng != null)
-            ? 'https://www.google.com/maps?q=' + payload.lat + ',' + payload.lng : '';
+            ? 'https://www.google.com/maps?q=' + payload.lat + ',' + payload.lng
+            : NT('smsNoLoc'); /* never blank */
           return fmt(NT('smsText'), { name: payload.name || noorProfileName(), link: link, phone: payload.phone || noorProfilePhone() });
         }
         function noorSosSend(){
@@ -8392,6 +8517,12 @@
           if(noorSos.timer){ clearInterval(noorSos.timer); noorSos.timer = null; }
           noorSosAlarm(false);
           var pos = noorSosPos();
+          /* No fix at all yet: one last fresh-GPS try (max ~12s) so
+             the SMS carries a real Maps link, not a blank. */
+          if(!pos){ noorSosFetchPos(12000, function(p){ noorSosSendNow(p); }); return; }
+          noorSosSendNow(pos);
+        }
+        function noorSosSendNow(pos){
           var emerg = noorEmerg();
           var payload = {
             type: 'accident', source: noorSos.source, ts: Date.now(),
@@ -8417,18 +8548,17 @@
              buttons. Test mode NEVER texts the family. */
           if(!noorSos.test && payload.emergencyPhone){
             var text = noorSosFamilyText(payload);
+            var phone = noorNormalizePhone(payload.emergencyPhone) || payload.emergencyPhone;
+            noorSosFamilyCache = { phone: phone, text: text };
             var auto = (noorBridge('smsPermissionState') === 'granted')
-              ? noorBridge('sendSms', payload.emergencyPhone, text) : undefined;
+              ? noorBridge('sendSms', phone, text) : undefined;
             if(auto === true){
-              if(note) note.textContent = NT('sentNote') + ' ' + NT('familyAutoSent');
+              /* Queued only — real result comes via NoorOnSmsResult. */
+              noorSmsWaitStart('alert');
+              if(note) note.textContent = NT('sentNote') + ' ' + NT('familySmsSending');
             } else {
-              var sms = document.getElementById('noorSosFamilySms');
-              if(sms){ sms.href = 'sms:' + payload.emergencyPhone + '?&body=' + encodeURIComponent(text); sms.style.display = ''; }
-              var wa = document.getElementById('noorSosFamilyWa');
-              if(wa){
-                wa.href = 'https://wa.me/' + payload.emergencyPhone.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(text);
-                wa.style.display = '';
-              }
+              if(note) note.textContent = NT('sentNote') + ' ' + NT('familySmsFail');
+              noorShowFamilyFallback();
             }
           }
         }
@@ -8472,6 +8602,8 @@
           var ss = document.getElementById('noorSmsPermState');
           if(ss) ss.textContent = smsState === 'granted' ? NT('smsGranted')
             : (smsState === 'denied' ? NT('smsDenied') : '');
+          var rd = document.getElementById('noorSmsRestricted');
+          if(rd) rd.style.display = (smsState === 'denied') ? '' : 'none';
           var vb = document.getElementById('noorVoiceSosBtn');
           if(vb) vb.textContent = NT(noorVoiceOn ? 'voiceOn' : 'voiceOff');
           var bb = document.getElementById('noorBangBtn');
@@ -8642,17 +8774,56 @@
           if(testBtn) testBtn.addEventListener('click', function(){ noorSosStart('test'); });
           var emergSave = document.getElementById('noorEmergSaveBtn');
           if(emergSave) emergSave.addEventListener('click', function(){
+            var m = document.getElementById('noorEmergSavedMsg');
+            var rawPhone = (document.getElementById('noorEmergPhone').value || '').trim();
+            var phone = noorNormalizePhone(rawPhone);
+            if(!rawPhone || !phone){
+              if(m){
+                m.textContent = NT(!rawPhone ? 'emergPhoneEmpty' : 'emergPhoneInvalid');
+                m.style.color = '#c62828';
+                m.style.display = 'block';
+              }
+              return; /* do not save a number SMS can never reach */
+            }
+            document.getElementById('noorEmergPhone').value = phone;
             noorLsSet('noor_emerg_v1', {
               name: (document.getElementById('noorEmergName').value || '').trim(),
-              phone: (document.getElementById('noorEmergPhone').value || '').trim()
+              phone: phone
             });
-            var m = document.getElementById('noorEmergSavedMsg');
-            if(m){ m.textContent = NT('saved'); m.style.display = 'block'; }
+            if(m){ m.textContent = NT('saved') + ' ' + phone; m.style.color = ''; m.style.display = 'block'; }
           });
           var smsBtn = document.getElementById('noorSmsPermBtn');
           if(smsBtn) smsBtn.addEventListener('click', function(){
             noorBridge('requestSmsPermission');
             noorRenderSosSettings();
+          });
+          var smsSettingsBtn = document.getElementById('noorSmsSettingsBtn');
+          if(smsSettingsBtn) smsSettingsBtn.addEventListener('click', function(){
+            noorBridge('openAppInfoSettings');
+          });
+          /* v5.1: REAL test SMS — bypasses the test-mode gate so he
+             can prove SMS actually goes before an emergency. */
+          var smsTestBtn = document.getElementById('noorSmsTestBtn');
+          if(smsTestBtn) smsTestBtn.addEventListener('click', function(){
+            var st = document.getElementById('noorSmsTestState');
+            var phone = noorNormalizePhone(noorEmerg().phone) ||
+              noorNormalizePhone((document.getElementById('noorEmergPhone') || {}).value);
+            if(!phone){ if(st) st.textContent = NT('smsTestNoNumber'); return; }
+            if(noorBridge('smsPermissionState') !== 'granted'){
+              if(st) st.textContent = NT('smsTestNoPerm');
+              noorRenderSosSettings();
+              return;
+            }
+            if(st) st.textContent = NT('smsTestSending');
+            noorSosFetchPos(12000, function(p){
+              var loc = p ? 'https://www.google.com/maps?q=' + p.lat + ',' + p.lng
+                : NT('smsNoLoc');
+              var text = '🧪 Test SMS from Jahider Noor — Accident Alert SMS is working. Location: ' +
+                loc + ' (' + (noorProfileName() || 'Jahid') + ')';
+              var queued = noorBridge('sendSms', phone, text);
+              if(queued === true) noorSmsWaitStart('test');
+              else if(st) st.textContent = fmt(NT('smsTestFail'), { code: 'error' });
+            });
           });
           var voiceBtn = document.getElementById('noorVoiceSosBtn');
           if(voiceBtn) voiceBtn.addEventListener('click', function(){ noorVoiceSet(!noorVoiceOn); });
