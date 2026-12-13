@@ -20,6 +20,7 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.telephony.SmsManager
 import android.view.View
+import android.view.WindowManager
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -417,6 +418,19 @@ class MainActivity : Activity() {
             val u = url.trim()
             if (!u.startsWith("https://") && !u.startsWith("http://")) return
             mainHandler.post { openExternalLink(u) }
+        }
+
+        /** v5.0: keep screen on while driving a run/navigation (same as HK). */
+        @JavascriptInterface
+        fun keepScreenOn(on: Boolean) {
+            mainHandler.post {
+                try {
+                    if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } catch (e: Exception) {
+                    // Window already gone — nothing to keep on.
+                }
+            }
         }
 
         // ---- Accident Alert bridge (v4.9) ----
