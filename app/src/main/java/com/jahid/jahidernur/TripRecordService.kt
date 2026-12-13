@@ -10,6 +10,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -39,13 +43,23 @@ import java.util.Locale
  * backgrounded and the screen off, where the old page-JS writes died.
  * The service stays alive while EITHER auto-record is wanted OR at
  * least one live target exists.
+ *
+ * v4.9: this service ALSO hosts the Accident Alert monitors (see
+ * [AccidentMonitor], ported from the HK app): an accelerometer
+ * impact listener (>= 4.5 g) and the extreme-bang microphone
+ * thread. Both only trigger while DRIVING — speed >= ~15 km/h seen
+ * within the last 2 minutes, or live targets active — so a dropped
+ * phone at home or a loud bang in the warehouse never raises a
+ * false alert. Bang listening switched on is a third reason for
+ * the service to stay alive.
  */
-class TripRecordService : Service(), LocationListener {
+class TripRecordService : Service(), LocationListener, SensorEventListener {
 
     private var locationManager: LocationManager? = null
 
-    // Trip-detection state
-    private var lastLocation: Location? = null
+    // Trip-detection state. @Volatile: the bang-monitor thread reads
+    // the last fix through the position lambda (v4.9).
+    @Volatile private var lastLocation: Location? = null
     private var inTrip = false
     private var movingSinceMs = 0L
     private var candidateStart: Location? = null
@@ -58,7 +72,17 @@ class TripRecordService : Service(), LocationListener {
     // Live-sharing state (v4.6): a dedicated faster listener plus the
     // cadence bookkeeping for the native Firebase writes.
     private var liveListenerRegistered = false
-    private var lastLiveFix: Location? = null
+    @Volatile private var lastLiveFix: Location? = null
+
+    // Accident Alert state (v4.9): accelerometer registration guard
+    // and the last moment the phone was seen driving fast enough
+    // for the impact/bang gate. @Volatile: the gate is also read
+    // from the bang-monitor thread.
+    private var sensorRegistered = false
+    @Volatile private var lastDrivingMs = 0L
+    // Foreground types currently claimed (0 = not started yet,
+    // -1 = pre-Android-10 plain startForeground).
+    private var foregroundTypes = 0
     private var lastLiveWriteMs = 0L
     private var lastLiveWriteLoc: Location? = null
 
@@ -82,21 +106,31 @@ class TripRecordService : Service(), LocationListener {
         startForegroundWithNotification()
         startListening()
         syncLiveListener()
+        startAccidentMonitors()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Stay alive while EITHER job needs the service: auto-record
-        // (the user's saved choice) or live sharing (≥1 target). Only
-        // when neither is wanted should the service linger no longer.
+        // Stay alive while ANY job needs the service: auto-record
+        // (the user's saved choice), live sharing (≥1 target), or
+        // accident bang listening (v4.9). Only when none is wanted
+        // should the service linger no longer.
         val prefs = getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
         val autoWanted = prefs.getBoolean(MainActivity.KEY_AUTO_RECORD, false)
-        if (!autoWanted && !LiveShare.hasTargets(this)) {
+        if (!autoWanted && !LiveShare.hasTargets(this) &&
+            !AccidentMonitor.bangEnabled(this)
+        ) {
             stopSelf()
             return START_NOT_STICKY
         }
         // setLiveTargets starts this service when the first target
         // appears; a (re)start is our cue to re-check the listener.
         syncLiveListener()
+        // v4.9: a (re)start is also how bang listening picks up a
+        // freshly granted RECORD_AUDIO permission — refresh the
+        // foreground types (microphone) and the monitors, both
+        // idempotent.
+        startForegroundWithNotification(onlyIfTypeChanged = true)
+        startAccidentMonitors()
         return START_STICKY
     }
 
@@ -113,6 +147,15 @@ class TripRecordService : Service(), LocationListener {
         }
         liveListenerRegistered = false
         locationManager = null
+        // v4.9: accident monitors stop with the service.
+        try {
+            (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
+                ?.unregisterListener(this)
+        } catch (e: Exception) {
+            // ignore
+        }
+        sensorRegistered = false
+        AccidentMonitor.stopSoundMonitor()
         running = false
         super.onDestroy()
     }
@@ -135,7 +178,32 @@ class TripRecordService : Service(), LocationListener {
     // Foreground notification
     // ------------------------------------------------------------------
 
-    private fun startForegroundWithNotification() {
+    /**
+     * The foreground types this service should claim right now.
+     * v4.9: accident bang listening needs the microphone type on
+     * Android 14+; only claim it when bang listening is on AND
+     * RECORD_AUDIO is granted — claiming it without permission
+     * would crash the start. -1 before Android 10 (no types).
+     */
+    private fun desiredForegroundTypes(): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return -1
+        var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        if (Build.VERSION.SDK_INT >= 34 &&
+            AccidentMonitor.bangEnabled(this) &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        }
+        return types
+    }
+
+    private fun startForegroundWithNotification(onlyIfTypeChanged: Boolean = false) {
+        val types = desiredForegroundTypes()
+        // A plain (re)start with the same types needs no new
+        // startForeground call — setLiveTargets restarts this
+        // service on every lifecycle change.
+        if (onlyIfTypeChanged && types == foregroundTypes) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
@@ -171,6 +239,7 @@ class TripRecordService : Service(), LocationListener {
         val noteText = when {
             autoWanted -> "GPS auto trip recording is on"
             LiveShare.hasTargets(this) -> "Live location sharing is on"
+            AccidentMonitor.bangEnabled(this) -> "Accident alert listening is on"
             else -> "GPS auto trip recording is on"
         }
 
@@ -183,9 +252,24 @@ class TripRecordService : Service(), LocationListener {
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            try {
+                startForeground(NOTIFICATION_ID, notification, types)
+                foregroundTypes = types
+            } catch (e: Exception) {
+                // Mic type refused (e.g. background restart on
+                // Android 14): fall back to location-only so trip
+                // recording / live sharing never die for the mic.
+                // foregroundTypes stays location-only, so a later
+                // foreground (re)start retries the mic type.
+                startForeground(
+                    NOTIFICATION_ID, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                )
+                foregroundTypes = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            }
         } else {
             startForeground(NOTIFICATION_ID, notification)
+            foregroundTypes = -1
         }
     }
 
@@ -228,6 +312,12 @@ class TripRecordService : Service(), LocationListener {
                 if (dtSec > 0f) prev.distanceTo(location) / dtSec else 0f
             }
             else -> 0f
+        }
+
+        // v4.9: remember when we were last clearly driving, for
+        // the accident impact/bang gate.
+        if (speed * 3.6f >= DRIVING_SPEED_KMH) {
+            lastDrivingMs = System.currentTimeMillis()
         }
 
         if (inTrip) {
@@ -342,6 +432,11 @@ class TripRecordService : Service(), LocationListener {
             }
             else -> null
         }
+        // v4.9: live fixes count for the accident gate too — they
+        // arrive faster than the trip-recording fixes on a run.
+        if (kmh != null && kmh >= DRIVING_SPEED_KMH) {
+            lastDrivingMs = System.currentTimeMillis()
+        }
         lastLiveFix = location
         maybeWriteLive(location, kmh)
     }
@@ -365,7 +460,7 @@ class TripRecordService : Service(), LocationListener {
         if (!due) return
         lastLiveWriteMs = now
         lastLiveWriteLoc = Location(location)
-        LiveShare.writeAll(this, location.latitude, location.longitude, speedKmh)
+        LiveShare.writeAll(this, location.latitude, location.longitude, speedKmh, if (location.hasBearing()) location.bearing else null)
     }
 
     override fun onProviderEnabled(provider: String) {
@@ -374,6 +469,67 @@ class TripRecordService : Service(), LocationListener {
 
     override fun onProviderDisabled(provider: String) {
         // Nothing special: the other provider may still deliver fixes.
+    }
+
+    // ------------------------------------------------------------------
+    // Accident Alert (v4.9): impact sensor + extreme-bang mic
+    // monitor, hosted while this service runs. Both only trigger
+    // while DRIVING (recent speed, or live targets active) so a
+    // dropped phone at home or a loud bang in the warehouse never
+    // raises a false alert.
+    // ------------------------------------------------------------------
+
+    private fun drivingGate(): Boolean {
+        if (LiveShare.hasTargets(this)) return true
+        val last = lastDrivingMs
+        return last > 0L &&
+            System.currentTimeMillis() - last <= DRIVING_GATE_WINDOW_MS
+    }
+
+    /** Idempotent: safe to call on every (re)start. */
+    private fun startAccidentMonitors() {
+        if (!sensorRegistered) {
+            try {
+                val sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+                val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+                if (sm != null && accel != null) {
+                    sm.registerListener(this, accel, SensorManager.SENSOR_DELAY_GAME)
+                    sensorRegistered = true
+                }
+            } catch (e: Exception) {
+                // No accelerometer: bang + voice + manual SOS remain.
+            }
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            AccidentMonitor.startSoundMonitor(
+                this,
+                gate = { drivingGate() },
+                position = {
+                    val f = lastLocation ?: lastLiveFix
+                    if (f != null) f.latitude to f.longitude else null to null
+                }
+            )
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event == null || event.sensor?.type != Sensor.TYPE_ACCELEROMETER) return
+        val v = event.values
+        if (v == null || v.size < 3) return
+        val g = AccidentMonitor.gForce(v[0], v[1], v[2])
+        if (g >= AccidentMonitor.IMPACT_G && drivingGate()) {
+            val f = lastLocation ?: lastLiveFix
+            AccidentMonitor.trigger(
+                this, "impact",
+                f?.latitude, f?.longitude
+            )
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        // Nothing to do.
     }
 
     // ------------------------------------------------------------------
@@ -452,6 +608,13 @@ class TripRecordService : Service(), LocationListener {
         private const val LIVE_MIN_DISTANCE_M = 10f
         private const val LIVE_WRITE_MIN_INTERVAL_MS = 8_000L
         private const val LIVE_WRITE_MIN_MOVE_M = 20f
+
+        // Accident Alert gate (v4.9): driving means speed >=
+        // ~15 km/h seen within the last 2 minutes (a crash stops
+        // the car, so the gate must remember the speed from just
+        // before it), or live targets active.
+        private const val DRIVING_SPEED_KMH = 15f
+        private const val DRIVING_GATE_WINDOW_MS = 120_000L
 
         @Volatile
         var running: Boolean = false
