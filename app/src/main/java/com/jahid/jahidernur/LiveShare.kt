@@ -131,7 +131,10 @@ object LiveShare {
     /** The service only stops when nothing needs it any more. */
     private fun maybeStopService(context: Context) {
         val autoWanted = prefs(context).getBoolean(MainActivity.KEY_AUTO_RECORD, false)
-        if (!autoWanted && !hasTargets(context)) {
+        // v4.9: accident bang listening also keeps the service alive.
+        if (!autoWanted && !hasTargets(context) &&
+            !AccidentMonitor.bangEnabled(context)
+        ) {
             try {
                 TripRecordService.stop(context)
             } catch (e: Exception) {
@@ -146,7 +149,7 @@ object LiveShare {
      * on [writer], never on a location or UI thread, and never through
      * the WebView — the page may be hidden or destroyed.
      */
-    fun writeAll(context: Context, lat: Double, lng: Double, speedKmh: Int?) {
+    fun writeAll(context: Context, lat: Double, lng: Double, speedKmh: Int?, heading: Float? = null) {
         val appContext = context.applicationContext
         writer.execute {
             // Re-read at execution time: a target cleared after this
@@ -159,7 +162,7 @@ object LiveShare {
                 val id = t.optString("id")
                 if (id.isEmpty()) continue
                 try {
-                    putNode(id, buildNode(t, lat, lng, speedKmh, ts))
+                    patchNode(id, buildNode(t, lat, lng, speedKmh, ts, heading))
                 } catch (e: Exception) {
                     // Offline / server hiccup: the next fix retries.
                 }
@@ -173,7 +176,8 @@ object LiveShare {
         lat: Double,
         lng: Double,
         speedKmh: Int?,
-        ts: Long
+        ts: Long,
+        heading: Float? = null
     ): JSONObject {
         val node = JSONObject()
         val speedVal: Any = speedKmh ?: JSONObject.NULL
@@ -228,15 +232,25 @@ object LiveShare {
                 node.put("etaMin", t.optInt("etaMin"))
             }
         }
+        // v4.9: heading for the rotating red pickup marker, and the
+        // driver's name/phone when the page put them in the target.
+        if (heading != null && !heading.isNaN()) node.put("heading", heading.toDouble())
+        val dn = t.optString("driverName"); if (dn.isNotEmpty()) node.put("driverName", dn)
+        val dp = t.optString("driverPhone"); if (dp.isNotEmpty()) node.put("driverPhone", dp)
         return node
     }
 
-    /** PUT one node to /live/<id>. Throws on any network/HTTP problem. */
-    private fun putNode(id: String, node: JSONObject) {
+    /**
+     * PATCH-merge one node into /live/<id> (v4.9): merges one level,
+     * so chat/feedback children written by the customer viewer and
+     * page survive every GPS fix (a PUT wiped them). Keys absent
+     * from the body are left alone. Throws on network/HTTP problem.
+     */
+    private fun patchNode(id: String, node: JSONObject) {
         val url = URL(FB_BASE + "/live/" + URLEncoder.encode(id, "UTF-8") + ".json")
         val conn = url.openConnection() as HttpURLConnection
         try {
-            conn.requestMethod = "PUT"
+            conn.requestMethod = "PATCH"
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
             conn.doOutput = true
