@@ -427,6 +427,9 @@
       .place-row.map-selected{border-color:var(--teal);background:var(--teal-soft);}
       .pin-wrap{background:none;border:none;}
       .pin{width:30px;height:30px;border-radius:50%;background:#e4572e;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:.95rem;}
+      .noor-car-wrap{width:48px;height:48px;}
+      .noor-car-rot{width:48px;height:48px;display:flex;align-items:center;justify-content:center;transition:transform .6s ease;will-change:transform;}
+      .noor-car-rot svg{display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));}
       .car-badge{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #9333ea;box-shadow:0 0 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;}
       /* ---------- PLACE SEARCH + LIVE LOCATION + DELIVERY (v4.0) ---------- */
       #placeSearchInput{width:100%;box-sizing:border-box;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font-size:1.05rem;font-family:inherit;background:var(--surface);color:var(--ink);}
@@ -454,6 +457,39 @@
       .sw-base{background:repeating-linear-gradient(90deg,#9aa5a0 0 6px,#d8dcd9 6px 12px);height:8px;border:1px solid var(--line);}
       .sw-e11{background:#0e7c66;} .sw-e311{background:#d97706;} .sw-e611{background:#e4572e;}
       .map-legend .lg-note{color:var(--ink-soft);font-size:.92rem;line-height:1.45;}
+    
+      /* v4.9: SOS / update / customer chat / feedback */
+      .noor-update-banner{display:none;align-items:center;gap:10px;width:100%;text-align:start;background:var(--teal);color:#fff;border:none;border-radius:16px;padding:14px 16px;margin:12px 0 4px;box-shadow:var(--shadow);font-family:inherit;font-size:1.05rem;font-weight:800;line-height:1.35;cursor:pointer;}
+      .noor-update-banner .ub-text{flex:1;}
+      .noor-update-banner .ub-x{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;}
+      .noor-sos-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#c62828;color:#fff;border:none;border-radius:16px;padding:16px;margin:12px 0 4px;box-shadow:var(--shadow);font-family:inherit;font-size:1.25rem;font-weight:800;cursor:pointer;}
+      .noor-sos-btn:active{background:#8e1414;}
+      #noorSosOverlay{position:fixed;inset:0;z-index:9999;display:none;background:#7f0000;color:#fff;text-align:center;padding:28px 20px;overflow-y:auto;}
+      #noorSosOverlay.noor-sos-test{background:#37474f;}
+      #noorSosOverlay .noor-sos-badge{display:none;background:#ffeb3b;color:#000;font-weight:800;border-radius:999px;padding:6px 18px;font-size:1.05rem;margin-bottom:10px;}
+      #noorSosOverlay h2{font-size:2.2rem;margin:8px 0 4px;line-height:1.2;}
+      #noorSosOverlay .noor-sos-sub{font-size:1.15rem;font-weight:700;opacity:.95;margin:6px 0;}
+      #noorSosCount{font-size:5.2rem;font-weight:800;line-height:1.05;margin:14px 0;}
+      .noor-sos-ok{display:block;width:100%;max-width:520px;margin:18px auto 0;background:#1e8e3e;color:#fff;border:none;border-radius:20px;padding:26px 16px;font-family:inherit;font-size:1.7rem;font-weight:800;cursor:pointer;}
+      .noor-sos-call999{display:block;width:100%;max-width:520px;margin:14px auto 0;box-sizing:border-box;background:#fff;color:#b71c1c;border:none;border-radius:20px;text-decoration:none;padding:20px 16px;font-size:1.45rem;font-weight:800;}
+      .noor-sos-family{display:block;width:100%;max-width:520px;margin:12px auto 0;box-sizing:border-box;background:#ffeb3b;color:#000;border-radius:16px;text-decoration:none;padding:16px;font-size:1.2rem;font-weight:800;}
+      .noor-sos-close{display:block;width:100%;max-width:520px;margin:16px auto 0;background:transparent;color:#fff;border:2px solid #fff;border-radius:16px;padding:14px;font-family:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;}
+      .noor-btn-cancel{width:100%;min-height:52px;margin-top:10px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;}
+      .noor-chat-thread{margin-top:12px;border-top:2px solid var(--line);padding-top:10px;}
+      .noor-chat-head{font-weight:800;margin-bottom:8px;}
+      .noor-chat-msgs{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;padding:2px;}
+      .noor-chat-msg{max-width:82%;padding:8px 11px;border-radius:14px;font-size:.98rem;line-height:1.4;overflow-wrap:anywhere;}
+      .noor-chat-msg .ncm-who{display:block;font-size:.76rem;font-weight:700;opacity:.75;margin-bottom:2px;}
+      .noor-chat-msg .ncm-time{display:block;font-size:.72rem;opacity:.6;margin-top:3px;}
+      .noor-chat-msg .ncm-orig{display:block;font-size:.82em;opacity:.72;margin-top:3px;}
+      .ncm-cust{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);}
+      .ncm-me{align-self:flex-end;background:var(--teal);color:#fff;}
+      .noor-chat-empty{color:var(--ink-soft);}
+      .noor-chat-sendrow{display:flex;gap:8px;margin-top:10px;}
+      .noor-chat-sendrow input{flex:1;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:1rem;font-family:inherit;background:var(--surface);color:var(--ink);}
+      .noor-chat-sendrow button{padding:12px 18px;border:none;border-radius:12px;font-weight:800;font-family:inherit;font-size:1rem;cursor:pointer;background:var(--teal);color:#fff;}
+      .noor-fb-row{display:flex;gap:10px;align-items:center;margin-top:10px;background:var(--surface2);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;}
+      .noor-fb-face{font-size:1.8rem;line-height:1;}
     </style>
   </head>
   <body>
@@ -534,6 +570,11 @@
 
         <!-- ===== HOME ===== -->
         <section class="page active" id="page-home">
+          <button type="button" class="noor-update-banner" id="noorUpdateBannerHome" style="display:none;">
+            <span class="ub-text" data-noor-i18n="updateBanner">🔄 New update available — tap to update</span>
+            <span class="ub-x" data-noor-update-dismiss="1" aria-hidden="true">✖</span>
+          </button>
+          <button type="button" class="noor-sos-btn" id="noorSosBtn" data-noor-i18n="sosBtn">🆘 Accident / SOS</button>
           <div class="board">
             <h3 id="boardTitleEl" data-i18n="boardTitle">🚗 আজ রাতের ফেরার পথ — Dubai → Sharjah</h3>
             <div class="route-big" id="boardRoute">সেরা রাস্তা: E11</div>
@@ -727,6 +768,10 @@
             </div>
           </div>
 
+          <div class="card" id="noorChatCard" style="display:none;">
+            <h4 data-noor-i18n="chatTitle">💬 Customer messages</h4>
+            <div id="noorChatThreads"></div>
+          </div>
           <div class="osm-note" data-i18n-html="osmNote">
             <strong>একটা সৎ কথা:</strong> এই ম্যাপে এখন এলাকার <strong>সব রাস্তা</strong> দেখা যাচ্ছে, কিন্তু Google-এর মতো লাল-সবুজ live জ্যামের রঙ এখনো নেই — ওই রঙ আসে লক্ষ লক্ষ ফোনের live data থেকে। E11 / E311 / E611-এর রঙিন লাইন শুধু ওই ৩টা হাইওয়ে চেনার জন্য হাইলাইট, জ্যামের রঙ না। আমাদের নিজের GPS data জমতে জমতে এই একই পুরো ম্যাপের উপরেই একদিন জ্যামের রঙ বসবে।
           </div>
@@ -982,10 +1027,92 @@
           <div class="row-item"><span class="ic" aria-hidden="true">🏠</span><span data-i18n="homeLabel">বাসা</span><span class="val" id="moreHome">Al Qasimia, Sharjah</span></div>
           <button class="row-item" type="button" data-goto="traffic"><span class="ic" aria-hidden="true">🚗</span><span data-i18n="myRoadsLink">আমার রাস্তা ও ট্রিপ</span><span class="val" data-i18n="seeLink">দেখো →</span></button>
           <button class="row-item" type="button" data-goto="mesh"><span class="ic" aria-hidden="true">📡</span><span data-i18n="qMesh">Mesh নেটওয়ার্ক</span><span class="val" data-i18n="seeLink">দেখো →</span></button>
+          <div class="card">
+            <h4 data-noor-i18n="profileTitle">✏️ My name &amp; phone</h4>
+            <div class="fld">
+              <label for="noorProfileName" data-noor-i18n="profileNameL">Your name</label>
+              <input id="noorProfileName" type="text" autocomplete="name" />
+              <label for="noorProfilePhone" data-noor-i18n="profilePhoneL">Phone number</label>
+              <input id="noorProfilePhone" type="tel" autocomplete="tel" />
+            </div>
+            <button class="btn-primary" type="button" id="noorProfileSaveBtn" data-noor-i18n="profileSave">Save name &amp; phone</button>
+            <p id="noorProfileSavedMsg" style="display:none;margin-top:10px;font-weight:700;color:var(--teal);"></p>
+          </div>
+          <div class="card">
+            <h4 data-noor-i18n="sosCardTitle">🆘 Accident Alert</h4>
+            <p data-noor-i18n="sosCardNote"></p>
+            <div class="fld">
+              <label for="noorEmergName" data-noor-i18n="emergName">Family emergency contact name</label>
+              <input id="noorEmergName" type="text" autocomplete="name" />
+              <label for="noorEmergPhone" data-noor-i18n="emergPhone">Family emergency phone number</label>
+              <input id="noorEmergPhone" type="tel" autocomplete="tel" />
+            </div>
+            <button class="btn-primary" type="button" id="noorEmergSaveBtn" data-noor-i18n="emergSave">Save emergency contact</button>
+            <p id="noorEmergSavedMsg" style="display:none;margin-top:10px;font-weight:700;color:var(--teal);"></p>
+            <p data-noor-i18n="smsNote" style="margin-top:14px;"></p>
+            <button class="noor-btn-cancel" type="button" id="noorSmsPermBtn" data-noor-i18n="smsBtn">Allow automatic family SMS</button>
+            <p id="noorSmsPermState" style="margin-top:8px;font-weight:700;"></p>
+            <p data-noor-i18n="voiceNote" style="margin-top:14px;"></p>
+            <button class="noor-btn-cancel" type="button" id="noorVoiceSosBtn" data-noor-i18n="voiceOff">🎤 Voice SOS listening: OFF</button>
+            <p id="noorVoiceSosState" style="margin-top:8px;font-weight:700;"></p>
+            <p data-noor-i18n="bangNote" style="margin-top:14px;"></p>
+            <button class="noor-btn-cancel" type="button" id="noorBangBtn" data-noor-i18n="bangOff">🔊 Accident bang listening: OFF</button>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="noor-btn-cancel" type="button" id="noorBangSensMed" data-noor-i18n="bangSensMed" style="margin-top:0;">Sensitivity: Medium (very loud only)</button>
+              <button class="noor-btn-cancel" type="button" id="noorBangSensHigh" data-noor-i18n="bangSensHigh" style="margin-top:0;">Sensitivity: High</button>
+            </div>
+            <p id="noorBangState" style="margin-top:8px;font-weight:700;"></p>
+            <div style="margin-top:10px;">
+              <div style="font-weight:700;" data-noor-i18n="meterLabel">🎚️ Live sound level (for testing)</div>
+              <div style="position:relative;height:22px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px;">
+                <div id="noorBangMeterFill" style="height:100%;width:0%;background:#1e8e3e;"></div>
+                <div id="noorBangMeterLine" style="position:absolute;top:0;bottom:0;width:3px;background:#c62828;"></div>
+              </div>
+              <p id="noorBangMeterText" style="margin-top:6px;font-weight:700;">—</p>
+              <button class="noor-btn-cancel" type="button" id="noorMeterResetBtn" data-noor-i18n="meterReset">Reset loudest</button>
+            </div>
+            <p data-noor-i18n="testNote" style="margin-top:14px;"></p>
+            <button class="noor-btn-cancel" type="button" id="noorTestSosBtn" data-noor-i18n="testBtn">🧪 Test accident alert</button>
+          </div>
+          <div class="card">
+            <h4 data-noor-i18n="fbTitle">😍 Customer feedback</h4>
+            <div id="noorFbList"></div>
+          </div>
+          <div class="card">
+            <h4 data-noor-i18n="updateTitle">🔄 App update</h4>
+            <button type="button" class="noor-update-banner" id="noorUpdateBannerMore" style="display:none;">
+              <span class="ub-text" data-noor-i18n="updateBanner">🔄 New update available — tap to update</span>
+              <span class="ub-x" data-noor-update-dismiss="1" aria-hidden="true">✖</span>
+            </button>
+            <p id="noorUpdateStatus" style="font-weight:700;margin-top:8px;"></p>
+            <button class="btn-primary" type="button" id="noorUpdateCheckBtn" data-noor-i18n="updateCheck">Check for update</button>
+          </div>
           <button class="row-item" type="button" id="logoutBtn"><span class="ic" aria-hidden="true">🚪</span><span data-i18n="logout">লগ আউট</span><span class="val"></span></button>
         </section>
 
       </div>
+    </div>
+
+    <!-- Accident Alert overlay: full-screen, above everything -->
+    <div id="noorSosOverlay" role="alertdialog" aria-modal="true">
+      <span class="noor-sos-badge" id="noorSosTestBadge" data-noor-i18n="testBadge">🧪 TEST — no real alert</span>
+      <h2 id="noorSosTitle">🆘 Are you OK? · هل أنت بخير؟</h2>
+      <p class="noor-sos-sub" id="noorSosSub">Alert sends to your family in / سيصل التنبيه إلى عائلتك خلال</p>
+      <div id="noorSosCount">60</div>
+      <div id="noorSosMeterBox" style="display:none;max-width:520px;margin:10px auto 0;">
+        <div style="font-weight:800;" data-noor-i18n="meterLabel">🎚️ Live sound level (for testing)</div>
+        <div style="position:relative;height:24px;background:rgba(255,255,255,.25);border-radius:8px;overflow:hidden;margin-top:6px;">
+          <div id="noorSosMeterFill" style="height:100%;width:0%;background:#ffeb3b;"></div>
+          <div id="noorSosMeterLine" style="position:absolute;top:0;bottom:0;width:3px;background:#fff;"></div>
+        </div>
+        <p id="noorSosMeterText" style="font-weight:800;margin:6px 0 0;">—</p>
+      </div>
+      <p class="noor-sos-sub" id="noorSosSentNote" style="display:none;"></p>
+      <button type="button" class="noor-sos-ok" id="noorSosOkBtn" data-noor-i18n="imOk">✅ I am OK</button>
+      <a class="noor-sos-call999" id="noorSosCall999" href="tel:999" data-noor-i18n="call999">📞 Call 999</a>
+      <a class="noor-sos-family" id="noorSosFamilySms" href="#" style="display:none;" data-noor-i18n="familySms">✉️ Text my family</a>
+      <a class="noor-sos-family" id="noorSosFamilyWa" href="#" target="_blank" rel="noopener" style="display:none;background:#25d366;color:#fff;" data-noor-i18n="familyWa">Send family WhatsApp</a>
+      <button type="button" class="noor-sos-close" id="noorSosCloseBtn" style="display:none;" data-noor-i18n="close">Close</button>
     </div>
 
     <!-- chat input bar (thin & small, per request) -->
@@ -3654,15 +3781,16 @@
         var navIconCar = false;
         function onNavPosition(pos){
           if(!navLive) return;
+          if(typeof noorUpdateHeading === 'function') noorUpdateHeading(pos);
           if(typeof liveFeedFix === 'function') liveFeedFix(pos);
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           if(leafletMap){
             if(!navMarker){
               navMarker = L.marker([me.lat, me.lng], { icon: posMarkerIcon(), zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
-              navIconCar = (typeof delRun !== 'undefined' && !!delRun);
+              navIconCar = posMarkerIsCar();
             } else {
               navMarker.setLatLng([me.lat, me.lng]);
-              var wantCar = (typeof delRun !== 'undefined' && !!delRun);
+              var wantCar = posMarkerIsCar();
               if(wantCar !== navIconCar){
                 navIconCar = wantCar;
                 try{ navMarker.setIcon(posMarkerIcon()); }catch(e){}
@@ -3924,19 +4052,88 @@
            delivery car, not a dot — the swap happens on the next fix
            after the run starts/ends, on both position markers (the
            map-page dot and the live-navigation dot). */
+        /* v4.9: red 3D-look pickup marker — own inline SVG
+           artwork (not Google's asset), nose up/north; rotation
+           is a CSS transform on the INNER element so Leaflet's
+           positioning transform is untouched. Shown during a
+           delivery run or once a heading is known; otherwise the
+           plain blue dot remains. */
+        function noorPickupSvg(){
+          return '<svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<defs><linearGradient id="noorCarBody" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#8e1414"/><stop offset="0.28" stop-color="#e53935"/>' +
+            '<stop offset="0.55" stop-color="#ff6659"/><stop offset="0.8" stop-color="#c62828"/>' +
+            '<stop offset="1" stop-color="#7f0000"/></linearGradient>' +
+            '<linearGradient id="noorCarGlass" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#b3e5fc"/><stop offset="1" stop-color="#37474f"/></linearGradient></defs>' +
+            '<ellipse cx="32" cy="57" rx="17" ry="5" fill="rgba(0,0,0,0.35)"/>' +
+            '<rect x="10" y="14" width="7" height="13" rx="3" fill="#212121"/>' +
+            '<rect x="47" y="14" width="7" height="13" rx="3" fill="#212121"/>' +
+            '<rect x="10" y="42" width="7" height="13" rx="3" fill="#212121"/>' +
+            '<rect x="47" y="42" width="7" height="13" rx="3" fill="#212121"/>' +
+            '<path d="M17 58 L17 20 Q17 7 32 5 Q47 7 47 20 L47 58 Q47 61 43 61 L21 61 Q17 61 17 58 Z" fill="url(#noorCarBody)" stroke="#5f0000" stroke-width="1.6"/>' +
+            '<path d="M20 22 Q21 12 32 11 Q43 12 44 22 L43 27 L21 27 Z" fill="url(#noorCarGlass)"/>' +
+            '<rect x="20" y="29" width="24" height="11" rx="3" fill="#d32f2f" stroke="#8e1414" stroke-width="1"/>' +
+            '<rect x="23" y="31" width="18" height="3" rx="1.5" fill="rgba(255,255,255,0.35)"/>' +
+            '<path d="M20 42 L44 42 L44 57 Q44 59 41 59 L23 59 Q20 59 20 57 Z" fill="#455a64" stroke="#263238" stroke-width="1.4"/>' +
+            '<rect x="23" y="45" width="18" height="10" rx="2" fill="#37474f"/>' +
+            '<rect x="25" y="47" width="14" height="2" rx="1" fill="rgba(255,255,255,0.22)"/>' +
+            '<circle cx="22" cy="10" r="3" fill="#fff9c4" stroke="#f9a825" stroke-width="1"/>' +
+            '<circle cx="42" cy="10" r="3" fill="#fff9c4" stroke="#f9a825" stroke-width="1"/>' +
+            '<rect x="19" y="58" width="7" height="3" rx="1.5" fill="#ff8a80"/>' +
+            '<rect x="38" y="58" width="7" height="3" rx="1.5" fill="#ff8a80"/>' +
+            '<rect x="14" y="24" width="5" height="4" rx="2" fill="#b71c1c"/>' +
+            '<rect x="45" y="24" width="5" height="4" rx="2" fill="#b71c1c"/>' +
+            '</svg>';
+        }
+        var noorHeading = null, noorCarAngle = 0, noorPrevFixPos = null;
+        function noorBearingDeg(a, b){
+          var rad = Math.PI / 180;
+          var y = Math.sin((b.lng - a.lng) * rad) * Math.cos(b.lat * rad);
+          var x = Math.cos(a.lat * rad) * Math.sin(b.lat * rad) -
+            Math.sin(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos((b.lng - a.lng) * rad);
+          return (Math.atan2(y, x) / rad + 360) % 360;
+        }
+        function noorSetHeading(deg){
+          if(typeof deg !== 'number' || !isFinite(deg)) return;
+          deg = ((deg % 360) + 360) % 360;
+          var delta = ((deg - noorCarAngle) % 360 + 540) % 360 - 180;
+          noorCarAngle += delta;
+          noorHeading = deg;
+          document.querySelectorAll('.noor-car-rot').forEach(function(el){
+            el.style.transform = 'rotate(' + noorCarAngle + 'deg)';
+          });
+        }
+        /* Heading from GPS course when the phone provides it,
+           else bearing between fixes once he has moved >= 8 m. */
+        function noorUpdateHeading(pos){
+          if(!pos || !pos.coords) return;
+          var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          var course = pos.coords.heading;
+          if(typeof course === 'number' && isFinite(course) && course >= 0){
+            noorSetHeading(course);
+          } else if(noorPrevFixPos && navDistM(noorPrevFixPos, me) >= 8){
+            noorSetHeading(noorBearingDeg(noorPrevFixPos, me));
+          }
+          noorPrevFixPos = me;
+        }
         function carIcon(){
           return L.divIcon({
             className: 'nav-dot-wrap',
-            html: '<div class="car-badge">🚚</div>',
-            iconSize: [36, 36], iconAnchor: [18, 18]
+            html: '<div class="noor-car-wrap"><div class="noor-car-rot" style="transform:rotate(' + noorCarAngle + 'deg)">' + noorPickupSvg() + '</div></div>',
+            iconSize: [48, 48], iconAnchor: [24, 24]
           });
         }
+        function posMarkerIsCar(){
+          return !!((typeof delRun !== 'undefined' && delRun) || noorHeading != null);
+        }
         function posMarkerIcon(){
-          return (typeof delRun !== 'undefined' && delRun) ? carIcon() : blueDotIcon();
+          return posMarkerIsCar() ? carIcon() : blueDotIcon();
         }
         var liveLocIconCar = false;
         function onLiveLocFix(pos){
           if(!pos || !pos.coords) return;
+          noorUpdateHeading(pos);
           var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           liveLocPos = me;
           hideLiveLocNote();
@@ -3945,10 +4142,10 @@
           if(!leafletMap || typeof L === 'undefined') return;
           if(!liveLocMarker){
             liveLocMarker = L.marker([me.lat, me.lng], { icon: posMarkerIcon(), zIndexOffset: 1000, interactive: false }).addTo(leafletMap);
-            liveLocIconCar = !!delRun;
+            liveLocIconCar = posMarkerIsCar();
           } else {
             liveLocMarker.setLatLng([me.lat, me.lng]);
-            var wantCar = !!delRun;
+            var wantCar = posMarkerIsCar();
             if(wantCar !== liveLocIconCar){
               liveLocIconCar = wantCar;
               try{ liveLocMarker.setIcon(posMarkerIcon()); }catch(e){}
@@ -4646,7 +4843,7 @@
         function liveBuildTargets(){
           var list = [];
           if(liveMeOn && liveMeToken){
-            var meT = { id: liveMeToken, kind: 'me', name: 'Jahid', lang: curLang };
+            var meT = { id: liveMeToken, kind: 'me', name: noorProfileName(), driverName: noorProfileName(), driverPhone: noorProfilePhone(), lang: curLang };
             var rf = liveMeRunFields();
             if(rf){
               meT.nextName = rf.nextName; meT.nextLat = rf.nextLat; meT.nextLng = rf.nextLng;
@@ -4664,6 +4861,7 @@
                 id: tok, kind: 'stop', name: p.name, stopLat: p.lat, stopLng: p.lng,
                 ahead: aheadCount++,
                 etaMin: (typeof leg.duration === 'number' && leg.duration > 0) ? Math.max(1, Math.round(leg.duration / 60)) : null,
+                driverName: noorProfileName(), driverPhone: noorProfilePhone(),
                 lang: curLang
               });
             });
@@ -4713,7 +4911,7 @@
         function livePublish(me, kmh){
           var ts = Date.now();
           if(liveMeOn && liveMeToken){
-            fbPut(liveMeToken, { kind: 'me', name: 'Jahid', lat: me.lat, lng: me.lng, speedKmh: kmh, ts: ts })
+            fbPut(liveMeToken, { kind: 'me', name: noorProfileName(), driverName: noorProfileName(), driverPhone: noorProfilePhone(), heading: (typeof noorHeading !== 'undefined' ? noorHeading : null), lat: me.lat, lng: me.lng, speedKmh: kmh, ts: ts, lang: curLang })
               .then(function(){ if(liveMeFail){ liveMeFail = false; renderLiveCard(); } })
               .catch(function(){ if(!liveMeFail){ liveMeFail = true; renderLiveCard(); } });
           }
@@ -4723,7 +4921,7 @@
               var p = pinById(id); if(!p) return;
               var leg = delRun.legs[i] || {};
               fbPut(tok, {
-                kind: 'delivery', driverLat: me.lat, driverLng: me.lng, speedKmh: kmh, ts: ts,
+                kind: 'delivery', driverName: noorProfileName(), driverPhone: noorProfilePhone(), heading: (typeof noorHeading !== 'undefined' ? noorHeading : null), driverLat: me.lat, driverLng: me.lng, speedKmh: kmh, ts: ts,
                 stopName: p.name, stopLat: p.lat, stopLng: p.lng, ahead: i,
                 etaMins: (typeof leg.duration === 'number' && leg.duration > 0) ? Math.max(1, Math.round(leg.duration / 60)) : null,
                 lang: curLang, done: false
@@ -4834,7 +5032,7 @@
             delLiveTokens[id] = tok;
             var leg = delRun.legs[i] || {};
             jobs.push(fbPut(tok, {
-              kind: 'delivery', driverLat: startPos.lat, driverLng: startPos.lng, speedKmh: null, ts: Date.now(),
+              kind: 'delivery', driverName: noorProfileName(), driverPhone: noorProfilePhone(), driverLat: startPos.lat, driverLng: startPos.lng, speedKmh: null, ts: Date.now(),
               stopName: p.name, stopLat: p.lat, stopLng: p.lng, ahead: i,
               etaMins: (typeof leg.duration === 'number' && leg.duration > 0) ? Math.max(1, Math.round(leg.duration / 60)) : null,
               lang: curLang, done: false
@@ -4859,7 +5057,7 @@
           /* The terminal "done" payload is still written by the page
              itself — the driver position is gone from it, so this
              customer can no longer see him. */
-          fbPut(tok, { kind: 'delivery', done: true, stopName: p ? p.name : '', ts: Date.now() }).catch(function(){});
+          fbPut(tok, { kind: 'delivery', done: true, stopName: p ? p.name : '', ts: Date.now(), lang: curLang, driverName: noorProfileName(), driverPhone: noorProfilePhone() }).catch(function(){});
           /* v4.6: then clear the target natively (no service fix may
              overwrite the done node) and re-sync the rest, so the
              remaining stops' ahead counts shift up. */
@@ -6952,6 +7150,931 @@
           });
         });
         askAddAgent(T('askGreet'));
+
+        /* ============================================================
+           NOOR v4.9 ADDITIVE BLOCK (ported from HK improvements):
+           Accident Alert SOS, update checker, customer chat +
+           auto-translate, emoji feedback, edit name & phone.
+           Noor branding only — no company/panel, no Personal
+           Account. New strings: bn/en/ar; NT() falls back to
+           English for hi/ml/ur/tl/zh (the main T() falls back to
+           Bengali, so new UI deliberately does NOT use data-i18n).
+           Native bridge (NoorNative) is guarded everywhere — in a
+           plain browser every feature degrades, never crashes.
+           ============================================================ */
+        var APP_VERSION_CODE = 22;
+        var NOOR_VERSION_URL = 'https://jahid-5243.github.io/noor-live/version.json';
+        var NOOR_STR = {
+          bn: {
+            sosBtn:'🆘 Accident / SOS', updateBanner:'🔄 নতুন update আছে — tap করে update করো',
+            sosCardTitle:'🆘 Accident Alert', sosCardNote:'জোরে ধাক্কা লাগলে, খুব জোরে শব্দ হলে, বা "Accident, help me" বলে চিৎকার করলে app জিজ্ঞেস করবে "তুমি ঠিক আছো?" — ১ মিনিটে উত্তর না দিলে তোমার family-র কাছে location-সহ alert যাবে।',
+            emergName:'Family emergency contact-এর নাম', emergPhone:'Family emergency phone number',
+            emergSave:'Emergency contact সেভ করো', saved:'সেভ হয়েছে ✓',
+            smsNote:'SMS allow করলে accident alert-এর পর app নিজে family-কে SMS পাঠাবে। না হলে এক tap-এ পাঠাতে হবে।',
+            smsBtn:'Automatic family SMS allow করো', smsGranted:'✅ SMS allow করা আছে — family-কে নিজে SMS যাবে।', smsDenied:'SMS allow করা নেই — alert-এর পর এক tap-এ SMS/WhatsApp পাঠাতে হবে।',
+            voiceNote:'Voice SOS: এটা ON থাকলে আর app খোলা থাকলে "Accident, help me, help me" বলে চিৎকার করলেই alert শুরু হবে। "Call 999" বললে dialler খুলবে।',
+            voiceOff:'🎤 Voice SOS শোনা: OFF', voiceOn:'🎤 Voice SOS শোনা: ON',
+            voiceDenied:'Microphone allow করা নেই — voice SOS শুনতে পারবে না।', voiceUnsupported:'এই ফোনে / browser-এ Voice SOS নেই।',
+            bangNote:'Accident bang শোনা: শুধু খুবই জোরে শব্দ (দরজা জোরে বন্ধের চেয়েও অনেক বেশি) হলেই নিজে alert শুরু হবে — কথা বলতে হবে না। Sound meter দেখে দরজা জোরে বন্ধ করে দেখো: লাল দাগের নিচে থাকতে হবে।',
+            bangOff:'🔊 Accident bang শোনা: OFF', bangOn:'🔊 Accident bang শোনা: ON',
+            bangSensMed:'Sensitivity: Medium (শুধু খুব জোরে)', bangSensHigh:'Sensitivity: High',
+            bangDenied:'Microphone allow করা নেই — bang শোনা কাজ করবে না।', bangUnsupported:'এই ফোনে / browser-এ bang শোনা নেই।',
+            meterLabel:'🎚️ Live sound level (test-এর জন্য)', meterOff:'Sound meter বন্ধ — আগে bang শোনা ON করো।',
+            meterNow:'এখন শব্দ: {db} dB · সবচেয়ে জোরে: {hold} dB · লাল দাগ = alert level', meterReset:'Loudest reset করো',
+            testNote:'নিরাপদে try করো: test mode-এ countdown দেখাবে — আসল alert যাবে না, family-কে SMS-ও যাবে না।',
+            testBtn:'🧪 Accident alert test করো',
+            areYouOk:'🆘 তুমি ঠিক আছো?', sendingIn:'Family-র কাছে alert যাবে আর', seconds:'সেকেন্ডে',
+            imOk:'✅ আমি ঠিক আছি', call999:'📞 999-এ call করো', familySms:'✉️ Family-কে SMS পাঠাও', familyWa:'Family-কে WhatsApp পাঠাও',
+            close:'বন্ধ করো', testBadge:'🧪 TEST — আসল alert না',
+            sentTitle:'🚨 Alert পাঠানো হয়েছে', testSentTitle:'🧪 Test শেষ',
+            sentNote:'Family-র কাছে তোমার location-সহ alert পাঠানো হয়েছে। দরকার হলে 999-এ call করো।',
+            testSentNote:'এটা শুধু test ছিল — family-কে কোনো SMS যায়নি।',
+            familyAutoSent:'Family-কে SMS নিজে পাঠানো হয়েছে।',
+            smsText:'🚨 Accident alert! {name} হয়তো accident করেছে আর উত্তর দিচ্ছে না। Location: {link} Phone: {phone} — দয়া করে এখনই call করো / সাহায্য পাঠাও।',
+            updateTitle:'🔄 App update', updateCheck:'Update আছে কিনা দেখো', updateChecking:'Update দেখছি…',
+            updateAvailable:'🔄 নতুন update আছে — উপরের banner-এ tap করো, বা এখানে tap করো।', updateUpToDate:'✅ App up to date আছে।', updateFail:'Update দেখা যায়নি — internet দেখে আবার try করো।',
+            chatTitle:'💬 Customer-এর message', chatEmpty:'এখনো কোনো message নেই।', chatPh:'Reply লেখো…', chatSend:'পাঠাও',
+            chatYou:'তুমি', chatCustomer:'Customer', chatMeLink:'আমার live link',
+            fbTitle:'😍 Customer feedback', fbEmpty:'এখনো কোনো feedback আসেনি। Delivery শেষ হলে customer emoji দিতে পারবে।',
+            fbAvg:'গড়: {avg} / 5 · মোট {n}টা feedback',
+            profileTitle:'✏️ আমার নাম ও phone', profileNameL:'তোমার নাম', profilePhoneL:'Phone number', profileSave:'নাম ও phone সেভ করো'
+          },
+          en: {
+            sosBtn:'🆘 Accident / SOS', updateBanner:'🔄 New update available — tap to update',
+            sosCardTitle:'🆘 Accident Alert', sosCardNote:'If a strong crash is felt, an extreme bang is heard, or you shout "Accident, help me", the app asks "Are you OK?" — no answer in 1 minute and your family gets an alert with your location.',
+            emergName:'Family emergency contact name', emergPhone:'Family emergency phone number',
+            emergSave:'Save emergency contact', saved:'Saved ✓',
+            smsNote:'Allow SMS so the app can text your family automatically after an accident alert. Without it, you tap one button to send.',
+            smsBtn:'Allow automatic family SMS', smsGranted:'✅ SMS allowed — your family will be texted automatically.', smsDenied:'SMS not allowed — after an alert you tap one button to send SMS/WhatsApp.',
+            voiceNote:'Voice SOS: while this is on and the app is open, shout "Accident, help me, help me" and the alert starts. Say "Call 999" to open the dialler.',
+            voiceOff:'🎤 Voice SOS listening: OFF', voiceOn:'🎤 Voice SOS listening: ON',
+            voiceDenied:'Microphone not allowed — voice SOS cannot listen.', voiceUnsupported:'Voice SOS is not available on this phone / browser.',
+            bangNote:'Accident bang listening: only an EXTREME bang (far louder than a door slam) starts the alert by itself — you do not need to speak. Watch the sound meter and slam the door: it must stay below the red line.',
+            bangOff:'🔊 Accident bang listening: OFF', bangOn:'🔊 Accident bang listening: ON',
+            bangSensMed:'Sensitivity: Medium (very loud only)', bangSensHigh:'Sensitivity: High',
+            bangDenied:'Microphone not allowed — bang listening cannot work.', bangUnsupported:'Bang listening is not available on this phone / browser.',
+            meterLabel:'🎚️ Live sound level (for testing)', meterOff:'Sound meter off — turn on bang listening first.',
+            meterNow:'Sound now: {db} dB · loudest: {hold} dB · red line = alert level', meterReset:'Reset loudest',
+            testNote:'Try it safely: test mode shows the countdown — no real alert, no family SMS.',
+            testBtn:'🧪 Test accident alert',
+            areYouOk:'🆘 Are you OK?', sendingIn:'Alert sends to your family in', seconds:'seconds',
+            imOk:'✅ I am OK', call999:'📞 Call 999', familySms:'✉️ Text my family', familyWa:'Send family WhatsApp',
+            close:'Close', testBadge:'🧪 TEST — no real alert',
+            sentTitle:'🚨 Alert sent', testSentTitle:'🧪 Test finished',
+            sentNote:'An alert with your location has been sent for your family. Call 999 if you need help.',
+            testSentNote:'That was only a test — no SMS was sent to your family.',
+            familyAutoSent:'Your family was texted automatically.',
+            smsText:'🚨 Accident alert! {name} may have had an accident and is not answering. Location: {link} Phone: {phone} — please call now / send help.',
+            updateTitle:'🔄 App update', updateCheck:'Check for update', updateChecking:'Checking for update…',
+            updateAvailable:'🔄 A new update is available — tap the banner above, or tap here.', updateUpToDate:'✅ The app is up to date.', updateFail:'Could not check — check the internet and try again.',
+            chatTitle:'💬 Customer messages', chatEmpty:'No messages yet.', chatPh:'Write a reply…', chatSend:'Send',
+            chatYou:'You', chatCustomer:'Customer', chatMeLink:'My live link',
+            fbTitle:'😍 Customer feedback', fbEmpty:'No feedback yet. After a delivery, the customer can tap an emoji.',
+            fbAvg:'Average: {avg} / 5 · {n} feedback in total',
+            profileTitle:'✏️ My name & phone', profileNameL:'Your name', profilePhoneL:'Phone number', profileSave:'Save name & phone'
+          },
+          ar: {
+            sosBtn:'🆘 حادث / SOS', updateBanner:'🔄 يوجد تحديث جديد — اضغط للتحديث',
+            sosCardTitle:'🆘 تنبيه الحادث', sosCardNote:'إذا شعر التطبيق بصدمة قوية، أو سمع صوتًا شديدًا جدًا، أو صرخت "Accident, help me"، سيسألك "هل أنت بخير؟" — وإذا لم ترد خلال دقيقة واحدة، يصل تنبيه مع موقعك إلى عائلتك.',
+            emergName:'اسم جهة اتصال الطوارئ من العائلة', emergPhone:'رقم هاتف الطوارئ للعائلة',
+            emergSave:'حفظ جهة اتصال الطوارئ', saved:'تم الحفظ ✓',
+            smsNote:'اسمح بالرسائل النصية حتى يرسل التطبيق رسالة إلى عائلتك تلقائيًا بعد تنبيه الحادث. بدونها تضغط زرًا واحدًا للإرسال.',
+            smsBtn:'السماح برسالة SMS تلقائية للعائلة', smsGranted:'✅ الرسائل مسموحة — سيتم إرسال رسالة إلى عائلتك تلقائيًا.', smsDenied:'الرسائل غير مسموحة — بعد التنبيه تضغط زرًا واحدًا لإرسال SMS/WhatsApp.',
+            voiceNote:'الاستغاثة الصوتية: أثناء تشغيلها والتطبيق مفتوح، اصرخ "Accident, help me, help me" وسيبدأ التنبيه. قل "Call 999" لفتح الاتصال.',
+            voiceOff:'🎤 الاستماع للاستغاثة الصوتية: متوقف', voiceOn:'🎤 الاستماع للاستغاثة الصوتية: يعمل',
+            voiceDenied:'الميكروفون غير مسموح — الاستغاثة الصوتية لا تستطيع الاستماع.', voiceUnsupported:'الاستغاثة الصوتية غير متاحة على هذا الهاتف / المتصفح.',
+            bangNote:'الاستماع لصوت الحادث: صوت شديد جدًا فقط (أعلى بكثير من إغلاق الباب) يبدأ التنبيه بنفسه — لا تحتاج إلى الكلام. راقب مقياس الصوت وأغلق الباب بقوة: يجب أن يبقى تحت الخط الأحمر.',
+            bangOff:'🔊 الاستماع لصوت الحادث: متوقف', bangOn:'🔊 الاستماع لصوت الحادث: يعمل',
+            bangSensMed:'الحساسية: متوسطة (الصوت العالي جدًا فقط)', bangSensHigh:'الحساسية: عالية',
+            bangDenied:'الميكروفون غير مسموح — الاستماع لصوت الحادث لا يعمل.', bangUnsupported:'الاستماع لصوت الحادث غير متاح على هذا الهاتف / المتصفح.',
+            meterLabel:'🎚️ مستوى الصوت المباشر (للاختبار)', meterOff:'مقياس الصوت متوقف — شغّل الاستماع لصوت الحادث أولاً.',
+            meterNow:'الصوت الآن: {db} dB · الأعلى: {hold} dB · الخط الأحمر = مستوى التنبيه', meterReset:'إعادة تعيين الأعلى',
+            testNote:'جرّبه بأمان: وضع الاختبار يعرض العد التنازلي — لا تنبيه حقيقي ولا رسالة للعائلة.',
+            testBtn:'🧪 اختبار تنبيه الحادث',
+            areYouOk:'🆘 هل أنت بخير؟', sendingIn:'سيصل التنبيه إلى عائلتك خلال', seconds:'ثانية',
+            imOk:'✅ أنا بخير', call999:'📞 اتصل بـ 999', familySms:'✉️ أرسل رسالة إلى عائلتي', familyWa:'أرسل WhatsApp إلى العائلة',
+            close:'إغلاق', testBadge:'🧪 اختبار — لا تنبيه حقيقي',
+            sentTitle:'🚨 تم إرسال التنبيه', testSentTitle:'🧪 انتهى الاختبار',
+            sentNote:'تم إرسال تنبيه مع موقعك إلى عائلتك. اتصل بـ 999 إذا احتجت إلى مساعدة.',
+            testSentNote:'كان هذا اختبارًا فقط — لم يتم إرسال أي رسالة إلى عائلتك.',
+            familyAutoSent:'تم إرسال رسالة إلى عائلتك تلقائيًا.',
+            smsText:'🚨 تنبيه حادث! ربما تعرض {name} لحادث ولا يرد. الموقع: {link} الهاتف: {phone} — يرجى الاتصال الآن / إرسال المساعدة.',
+            updateTitle:'🔄 تحديث التطبيق', updateCheck:'التحقق من التحديث', updateChecking:'جارٍ التحقق من التحديث…',
+            updateAvailable:'🔄 يوجد تحديث جديد — اضغط الشريط أعلاه أو اضغط هنا.', updateUpToDate:'✅ التطبيق محدّث.', updateFail:'تعذر التحقق — تحقق من الإنترنت وحاول مجددًا.',
+            chatTitle:'💬 رسائل العملاء', chatEmpty:'لا رسائل بعد.', chatPh:'اكتب ردًا…', chatSend:'إرسال',
+            chatYou:'أنت', chatCustomer:'العميل', chatMeLink:'رابطي المباشر',
+            fbTitle:'😍 تقييم العملاء', fbEmpty:'لا تقييم بعد. بعد التوصيل يمكن للعميل الضغط على رمز تعبيري.',
+            fbAvg:'المتوسط: {avg} / 5 · مجموع {n} تقييم',
+            profileTitle:'✏️ اسمي ورقم هاتفي', profileNameL:'اسمك', profilePhoneL:'رقم الهاتف', profileSave:'حفظ الاسم والهاتف'
+          }
+        };
+        function NT(key){
+          var d = NOOR_STR[curLang];
+          if(d && d[key] != null) return d[key];
+          return (NOOR_STR.en[key] != null) ? NOOR_STR.en[key] : key;
+        }
+        function noorBridge(name){
+          try{
+            if(window.NoorNative && typeof window.NoorNative[name] === 'function')
+              return window.NoorNative[name].apply(window.NoorNative, Array.prototype.slice.call(arguments, 1));
+          }catch(e){}
+          return undefined;
+        }
+        function noorLsGet(k, fb){ try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return (v == null ? fb : v); }catch(e){ return fb; } }
+        function noorLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+        function noorFb(path, method, payload){
+          if(typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+          var opts = { method: method || 'GET' };
+          if(payload !== undefined){ opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(payload); }
+          return fetch(FB_BASE + path, opts).then(function(r){
+            if(!r || !r.ok) throw new Error('fb http ' + (r ? r.status : '?'));
+            return r;
+          });
+        }
+        function noorFbJson(path){
+          return noorFb(path, 'GET').then(function(r){ return r.json(); });
+        }
+
+        /* ----- profile (name & phone) + emergency contact ----- */
+        function noorProfile(){ var p = noorLsGet('noor_profile_v1', {}); return (p && typeof p === 'object') ? p : {}; }
+        function noorProfileName(){ var p = noorProfile(); return (p.name || currentName || 'Jahid'); }
+        function noorProfilePhone(){ var p = noorProfile(); return (p.phone || ''); }
+        function noorEmerg(){ var p = noorLsGet('noor_emerg_v1', {}); return (p && typeof p === 'object') ? p : {}; }
+        function noorDeviceId(){
+          if(liveMeToken) return liveMeToken;
+          var id = null;
+          try{ id = localStorage.getItem('noor_device_id') || null; }catch(e){}
+          if(!id){ id = liveNewToken(); try{ localStorage.setItem('noor_device_id', id); }catch(e){} }
+          return id;
+        }
+        /* Page-side PATCH of driver name/phone onto active live
+           nodes (native position PUTs may overwrite these fields —
+           the initial/page payloads also carry them; see edits in
+           livePublish/liveStartRunNodes/liveBuildTargets). */
+        var noorPatchedSig = {};
+        function noorPatchDriverFields(){
+          var sig = noorProfileName() + '|' + noorProfilePhone();
+          noorActiveTokens().forEach(function(th){
+            if(noorPatchedSig[th.token] === sig) return;
+            noorPatchedSig[th.token] = sig;
+            noorFb('/live/' + encodeURIComponent(th.token) + '.json', 'PATCH',
+              { driverName: noorProfileName(), driverPhone: noorProfilePhone() }).catch(function(){});
+          });
+        }
+
+        /* ----- auto-translate (MyMemory, adapted from HK) ----- */
+        var noorTrMem = {}, noorTrPending = {};
+        function noorTrDetect(text){
+          var s = String(text || '');
+          if(/[一-鿿㐀-䶿]/.test(s)) return 'zh';
+          if(/[؀-ۿݐ-ݿ]/.test(s)) return 'ar';
+          if(/[ঀ-৿]/.test(s)) return 'bn';
+          if(/[ऀ-ॿ]/.test(s)) return 'hi';
+          if(/[ഀ-ൿ]/.test(s)) return 'ml';
+          if(/[ऀ-ॿ]/.test(s)) return 'hi';
+          return 'en';
+        }
+        function noorTrMsgLang(m){
+          var l = (m && typeof m.lang === 'string') ? m.lang.toLowerCase().slice(0, 2) : '';
+          return /^[a-z]{2}$/.test(l) ? l : noorTrDetect(m && m.text);
+        }
+        function noorTrSkip(text){
+          var s = String(text || '').trim();
+          if(s.length < 3) return true;
+          return !/[A-Za-zÀ-ɏ؀-ۿऀ-ॿঀ-৿ഀ-ൿ㐀-鿿]/.test(s);
+        }
+        function noorTrHash(s){
+          var h1 = 5381, h2 = 52711, i, c;
+          for(i = 0; i < s.length; i++){ c = s.charCodeAt(i); h1 = ((h1 * 33) ^ c) >>> 0; h2 = ((h2 * 31) + c) >>> 0; }
+          return h1.toString(36) + '.' + h2.toString(36) + '.' + s.length;
+        }
+        function noorTrCacheGet(key){
+          if(Object.prototype.hasOwnProperty.call(noorTrMem, key)) return noorTrMem[key];
+          var all = noorLsGet('noor_tr_cache_v1', {});
+          if(all && typeof all[key] === 'string'){ noorTrMem[key] = all[key]; return all[key]; }
+          return null;
+        }
+        function noorTrCacheSet(key, val){
+          noorTrMem[key] = val;
+          var all = noorLsGet('noor_tr_cache_v1', {});
+          if(!all || typeof all !== 'object') all = {};
+          if(Object.keys(all).length > 200) all = {};
+          all[key] = val;
+          noorLsSet('noor_tr_cache_v1', all);
+        }
+        function noorTrCode(l){ return l === 'zh' ? 'zh-CN' : l; }
+        function noorTranslate(text, src, tgt){
+          var key = noorTrHash(text) + '|' + src + '|' + tgt;
+          var hit = noorTrCacheGet(key);
+          if(hit) return Promise.resolve(hit);
+          if(noorTrPending[key]) return noorTrPending[key];
+          if(typeof fetch !== 'function') return Promise.resolve(null);
+          var p = fetch('https://api.mymemory.translated.net/get?q=' +
+              encodeURIComponent(String(text).slice(0, 500)) +
+              '&langpair=' + encodeURIComponent(noorTrCode(src) + '|' + noorTrCode(tgt)))
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+              var tr = (d && d.responseData && typeof d.responseData.translatedText === 'string')
+                ? d.responseData.translatedText.trim() : '';
+              var st = d ? String(d.responseStatus) : '';
+              if(!tr || (st && st !== '200') ||
+                 /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID (SOURCE|TARGET|EMAIL)|NO QUERY SPECIFIED/i.test(tr))
+                return null;
+              if(tr === String(text).trim()) return null;
+              noorTrCacheSet(key, tr);
+              return tr;
+            })
+            .catch(function(){ return null; })
+            .then(function(v){ delete noorTrPending[key]; return v; });
+          noorTrPending[key] = p;
+          return p;
+        }
+        function noorTrApply(txEl, origEl, m, myLang){
+          try{
+            var src = noorTrMsgLang(m);
+            if(!myLang || src === myLang || noorTrSkip(m.text)) return;
+            noorTranslate(m.text, src, myLang).then(function(tr){
+              if(!tr) return;
+              txEl.textContent = tr;
+              origEl.textContent = '🌐 ' + m.text;
+              origEl.style.display = 'block';
+            });
+          }catch(e){}
+        }
+
+        /* ----- active / completed delivery tokens -----
+           Active = personal live token (when on) + per-stop tokens
+           in delLiveTokens (noor_live_run_v1). Completed tokens are
+           remembered when they DISAPPEAR from delLiveTokens (a stop
+           completed / run ended) so feedback can still be polled
+           after the live node is done/deleted. */
+        function noorActiveTokens(){
+          var out = [], seen = {};
+          if(liveMeOn && liveMeToken){ out.push({ token: liveMeToken, label: NT('chatMeLink') }); seen[liveMeToken] = true; }
+          Object.keys(delLiveTokens || {}).forEach(function(pinId){
+            var tok = delLiveTokens[pinId];
+            if(!tok || seen[tok]) return;
+            seen[tok] = true;
+            var p = pinById(Number(pinId));
+            out.push({ token: tok, label: p ? p.name : '' });
+          });
+          return out;
+        }
+        var noorSeenTokens = {};   /* token -> label, this session */
+        function noorDoneTokens(){ var a = noorLsGet('noor_done_tokens_v1', []); return Array.isArray(a) ? a : []; }
+        function noorTrackTokens(){
+          var active = {};
+          noorActiveTokens().forEach(function(th){
+            active[th.token] = true;
+            if(th.token !== liveMeToken) noorSeenTokens[th.token] = th.label || noorSeenTokens[th.token] || '';
+          });
+          var done = noorDoneTokens(), changed = false;
+          Object.keys(noorSeenTokens).forEach(function(tok){
+            if(active[tok]) return;
+            if(!done.some(function(d){ return d && d.token === tok; })){
+              done.unshift({ token: tok, label: noorSeenTokens[tok] || '', ts: Date.now() });
+              changed = true;
+            }
+            delete noorSeenTokens[tok];
+          });
+          if(changed){ noorLsSet('noor_done_tokens_v1', done.slice(0, 30)); noorPollFeedback(); }
+        }
+
+        /* ----- customer chat (app side) ----- */
+        var noorChatSig = '', noorChatMsgSigs = {};
+        function noorChatSorted(chatObj){
+          if(!chatObj || typeof chatObj !== 'object') return [];
+          return Object.keys(chatObj).sort().map(function(k){ return chatObj[k]; })
+            .filter(function(m){ return m && typeof m === 'object' && typeof m.text === 'string'; })
+            .sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+        }
+        function noorChatRenderMsgs(token, chatObj){
+          var box = document.querySelector('#noorChatThreads [data-noor-chat-msgs="' + token + '"]');
+          if(!box) return;
+          var msgs = noorChatSorted(chatObj);
+          var sig = curLang + '|' + msgs.map(function(m){ return (m.from || '') + ':' + (m.ts || 0) + ':' + (m.lang || '') + ':' + m.text; }).join('|');
+          if(noorChatMsgSigs[token] === sig) return;
+          noorChatMsgSigs[token] = sig;
+          box.innerHTML = '';
+          if(!msgs.length){
+            var em = document.createElement('div');
+            em.className = 'noor-chat-empty'; em.textContent = NT('chatEmpty');
+            box.appendChild(em);
+            return;
+          }
+          msgs.forEach(function(m){
+            var mine = (m.from === 'driver');
+            var b = document.createElement('div');
+            b.className = 'noor-chat-msg ' + (mine ? 'ncm-me' : 'ncm-cust');
+            var who = document.createElement('span');
+            who.className = 'ncm-who';
+            who.textContent = mine ? NT('chatYou') : NT('chatCustomer');
+            var tx = document.createElement('span');
+            tx.textContent = m.text;
+            var orig = document.createElement('span');
+            orig.className = 'ncm-orig'; orig.style.display = 'none';
+            b.appendChild(who); b.appendChild(tx); b.appendChild(orig);
+            if(!mine) noorTrApply(tx, orig, m, curLang);
+            if(typeof m.ts === 'number' && m.ts > 0){
+              var tm = document.createElement('span');
+              tm.className = 'ncm-time';
+              try{ tm.textContent = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }catch(e){ tm.textContent = ''; }
+              b.appendChild(tm);
+            }
+            box.appendChild(b);
+          });
+          box.scrollTop = box.scrollHeight;
+        }
+        function noorChatFetch(token){
+          return noorFbJson('/live/' + encodeURIComponent(token) + '/chat.json')
+            .then(function(c){ noorChatRenderMsgs(token, c); }).catch(function(){});
+        }
+        function noorRenderChatCard(){
+          var card = document.getElementById('noorChatCard'); if(!card) return;
+          var wrap = document.getElementById('noorChatThreads'); if(!wrap) return;
+          var threads = noorActiveTokens();
+          card.style.display = threads.length ? '' : 'none';
+          if(!threads.length){ noorChatSig = ''; noorChatMsgSigs = {}; return; }
+          var sig = threads.map(function(th){ return th.token + ':' + th.label; }).join('|') + '|' + curLang;
+          if(sig !== noorChatSig){
+            noorChatSig = sig;
+            wrap.innerHTML = '';
+            threads.forEach(function(th){
+              var blk = document.createElement('div');
+              blk.className = 'noor-chat-thread';
+              var head = document.createElement('div');
+              head.className = 'noor-chat-head';
+              head.textContent = '📍 ' + th.label;
+              var msgs = document.createElement('div');
+              msgs.className = 'noor-chat-msgs';
+              msgs.setAttribute('data-noor-chat-msgs', th.token);
+              var row = document.createElement('div');
+              row.className = 'noor-chat-sendrow';
+              var inp = document.createElement('input');
+              inp.type = 'text'; inp.maxLength = 500; inp.placeholder = NT('chatPh');
+              var btn = document.createElement('button');
+              btn.type = 'button'; btn.textContent = NT('chatSend');
+              var send = function(){
+                var text = (inp.value || '').slice(0, 500).trim();
+                if(!text) return;
+                inp.value = '';
+                noorFb('/live/' + encodeURIComponent(th.token) + '/chat.json', 'POST',
+                  { from: 'driver', text: text, ts: Date.now(), lang: curLang })
+                  .then(function(){ noorChatFetch(th.token); }).catch(function(){});
+              };
+              btn.addEventListener('click', send);
+              inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); send(); } });
+              row.appendChild(inp); row.appendChild(btn);
+              blk.appendChild(head); blk.appendChild(msgs); blk.appendChild(row);
+              wrap.appendChild(blk);
+            });
+          }
+          threads.forEach(function(th){ noorChatFetch(th.token); });
+        }
+
+        /* ----- emoji feedback (app side) -----
+           Viewer writes /feedback/<token> (survives the live node
+           being replaced/deleted) AND mirrors live/<token>.feedback.
+           App polls both for remembered completed tokens. */
+        var NOOR_FACES = ['😡', '🙁', '🙂', '😄', '😍'];
+        var noorFbCache = {};   /* token -> feedback object */
+        function noorFbValid(f){
+          return (f && typeof f === 'object' && typeof f.stars === 'number' && f.stars >= 1 && f.stars <= 5) ? f : null;
+        }
+        function noorRenderFeedback(){
+          var box = document.getElementById('noorFbList'); if(!box) return;
+          var rows = noorDoneTokens().filter(function(d){ return d && noorFbCache[d.token]; });
+          box.innerHTML = '';
+          if(!rows.length){
+            var em = document.createElement('p');
+            em.textContent = NT('fbEmpty');
+            box.appendChild(em);
+            return;
+          }
+          var sum = 0;
+          rows.forEach(function(d){ sum += noorFbCache[d.token].stars; });
+          var avg = document.createElement('p');
+          avg.style.fontWeight = '800';
+          avg.textContent = fmt(NT('fbAvg'), { avg: (sum / rows.length).toFixed(1), n: rows.length });
+          box.appendChild(avg);
+          rows.slice(0, 10).forEach(function(d){
+            var f = noorFbCache[d.token];
+            var row = document.createElement('div');
+            row.className = 'noor-fb-row';
+            var face = document.createElement('span');
+            face.className = 'noor-fb-face';
+            face.textContent = NOOR_FACES[Math.max(1, Math.min(5, Math.round(f.stars))) - 1];
+            var tx = document.createElement('span');
+            var when = '';
+            try{ if(f.ts) when = new Date(f.ts).toLocaleDateString(); }catch(e){}
+            tx.textContent = (d.label ? d.label + ' · ' : '') + f.stars + '/5' + (when ? ' · ' + when : '') +
+              (f.comment ? ' — ' + f.comment : '');
+            row.appendChild(face); row.appendChild(tx);
+            box.appendChild(row);
+          });
+        }
+        function noorPollFeedback(){
+          var done = noorDoneTokens().slice(0, 15);
+          if(!done.length){ noorRenderFeedback(); return; }
+          done.forEach(function(d){
+            if(!d || !d.token) return;
+            noorFbJson('/feedback/' + encodeURIComponent(d.token) + '.json')
+              .then(function(f){
+                if(noorFbValid(f)){ noorFbCache[d.token] = f; noorRenderFeedback(); return null; }
+                return noorFbJson('/live/' + encodeURIComponent(d.token) + '/feedback.json')
+                  .then(function(f2){ if(noorFbValid(f2)){ noorFbCache[d.token] = f2; noorRenderFeedback(); } });
+              })
+              .catch(function(){
+                noorFbJson('/live/' + encodeURIComponent(d.token) + '/feedback.json')
+                  .then(function(f2){ if(noorFbValid(f2)){ noorFbCache[d.token] = f2; noorRenderFeedback(); } })
+                  .catch(function(){});
+              });
+          });
+          noorRenderFeedback();
+        }
+
+        /* ----- Accident Alert SOS ----- */
+        var noorSos = { active: false, sent: false, source: '', test: false, deadline: 0, timer: null, lastAction: '', alertPayload: null };
+        var noorVoiceOn = false, noorBangOn = false;
+        var noorBangSens = 'medium';
+        try{ noorBangSens = localStorage.getItem('noor_bang_sens_v1') || 'medium'; }catch(e){}
+        if(noorBangSens !== 'high') noorBangSens = 'medium';
+        function noorSosPos(){
+          var p = null;
+          if(typeof liveLocPos !== 'undefined' && liveLocPos) p = liveLocPos;
+          else if(typeof navLastFix !== 'undefined' && navLastFix) p = navLastFix;
+          else if(typeof liveLastFix !== 'undefined' && liveLastFix) p = liveLastFix;
+          return (p && typeof p.lat === 'number' && typeof p.lng === 'number') ? p : null;
+        }
+        function noorSosAlarm(on){
+          try{
+            if(on){
+              if(navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 800]);
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if(AC){
+                if(!noorSos._ac) noorSos._ac = new AC();
+                if(noorSos._ac.resume) noorSos._ac.resume();
+                if(noorSos._beepTimer) clearInterval(noorSos._beepTimer);
+                noorSos._beepTimer = setInterval(function(){
+                  try{
+                    var ac = noorSos._ac, o = ac.createOscillator(), g = ac.createGain();
+                    o.type = 'square'; o.frequency.value = 880;
+                    g.gain.value = 0.12;
+                    o.connect(g); g.connect(ac.destination);
+                    o.start(); o.stop(ac.currentTime + 0.35);
+                    if(navigator.vibrate) navigator.vibrate(300);
+                  }catch(e){}
+                }, 900);
+              }
+            } else {
+              if(noorSos._beepTimer){ clearInterval(noorSos._beepTimer); noorSos._beepTimer = null; }
+              if(navigator.vibrate) navigator.vibrate(0);
+            }
+          }catch(e){}
+        }
+        function noorSosShow(id, show){
+          var el = document.getElementById(id);
+          if(el) el.style.display = show ? '' : 'none';
+        }
+        function noorSosStart(source, opts){
+          opts = opts || {};
+          if(noorSos.active && !noorSos.sent) return;
+          var test = !!opts.test || source === 'test';
+          /* 1 minute for EVERY trigger — manual, impact, bang,
+             voice and test mode alike. */
+          noorSos.active = true; noorSos.sent = false;
+          noorSos.source = source; noorSos.test = test;
+          noorSos.deadline = Date.now() + 60 * 1000;
+          noorSos.alertPayload = null;
+          var ov = document.getElementById('noorSosOverlay');
+          if(ov){ ov.style.display = 'block'; ov.classList.toggle('noor-sos-test', test); }
+          noorSosShow('noorSosTestBadge', test);
+          noorSosShow('noorSosMeterBox', test);
+          noorSosShow('noorSosOkBtn', true);
+          noorSosShow('noorSosCloseBtn', false);
+          noorSosShow('noorSosFamilySms', false);
+          noorSosShow('noorSosFamilyWa', false);
+          noorSosShow('noorSosSentNote', false);
+          var title = document.getElementById('noorSosTitle');
+          if(title) title.textContent = NT('areYouOk') + ' · Are you OK? · هل أنت بخير؟';
+          var sub = document.getElementById('noorSosSub');
+          if(sub){ sub.textContent = NT('sendingIn') + ' / Alert sends to your family in / سيصل التنبيه إلى عائلتك خلال'; sub.style.display = ''; }
+          noorSosAlarm(true);
+          noorSosTick();
+          if(noorSos.timer) clearInterval(noorSos.timer);
+          noorSos.timer = setInterval(noorSosTick, 200);
+          noorMeterStart();
+        }
+        function noorSosTick(){
+          if(!noorSos.active || noorSos.sent) return;
+          var left = Math.ceil((noorSos.deadline - Date.now()) / 1000);
+          var c = document.getElementById('noorSosCount');
+          if(c) c.textContent = String(Math.max(0, left));
+          if(left <= 0) noorSosSend();
+        }
+        function noorSosCancel(){
+          if(!noorSos.active || noorSos.sent) return;
+          noorSos.active = false;
+          noorSos.lastAction = 'cancelled';
+          if(noorSos.timer){ clearInterval(noorSos.timer); noorSos.timer = null; }
+          noorSosAlarm(false);
+          var ov = document.getElementById('noorSosOverlay');
+          if(ov) ov.style.display = 'none';
+        }
+        function noorSosClose(){
+          noorSos.active = false; noorSos.sent = false;
+          if(noorSos.timer){ clearInterval(noorSos.timer); noorSos.timer = null; }
+          noorSosAlarm(false);
+          var ov = document.getElementById('noorSosOverlay');
+          if(ov) ov.style.display = 'none';
+        }
+        function noorSosFamilyText(payload){
+          var link = (payload.lat != null && payload.lng != null)
+            ? 'https://www.google.com/maps?q=' + payload.lat + ',' + payload.lng : '';
+          return fmt(NT('smsText'), { name: payload.name || noorProfileName(), link: link, phone: payload.phone || noorProfilePhone() });
+        }
+        function noorSosSend(){
+          if(noorSos.sent) return;
+          noorSos.sent = true;
+          if(noorSos.timer){ clearInterval(noorSos.timer); noorSos.timer = null; }
+          noorSosAlarm(false);
+          var pos = noorSosPos();
+          var emerg = noorEmerg();
+          var payload = {
+            type: 'accident', source: noorSos.source, ts: Date.now(),
+            lat: pos ? pos.lat : null, lng: pos ? pos.lng : null,
+            name: noorProfileName(), phone: noorProfilePhone(),
+            emergencyName: emerg.name || '', emergencyPhone: emerg.phone || '',
+            status: noorSos.test ? 'test' : 'active'
+          };
+          noorSos.alertPayload = payload;
+          noorSos.lastAction = noorSos.test ? 'test-sent' : 'alert-sent';
+          noorFb('/alerts/' + encodeURIComponent(noorDeviceId()) + '.json', 'PUT', payload).catch(function(){});
+          var title = document.getElementById('noorSosTitle');
+          if(title) title.textContent = NT(noorSos.test ? 'testSentTitle' : 'sentTitle');
+          var sub = document.getElementById('noorSosSub');
+          if(sub) sub.style.display = 'none';
+          var c = document.getElementById('noorSosCount');
+          if(c) c.textContent = noorSos.test ? '🧪' : '🚨';
+          var note = document.getElementById('noorSosSentNote');
+          if(note){ note.textContent = NT(noorSos.test ? 'testSentNote' : 'sentNote'); note.style.display = ''; }
+          noorSosShow('noorSosOkBtn', false);
+          noorSosShow('noorSosCloseBtn', true);
+          /* Family: automatic SMS when allowed; otherwise one-tap
+             buttons. Test mode NEVER texts the family. */
+          if(!noorSos.test && payload.emergencyPhone){
+            var text = noorSosFamilyText(payload);
+            var auto = (noorBridge('smsPermissionState') === 'granted')
+              ? noorBridge('sendSms', payload.emergencyPhone, text) : undefined;
+            if(auto === true){
+              if(note) note.textContent = NT('sentNote') + ' ' + NT('familyAutoSent');
+            } else {
+              var sms = document.getElementById('noorSosFamilySms');
+              if(sms){ sms.href = 'sms:' + payload.emergencyPhone + '?&body=' + encodeURIComponent(text); sms.style.display = ''; }
+              var wa = document.getElementById('noorSosFamilyWa');
+              if(wa){
+                wa.href = 'https://wa.me/' + payload.emergencyPhone.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(text);
+                wa.style.display = '';
+              }
+            }
+          }
+        }
+        /* Voice phrases: "accident help me" / "help me" /
+           "call company" (adapted: alert family) / Arabic
+           ساعدوني start the countdown; "call 999" opens the
+           dialler only — never auto-dials. */
+        function noorSosVoiceHeard(raw){
+          var t = String(raw || '').toLowerCase().replace(/[^a-z0-9؀-ۿ ]+/g, ' ')
+            .replace(/\s+/g, ' ').trim();
+          if(!t) return;
+          if(t.indexOf('call 999') >= 0 || t.indexOf('call nine nine nine') >= 0){
+            noorSos.lastAction = 'dial999';
+            var a = document.getElementById('noorSosCall999');
+            try{ if(a) a.click(); }catch(e){}
+            return;
+          }
+          if(t.indexOf('accident help me') >= 0 || t.indexOf('help me') >= 0 ||
+             t.indexOf('call company') >= 0 || t.indexOf('call family') >= 0 ||
+             t.indexOf('ساعدوني') >= 0){
+            noorSosStart('voice');
+          }
+        }
+        window.NoorOnVoiceHeard = noorSosVoiceHeard;
+        window.NoorOnSosTrigger = function(json){
+          var src = 'impact';
+          try{ var o = JSON.parse(json || '{}'); if(o && o.source) src = o.source; }catch(e){}
+          noorBridge('clearPendingSos');
+          noorSosStart(src === 'bang' ? 'bang' : (src || 'impact'));
+        };
+        window.NoorOnSosPermission = function(){ noorRenderSosSettings(); };
+
+        /* ----- SOS settings card + sound meter ----- */
+        function noorRenderSosSettings(){
+          var emerg = noorEmerg();
+          var en = document.getElementById('noorEmergName');
+          var ep = document.getElementById('noorEmergPhone');
+          if(en && document.activeElement !== en) en.value = emerg.name || '';
+          if(ep && document.activeElement !== ep) ep.value = emerg.phone || '';
+          var smsState = noorBridge('smsPermissionState');
+          var ss = document.getElementById('noorSmsPermState');
+          if(ss) ss.textContent = smsState === 'granted' ? NT('smsGranted')
+            : (smsState === 'denied' ? NT('smsDenied') : '');
+          var vb = document.getElementById('noorVoiceSosBtn');
+          if(vb) vb.textContent = NT(noorVoiceOn ? 'voiceOn' : 'voiceOff');
+          var bb = document.getElementById('noorBangBtn');
+          if(bb) bb.textContent = NT(noorBangOn ? 'bangOn' : 'bangOff');
+          var med = document.getElementById('noorBangSensMed');
+          var high = document.getElementById('noorBangSensHigh');
+          if(med) med.style.borderColor = noorBangSens === 'medium' ? 'var(--teal)' : '';
+          if(high) high.style.borderColor = noorBangSens === 'high' ? 'var(--teal)' : '';
+          noorMeterRender();
+        }
+        function noorVoiceSet(on, auto){
+          var state = noorBridge('setVoiceSos', on === true);
+          if(state === 'on'){ noorVoiceOn = true; }
+          else if(state === 'off'){ noorVoiceOn = false; }
+          else if(state === 'denied' || state === 'unsupported'){
+            noorVoiceOn = false;
+            var vs = document.getElementById('noorVoiceSosState');
+            if(vs) vs.textContent = NT(state === 'denied' ? 'voiceDenied' : 'voiceUnsupported');
+          } else {
+            noorVoiceOn = false;
+            var vs2 = document.getElementById('noorVoiceSosState');
+            if(vs2 && !auto) vs2.textContent = NT('voiceUnsupported');
+          }
+          try{ localStorage.setItem('noor_voice_sos_v1', noorVoiceOn ? '1' : '0'); }catch(e){}
+          noorRenderSosSettings();
+          return noorVoiceOn;
+        }
+        function noorBangSet(on){
+          var state = noorBridge('setBangMonitor', on === true, noorBangSens);
+          if(state === 'on'){ noorBangOn = true; }
+          else if(state === 'off'){ noorBangOn = false; }
+          else if(state === 'denied' || state === 'unsupported'){
+            noorBangOn = false;
+            var bs = document.getElementById('noorBangState');
+            if(bs) bs.textContent = NT(state === 'denied' ? 'bangDenied' : 'bangUnsupported');
+          } else {
+            noorBangOn = false;
+            var bs2 = document.getElementById('noorBangState');
+            if(bs2) bs2.textContent = NT('bangUnsupported');
+          }
+          try{ localStorage.setItem('noor_bang_sos_v1', noorBangOn ? '1' : '0'); }catch(e){}
+          noorRenderSosSettings();
+          noorMeterStart();
+          return noorBangOn;
+        }
+        function noorBangThresholdDb(lvl){
+          if(lvl && typeof lvl.thresholdDb === 'number' && isFinite(lvl.thresholdDb)) return lvl.thresholdDb;
+          return noorBangSens === 'high' ? -2 : -1;
+        }
+        function noorMeterRender(){
+          var raw = noorBridge('soundLevel');
+          var lvl = null;
+          try{ lvl = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null; }catch(e){}
+          var pct = function(db){
+            if(typeof db !== 'number' || !isFinite(db)) return 0;
+            return Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+          };
+          var thr = noorBangThresholdDb(lvl);
+          [['noorBangMeterFill', 'noorBangMeterLine', 'noorBangMeterText'],
+           ['noorSosMeterFill', 'noorSosMeterLine', 'noorSosMeterText']].forEach(function(ids){
+            var fill = document.getElementById(ids[0]);
+            var line = document.getElementById(ids[1]);
+            var txt = document.getElementById(ids[2]);
+            if(line) line.style.left = pct(thr) + '%';
+            if(!lvl || !lvl.monitoring){
+              if(fill) fill.style.width = '0%';
+              if(txt) txt.textContent = NT('meterOff');
+              return;
+            }
+            if(fill){
+              fill.style.width = pct(lvl.peakDb) + '%';
+              fill.style.background = (lvl.peakDb >= thr) ? '#c62828' : '#1e8e3e';
+            }
+            if(txt) txt.textContent = fmt(NT('meterNow'), {
+              db: Math.round(lvl.peakDb), hold: Math.round(lvl.holdDb) });
+          });
+        }
+        var noorMeterTimer = null;
+        function noorMeterStart(){
+          if(noorMeterTimer) return;
+          noorMeterTimer = setInterval(function(){
+            var more = document.getElementById('page-more');
+            var ov = document.getElementById('noorSosOverlay');
+            var visible = (more && more.classList.contains('active')) ||
+                          (ov && ov.style.display === 'block');
+            if(visible) noorMeterRender();
+          }, 200);
+        }
+
+        /* ----- update checker ----- */
+        var noorUpdateRemote = null, noorUpdateDismissed = false;
+        var noorUpdateChecking = false, noorUpdateChecked = false, noorUpdateFailed = false;
+        function noorUpdateAvailable(){
+          return !!(noorUpdateRemote && typeof noorUpdateRemote.versionCode === 'number' &&
+                    noorUpdateRemote.versionCode > APP_VERSION_CODE &&
+                    typeof noorUpdateRemote.apkUrl === 'string' && noorUpdateRemote.apkUrl);
+        }
+        function noorRenderUpdate(){
+          var show = noorUpdateAvailable() && !noorUpdateDismissed;
+          ['noorUpdateBannerHome', 'noorUpdateBannerMore'].forEach(function(id){
+            var b = document.getElementById(id);
+            if(b) b.style.display = show ? 'flex' : 'none';
+          });
+          var st = document.getElementById('noorUpdateStatus');
+          if(st){
+            if(noorUpdateChecking) st.textContent = NT('updateChecking');
+            else if(noorUpdateAvailable()) st.textContent = NT('updateAvailable');
+            else if(noorUpdateChecked) st.textContent = NT('updateUpToDate');
+            else if(noorUpdateFailed) st.textContent = NT('updateFail');
+            else st.textContent = '';
+          }
+        }
+        function noorCheckUpdate(manual){
+          if(noorUpdateChecking) return;
+          noorUpdateChecking = true;
+          noorRenderUpdate();
+          var done = function(){ noorUpdateChecking = false; noorRenderUpdate(); };
+          try{
+            fetch(NOOR_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' })
+              .then(function(r){ if(!r || !r.ok) throw new Error('http'); return r.json(); })
+              .then(function(j){
+                if(j && typeof j === 'object'){
+                  noorUpdateRemote = j;
+                  noorUpdateChecked = true;
+                  noorUpdateFailed = false;
+                  if(manual && noorUpdateAvailable()) noorUpdateDismissed = false;
+                }
+                done();
+              })
+              .catch(function(){ if(manual) noorUpdateFailed = true; done(); });
+          }catch(e){ if(manual) noorUpdateFailed = true; done(); }
+        }
+        function noorOpenUpdate(){
+          if(!noorUpdateAvailable()) return;
+          var url = noorUpdateRemote.apkUrl;
+          try{ if(window.NoorNative && typeof window.NoorNative.openUrl === 'function'){ window.NoorNative.openUrl(url); return; } }catch(e){}
+          try{ window.open(url, '_blank'); }catch(e){
+            try{ window.location.href = url; }catch(e2){}
+          }
+        }
+
+        /* ----- render all new static texts (language-aware) ----- */
+        function noorRenderTexts(){
+          document.querySelectorAll('[data-noor-i18n]').forEach(function(el){
+            el.textContent = NT(el.getAttribute('data-noor-i18n'));
+          });
+          var prof = noorProfile();
+          var pn = document.getElementById('noorProfileName');
+          var pp = document.getElementById('noorProfilePhone');
+          if(pn && document.activeElement !== pn) pn.value = prof.name || currentName || '';
+          if(pp && document.activeElement !== pp) pp.value = prof.phone || '';
+          noorRenderSosSettings();
+          noorRenderUpdate();
+          noorRenderFeedback();
+          noorChatSig = ''; /* force chat card rebuild in new language */
+          noorRenderChatCard();
+        }
+
+        /* ----- wiring ----- */
+        (function(){
+          var sosBtn = document.getElementById('noorSosBtn');
+          if(sosBtn) sosBtn.addEventListener('click', function(){ noorSosStart('manual'); });
+          var okBtn = document.getElementById('noorSosOkBtn');
+          if(okBtn) okBtn.addEventListener('click', noorSosCancel);
+          var closeBtn = document.getElementById('noorSosCloseBtn');
+          if(closeBtn) closeBtn.addEventListener('click', noorSosClose);
+          var testBtn = document.getElementById('noorTestSosBtn');
+          if(testBtn) testBtn.addEventListener('click', function(){ noorSosStart('test'); });
+          var emergSave = document.getElementById('noorEmergSaveBtn');
+          if(emergSave) emergSave.addEventListener('click', function(){
+            noorLsSet('noor_emerg_v1', {
+              name: (document.getElementById('noorEmergName').value || '').trim(),
+              phone: (document.getElementById('noorEmergPhone').value || '').trim()
+            });
+            var m = document.getElementById('noorEmergSavedMsg');
+            if(m){ m.textContent = NT('saved'); m.style.display = 'block'; }
+          });
+          var smsBtn = document.getElementById('noorSmsPermBtn');
+          if(smsBtn) smsBtn.addEventListener('click', function(){
+            noorBridge('requestSmsPermission');
+            noorRenderSosSettings();
+          });
+          var voiceBtn = document.getElementById('noorVoiceSosBtn');
+          if(voiceBtn) voiceBtn.addEventListener('click', function(){ noorVoiceSet(!noorVoiceOn); });
+          var bangBtn = document.getElementById('noorBangBtn');
+          if(bangBtn) bangBtn.addEventListener('click', function(){ noorBangSet(!noorBangOn); });
+          var med = document.getElementById('noorBangSensMed');
+          if(med) med.addEventListener('click', function(){
+            noorBangSens = 'medium';
+            try{ localStorage.setItem('noor_bang_sens_v1', noorBangSens); }catch(e){}
+            if(noorBangOn) noorBangSet(true); else noorRenderSosSettings();
+          });
+          var high = document.getElementById('noorBangSensHigh');
+          if(high) high.addEventListener('click', function(){
+            noorBangSens = 'high';
+            try{ localStorage.setItem('noor_bang_sens_v1', noorBangSens); }catch(e){}
+            if(noorBangOn) noorBangSet(true); else noorRenderSosSettings();
+          });
+          var reset = document.getElementById('noorMeterResetBtn');
+          if(reset) reset.addEventListener('click', function(){ noorBridge('resetSoundHold'); noorMeterRender(); });
+          var profSave = document.getElementById('noorProfileSaveBtn');
+          if(profSave) profSave.addEventListener('click', function(){
+            var name = (document.getElementById('noorProfileName').value || '').trim();
+            var phone = (document.getElementById('noorProfilePhone').value || '').trim();
+            noorLsSet('noor_profile_v1', { name: name, phone: phone });
+            if(name){
+              currentName = name;
+              var pnEl = document.getElementById('profileName');
+              if(pnEl) pnEl.textContent = name;
+              if(typeof renderGreeting === 'function') renderGreeting();
+            }
+            noorPatchedSig = {};
+            noorPatchDriverFields();
+            var m = document.getElementById('noorProfileSavedMsg');
+            if(m){ m.textContent = NT('saved'); m.style.display = 'block'; }
+          });
+          ['noorUpdateBannerHome', 'noorUpdateBannerMore'].forEach(function(id){
+            var b = document.getElementById(id);
+            if(!b) return;
+            b.addEventListener('click', function(ev){
+              var t = ev && ev.target;
+              if(t && t.getAttribute && t.getAttribute('data-noor-update-dismiss')){
+                noorUpdateDismissed = true;
+                noorRenderUpdate();
+                return;
+              }
+              noorOpenUpdate();
+            });
+          });
+          var updBtn = document.getElementById('noorUpdateCheckBtn');
+          if(updBtn) updBtn.addEventListener('click', function(){
+            if(noorUpdateAvailable()) noorOpenUpdate();
+            else noorCheckUpdate(true);
+          });
+        })();
+
+        /* ----- init: restore listening, pending SOS, update,
+           chat/feedback polling, language-change re-render ----- */
+        (function(){
+          var prof = noorProfile();
+          if(prof.name){
+            currentName = prof.name;
+            var pnEl = document.getElementById('profileName');
+            if(pnEl) pnEl.textContent = prof.name;
+          }
+          noorRenderTexts();
+          var wantVoice = false, wantBang = false;
+          try{
+            wantVoice = localStorage.getItem('noor_voice_sos_v1') === '1';
+            wantBang = localStorage.getItem('noor_bang_sos_v1') === '1';
+          }catch(e){}
+          if(wantVoice && noorBridge('voiceSosState') === 'granted') noorVoiceSet(true, true);
+          if(wantBang && noorBridge('bangState') === 'granted') noorBangSet(true);
+          var pending = noorBridge('getPendingSos');
+          if(pending){
+            noorBridge('clearPendingSos');
+            var src = 'impact', ts = 0;
+            try{ var o = JSON.parse(pending); src = o.source || src; ts = o.ts || 0; }catch(e){}
+            if(Date.now() - ts < 300000) noorSosStart(src === 'bang' ? 'bang' : (src || 'impact'));
+          }
+          noorMeterStart();
+          noorCheckUpdate(false);
+          noorTrackTokens();
+          noorPollFeedback();
+          var lastLang = curLang, wasInApp = false, tick = 0;
+          setInterval(function(){
+            tick++;
+            if(curLang !== lastLang){ lastLang = curLang; noorRenderTexts(); }
+            /* login overwrites currentName — re-apply saved profile once per entry */
+            if(inApp && !wasInApp){
+              var p2 = noorProfile();
+              if(p2.name){
+                currentName = p2.name;
+                var el2 = document.getElementById('profileName');
+                if(el2) el2.textContent = p2.name;
+                if(typeof renderGreeting === 'function') renderGreeting();
+              }
+              noorRenderTexts();
+            }
+            wasInApp = !!inApp;
+            noorTrackTokens();
+            if(tick % 2 === 0) noorRenderChatCard();      /* ~6 s */
+            if(tick % 5 === 0) noorPatchDriverFields();   /* ~15 s */
+            if(tick % 7 === 0) noorPollFeedback();        /* ~21 s */
+          }, 3000);
+        })();
+        /* Test hooks (harness): drive the new flows without hardware. */
+        window.NoorV49 = {
+          sosStart: noorSosStart, sosCancel: noorSosCancel, sosClose: noorSosClose,
+          voiceHeard: noorSosVoiceHeard, checkUpdate: noorCheckUpdate,
+          state: function(){ return { active: noorSos.active, sent: noorSos.sent,
+            source: noorSos.source, test: noorSos.test, lastAction: noorSos.lastAction,
+            payload: noorSos.alertPayload, voiceOn: noorVoiceOn, bangOn: noorBangOn,
+            bangSens: noorBangSens, versionCode: APP_VERSION_CODE,
+            updateAvailable: noorUpdateAvailable() }; }
+        };
 
         /* initial render in Bengali */
         renderDayLine();
