@@ -14,6 +14,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- v4.3: needed for the agent's voice input (SpeechRecognizer) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- v4.9 Accident Alert: automatic family SMS after an alert,
+         vibration on a trigger, the full-screen "Are you OK?"
+         notification, and the microphone foreground-service type
+         for extreme-bang listening -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- v4.3: lets Android 11+ package visibility see the speech
          recognition service, so SpeechRecognizer availability checks
@@ -88,11 +96,12 @@
             </intent-filter>
         </activity>
 
-        <!-- GPS auto trip recording (started/stopped from the page via NoorNative) -->
+        <!-- GPS auto trip recording (started/stopped from the page via NoorNative);
+             v4.9 also hosts the accident bang monitor, hence microphone -->
         <service
             android:name=".TripRecordService"
             android:exported="false"
-            android:foregroundServiceType="location" />
+            android:foregroundServiceType="location|microphone" />
 
         <!-- Hourly road alerts: fired by our own AlarmManager PendingIntent only -->
         <receiver
