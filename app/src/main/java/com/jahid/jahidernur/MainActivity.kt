@@ -18,6 +18,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.telephony.SmsManager
 import android.view.View
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
@@ -72,6 +73,17 @@ import org.json.JSONObject
  *  - isHourlyAlerts()    -> whether hourly alerts are on
  *  - setRoutine(json)    -> the duty routine {dutyStart, dutyEnd, offDay}
  *                           the alert hours are derived from
+ *  - openUrl(url)        -> open an http(s) link in the system browser
+ *                           (v4.9, e.g. the update APK download)
+ *  - Accident Alert (v4.9, ported from the HK app): getPendingSos() /
+ *    clearPendingSos(), smsPermissionState() / requestSmsPermission() /
+ *    sendSms(number, text), voiceSosState() / setVoiceSos(on) (the
+ *    continuous "Accident, help me" listener; heard text is pushed as
+ *    window.NoorOnVoiceHeard(text)), setBangMonitor(on, sensitivity) /
+ *    bangState() / soundLevel() / resetSoundHold() (see
+ *    [AccidentMonitor]); permission answers are pushed as
+ *    window.NoorOnSosPermission(), impact/bang triggers as
+ *    window.NoorOnSosTrigger(json)
  * Recorded GPS trips are pushed back into the page by calling
  * window.NoorOnTrips(jsonArrayString).
  */
@@ -105,6 +117,17 @@ class MainActivity : Activity() {
     private var voiceListening = false
     private var pendingVoiceLang: String? = null
 
+    // Accident Alert Voice SOS state (v4.9). A SEPARATE recognizer
+    // from the one-shot voice input above: this one loops in the
+    // foreground while the driver has it on, listening for the SOS
+    // phrase. voiceSosWanted is the user's on/off choice;
+    // voiceSosPausedForInput marks a temporary pause while a
+    // one-shot voice-input session owns the mic (one mic, one
+    // listener), after which listening resumes on its own.
+    private var voiceSosRecognizer: SpeechRecognizer? = null
+    private var voiceSosWanted = false
+    private var voiceSosPausedForInput = false
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,6 +138,14 @@ class MainActivity : Activity() {
         // v3.9 (FIX C): if the app was opened from a shared location
         // link, extract the coordinates now (page picks them up later).
         handleSharedIntent(intent)
+        // v4.9: opened from the accident-alert notification? The page
+        // is not loaded yet, so it picks the pending flag up via
+        // getPendingSos() on load; this only covers a live page.
+        handleSosIntent(intent)
+        // v4.9: Voice SOS is not listening in a fresh activity, so a
+        // stale "voice owns the mic" flag (process killed while it
+        // was on) must not keep the bang monitor paused forever.
+        AccidentMonitor.setVoiceActive(this, false)
 
         webView = WebView(this)
         setContentView(webView)
@@ -203,6 +234,7 @@ class MainActivity : Activity() {
 
         restoreAutoRecord()
         restoreLiveShare()
+        restoreBangMonitor()
 
         // v3.8: keep the auto-record watchdog chain armed while the user
         // wants recording on, so a service killed by the phone's battery
@@ -371,6 +403,157 @@ class MainActivity : Activity() {
         fun setRoutine(json: String) {
             mainHandler.post { saveRoutine(json) }
         }
+
+        /**
+         * v4.9: open a web link in the system browser (Chrome). The
+         * WebView cannot download/install an APK itself, so the
+         * update banner hands the APK URL out through an ACTION_VIEW
+         * intent; Android then asks the driver to tap Install, as
+         * required for sideloads. http(s) only — the page can never
+         * launch other schemes through this door.
+         */
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            val u = url.trim()
+            if (!u.startsWith("https://") && !u.startsWith("http://")) return
+            mainHandler.post { openExternalLink(u) }
+        }
+
+        // ---- Accident Alert bridge (v4.9) ----
+
+        /** Pending impact/bang trigger JSON, or "" (page polls on load). */
+        @JavascriptInterface
+        fun getPendingSos(): String = AccidentMonitor.pendingJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun clearPendingSos() {
+            AccidentMonitor.clearPending(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun smsPermissionState(): String =
+            if (checkSelfPermission(Manifest.permission.SEND_SMS) ==
+                PackageManager.PERMISSION_GRANTED) "granted" else "denied"
+
+        @JavascriptInterface
+        fun requestSmsPermission() {
+            mainHandler.post {
+                if (checkSelfPermission(Manifest.permission.SEND_SMS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.SEND_SMS), REQ_SMS)
+                }
+            }
+        }
+
+        /**
+         * Automatic family SMS after an alert. Returns false when
+         * permission is missing — the page then shows one-tap
+         * SMS/WhatsApp buttons instead (honest fallback).
+         */
+        @JavascriptInterface
+        fun sendSms(number: String, text: String): Boolean {
+            val num = number.trim()
+            if (num.isEmpty() || text.isBlank()) return false
+            if (checkSelfPermission(Manifest.permission.SEND_SMS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) return false
+            return try {
+                val sms: SmsManager = if (Build.VERSION.SDK_INT >= 31) {
+                    getSystemService(SmsManager::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    SmsManager.getDefault()
+                }
+                val parts = sms.divideMessage(text)
+                sms.sendMultipartTextMessage(num, null, parts, null, null)
+                true
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun voiceSosState(): String = when {
+            !SpeechRecognizer.isRecognitionAvailable(this@MainActivity) -> "unsupported"
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED -> "granted"
+            else -> "denied"
+        }
+
+        /**
+         * Turn Voice SOS listening on/off. Returns the resulting
+         * state for the page: on / off / denied / unsupported.
+         * Permission is asked in context (the More toggle).
+         */
+        @JavascriptInterface
+        fun setVoiceSos(on: Boolean): String {
+            if (!on) {
+                mainHandler.post { stopVoiceSos() }
+                return "off"
+            }
+            if (!SpeechRecognizer.isRecognitionAvailable(this@MainActivity)) {
+                return "unsupported"
+            }
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                mainHandler.post {
+                    requestPermissions(
+                        arrayOf(Manifest.permission.RECORD_AUDIO), REQ_VOICE_SOS_MIC
+                    )
+                }
+                return "denied"
+            }
+            mainHandler.post { startVoiceSos() }
+            return "on"
+        }
+
+        @JavascriptInterface
+        fun bangState(): String =
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED) "granted" else "denied"
+
+        /**
+         * Turn extreme-bang listening on/off (+ sensitivity). The
+         * monitor thread itself lives in TripRecordService; here we
+         * persist the choice, ask permission in context, and start
+         * the service so it hosts the monitor (bang listening alone
+         * keeps the service alive — see TripRecordService). Turning
+         * it off stops the service only when neither auto-record
+         * nor live sharing needs it.
+         */
+        @JavascriptInterface
+        fun setBangMonitor(on: Boolean, sensitivity: String): String {
+            AccidentMonitor.setBangEnabled(this@MainActivity, on, sensitivity)
+            AccidentMonitor.resetHold()
+            if (!on) {
+                mainHandler.post { maybeStopServiceAfterBangOff() }
+                return "off"
+            }
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                mainHandler.post {
+                    requestPermissions(
+                        arrayOf(Manifest.permission.RECORD_AUDIO), REQ_BANG_MIC
+                    )
+                }
+                return "denied"
+            }
+            mainHandler.post { startTripServiceForBang() }
+            return "on"
+        }
+
+        /** Live sound level JSON for the calibration meter. */
+        @JavascriptInterface
+        fun soundLevel(): String = AccidentMonitor.soundLevelJson(this@MainActivity)
+
+        /** Clear the meter's held peak (calibration re-test). */
+        @JavascriptInterface
+        fun resetSoundHold() {
+            AccidentMonitor.resetHold()
+        }
     }
 
     // ------------------------------------------------------------------
@@ -474,6 +657,11 @@ class MainActivity : Activity() {
             pushVoiceError("unavailable")
             return
         }
+        // v4.9: one mic, one listener — pause the Voice SOS loop
+        // for this one-shot session (it resumes in endVoiceSession)
+        // and keep the bang monitor paused while we listen.
+        pauseVoiceSosForInput()
+        AccidentMonitor.setVoiceActive(this, true)
         destroyRecognizer()
         val rec = SpeechRecognizer.createSpeechRecognizer(this)
         speechRecognizer = rec
@@ -530,6 +718,11 @@ class MainActivity : Activity() {
     private fun endVoiceSession() {
         voiceListening = false
         destroyRecognizer()
+        // v4.9: hand the mic back — bang monitoring may resume
+        // unless Voice SOS is on, and a paused Voice SOS loop
+        // restarts itself now that the one-shot session is over.
+        if (!voiceSosWanted) AccidentMonitor.setVoiceActive(this, false)
+        resumeVoiceSosAfterInput()
     }
 
     private fun destroyRecognizer() {
@@ -560,6 +753,191 @@ class MainActivity : Activity() {
             if (!isFinishing && !isDestroyed) {
                 webView.evaluateJavascript(js, null)
             }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Accident Alert Voice SOS (v4.9): continuous foreground
+    // SpeechRecognizer listening for "Accident, help me, help me".
+    // Heard text (partial results too, so a shouted phrase is caught
+    // early) is pushed to the page as window.NoorOnVoiceHeard(text);
+    // the page decides whether it is the SOS phrase. Foreground
+    // only — Android does not allow background mic listening for
+    // this; the impact + bang monitors in TripRecordService cover
+    // screen-off. Separate recognizer from the one-shot voice
+    // input above; the two never listen at the same time.
+    // ------------------------------------------------------------------
+
+    private fun startVoiceSos() {
+        voiceSosWanted = true
+        AccidentMonitor.setVoiceActive(this, true)
+        if (voiceListening) {
+            // A one-shot voice-input session owns the mic right now;
+            // endVoiceSession resumes us when it finishes.
+            voiceSosPausedForInput = true
+            return
+        }
+        voiceSosPausedForInput = false
+        if (voiceSosRecognizer == null) {
+            voiceSosRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            voiceSosRecognizer?.setRecognitionListener(object : RecognitionListener {
+                override fun onResults(results: Bundle?) {
+                    val texts = results?.getStringArrayList(
+                        SpeechRecognizer.RESULTS_RECOGNITION
+                    )
+                    texts?.firstOrNull()?.let { pushVoiceHeard(it) }
+                    restartVoiceSos(350)
+                }
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    val texts = partialResults?.getStringArrayList(
+                        SpeechRecognizer.RESULTS_RECOGNITION
+                    )
+                    // Partial results catch a shouted phrase early,
+                    // before the driver finishes speaking.
+                    texts?.firstOrNull()?.let { pushVoiceHeard(it) }
+                }
+
+                override fun onError(error: Int) {
+                    // No-match / timeout are normal in a quiet cab:
+                    // keep listening with a small backoff. A hard
+                    // error (mic busy, permission) backs off longer.
+                    val delay = if (error == SpeechRecognizer.ERROR_NO_MATCH ||
+                        error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                    ) 400L else 2500L
+                    restartVoiceSos(delay)
+                }
+
+                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+        }
+        listenVoiceSosOnce()
+    }
+
+    private fun listenVoiceSosOnce() {
+        if (!voiceSosWanted || voiceSosPausedForInput || voiceListening) return
+        try {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
+            }
+            voiceSosRecognizer?.startListening(intent)
+        } catch (e: Exception) {
+            restartVoiceSos(2500)
+        }
+    }
+
+    private fun restartVoiceSos(delayMs: Long) {
+        if (!voiceSosWanted) return
+        mainHandler.postDelayed({ listenVoiceSosOnce() }, delayMs)
+    }
+
+    private fun stopVoiceSos() {
+        voiceSosWanted = false
+        voiceSosPausedForInput = false
+        AccidentMonitor.setVoiceActive(this, false)
+        try { voiceSosRecognizer?.stopListening() } catch (e: Exception) { }
+        try { voiceSosRecognizer?.cancel() } catch (e: Exception) { }
+    }
+
+    /** One-shot voice input is taking the mic: pause the SOS loop. */
+    private fun pauseVoiceSosForInput() {
+        if (!voiceSosWanted || voiceSosPausedForInput) return
+        voiceSosPausedForInput = true
+        try { voiceSosRecognizer?.stopListening() } catch (e: Exception) { }
+        try { voiceSosRecognizer?.cancel() } catch (e: Exception) { }
+    }
+
+    /** One-shot voice input finished: resume the SOS loop if wanted. */
+    private fun resumeVoiceSosAfterInput() {
+        if (!voiceSosWanted || !voiceSosPausedForInput) return
+        startVoiceSos()
+    }
+
+    private fun pushVoiceHeard(text: String) {
+        if (!::webView.isInitialized || !pageLoaded) return
+        val js = "if (window.NoorOnVoiceHeard) { window.NoorOnVoiceHeard(" +
+            JSONObject.quote(text) + "); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    /** A SOS-related permission answer arrived: let the page re-render. */
+    private fun pushSosPermission() {
+        if (!::webView.isInitialized || !pageLoaded) return
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(
+                    "if (window.NoorOnSosPermission) { window.NoorOnSosPermission(); }", null
+                )
+            }
+        }
+    }
+
+    /** Accident notification tapped / full-screen intent fired. */
+    private fun handleSosIntent(intent: Intent?) {
+        val json = intent?.getStringExtra(EXTRA_SOS) ?: return
+        if (json.isEmpty()) return
+        if (pageLoaded) pushSosToPage(json)
+        // Before page load the page picks the pending flag up via
+        // getPendingSos() on load — nothing else needed here.
+    }
+
+    private fun pushSosToPage(json: String) {
+        if (!::webView.isInitialized) return
+        val js = "if (window.NoorOnSosTrigger) { window.NoorOnSosTrigger(" +
+            JSONObject.quote(json) + "); }"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    /**
+     * v4.9: bang listening was left on — make sure TripRecordService
+     * is hosting the monitors (it may have been killed, or never
+     * started because auto-record and live sharing are both off).
+     */
+    private fun restoreBangMonitor() {
+        if (!AccidentMonitor.bangEnabled(this)) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        startTripServiceForBang()
+    }
+
+    private fun startTripServiceForBang() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        try {
+            TripRecordService.start(this)
+        } catch (e: Exception) {
+            // Start refused (background limits): the next app open
+            // or auto-record start picks the monitors up.
+        }
+    }
+
+    /** Bang switched off: stop the service if nothing else needs it. */
+    private fun maybeStopServiceAfterBangOff() {
+        val autoWanted = prefs.getBoolean(KEY_AUTO_RECORD, false)
+        if (!autoWanted && !LiveShare.hasTargets(this)) {
+            TripRecordService.stop(this)
         }
     }
 
@@ -757,7 +1135,12 @@ class MainActivity : Activity() {
 
     private fun disableAutoRecord() {
         prefs.edit().putBoolean(KEY_AUTO_RECORD, false).apply()
-        TripRecordService.stop(this)
+        // The service also hosts live sharing (v4.6) and the
+        // accident bang monitor (v4.9): only stop it when neither
+        // still needs it.
+        if (!LiveShare.hasTargets(this) && !AccidentMonitor.bangEnabled(this)) {
+            TripRecordService.stop(this)
+        }
         RecordWatchdog.cancel(this)
     }
 
@@ -909,6 +1292,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleSharedIntent(intent)
+        handleSosIntent(intent)
     }
 
     /** Parse a VIEW intent for coordinates; short links resolve async. */
@@ -1082,6 +1466,20 @@ class MainActivity : Activity() {
             // Granted or denied, the alert chain is already armed. If the
             // permission was denied, HourlyAlerts.postAlert simply stays
             // silent until the user allows notifications in Settings.
+        } else if (requestCode == REQ_SMS) {
+            pushSosPermission()
+        } else if (requestCode == REQ_VOICE_SOS_MIC) {
+            // Granted from the More toggle: start listening now and
+            // let the page re-render its settings card.
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) mainHandler.post { startVoiceSos() }
+            pushSosPermission()
+        } else if (requestCode == REQ_BANG_MIC) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) mainHandler.post { startTripServiceForBang() }
+            pushSosPermission()
         }
     }
 
@@ -1093,6 +1491,11 @@ class MainActivity : Activity() {
         if (activeActivity?.get() === this) {
             activeActivity = null
         }
+        // v4.9: stop the Voice SOS loop first, so endVoiceSession
+        // cannot resume it into a dying activity.
+        stopVoiceSos()
+        try { voiceSosRecognizer?.destroy() } catch (e: Exception) { }
+        voiceSosRecognizer = null
         endVoiceSession()
         try {
             tts?.stop()
@@ -1116,6 +1519,12 @@ class MainActivity : Activity() {
         private const val REQ_AUTO_RECORD = 1002
         private const val REQ_NOTIFICATIONS = 1003
         private const val REQ_VOICE = 1004
+        // v4.9 Accident Alert (1001 is the geolocation prompt).
+        private const val REQ_SMS = 1005
+        private const val REQ_VOICE_SOS_MIC = 1006
+        private const val REQ_BANG_MIC = 1007
+
+        const val EXTRA_SOS = "noor_sos_trigger"
 
         // v4.5 article fetching: raw-HTML read cap (~400 KB), extracted
         // text cap, and the minimum real text a page must yield before
@@ -1129,6 +1538,12 @@ class MainActivity : Activity() {
         /** Called by TripRecordService when a new trip has been saved. */
         fun pushTripsToActivePage() {
             activeActivity?.get()?.pushTripsToPage()
+        }
+
+        /** Impact/bang fired in the service: wake the page if alive. */
+        fun pushSosTrigger(json: String) {
+            val activity = activeActivity?.get() ?: return
+            if (activity.pageLoaded) activity.pushSosToPage(json)
         }
     }
 }
