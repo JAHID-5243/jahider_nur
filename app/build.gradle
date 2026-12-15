@@ -21,8 +21,8 @@ android {
         applicationId "com.jahid.jahidernur"
         minSdk 24
         targetSdk 34
-        versionCode 24
-        versionName "5.1"
+        versionCode 25
+        versionName "5.2"
     }
 
     buildTypes {
