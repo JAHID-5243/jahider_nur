@@ -176,6 +176,9 @@ class MainActivity : Activity() {
         // v4.9: Voice SOS is not listening in a fresh activity, so a
         // stale "voice owns the mic" flag (process killed while it
         // was on) must not keep the bang monitor paused forever.
+        // v5.2: sound/voice accident reaction OFF by default
+        // (one-time upgrade migration; More toggles can re-enable).
+        AccidentMonitor.forceSoundVoiceOffForV52(this)
         AccidentMonitor.setVoiceActive(this, false)
 
         webView = WebView(this)

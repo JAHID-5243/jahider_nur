@@ -66,6 +66,7 @@ object AccidentMonitor {
     private const val KEY_VOICE_ACTIVE = "voice_sos_active"
     private const val KEY_PENDING = "pending_sos_json"
     private const val KEY_LAST_TRIGGER = "sos_last_trigger_ms"
+    private const val KEY_SOUND_VOICE_OFF_V52 = "sound_voice_default_off_v52"
 
     @Volatile var lastPeakDb: Double = -60.0
         private set
@@ -80,14 +81,39 @@ object AccidentMonitor {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun bangEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_BANG_ON, false)
+    /**
+     * v5.2 (Jahid's request): accident SOUND (bang) and VOICE
+     * reaction were disturbing him, so both are turned OFF once
+     * on upgrade — even if an older version had them ON. Manual
+     * SOS and impact detection are untouched. He can turn either
+     * back on any time from More; an explicit ON after this
+     * migration is respected and never forced off again.
+     */
+    fun forceSoundVoiceOffForV52(context: Context) {
+        val p = prefs(context)
+        if (p.getBoolean(KEY_SOUND_VOICE_OFF_V52, false)) return
+        p.edit()
+            .putBoolean(KEY_SOUND_VOICE_OFF_V52, true)
+            .putBoolean(KEY_BANG_ON, false)
+            .putBoolean(KEY_VOICE_ACTIVE, false)
+            .remove(KEY_PENDING)
+            .apply()
+        stopSoundMonitor()
+    }
+
+    fun bangEnabled(context: Context): Boolean {
+        forceSoundVoiceOffForV52(context)
+        return prefs(context).getBoolean(KEY_BANG_ON, false)
+    }
 
     fun setBangEnabled(context: Context, on: Boolean, sensitivity: String) {
-        prefs(context).edit()
+        val e = prefs(context).edit()
             .putBoolean(KEY_BANG_ON, on)
             .putString(KEY_BANG_SENS, if (sensitivity == "high") "high" else "medium")
-            .apply()
+        // An explicit choice in More wins over the v5.2 default-off.
+        if (on) e.putBoolean(KEY_SOUND_VOICE_OFF_V52, true)
+        e.apply()
+        if (!on) stopSoundMonitor()
     }
 
     fun sensitivity(context: Context): String =
@@ -101,7 +127,9 @@ object AccidentMonitor {
         20.0 * log10(bangThresholdPeak(context))
 
     fun setVoiceActive(context: Context, active: Boolean) {
-        prefs(context).edit().putBoolean(KEY_VOICE_ACTIVE, active).apply()
+        val e = prefs(context).edit().putBoolean(KEY_VOICE_ACTIVE, active)
+        if (active) e.putBoolean(KEY_SOUND_VOICE_OFF_V52, true)
+        e.apply()
     }
 
     fun voiceActive(context: Context): Boolean =
