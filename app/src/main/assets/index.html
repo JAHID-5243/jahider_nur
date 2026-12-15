@@ -7861,7 +7861,7 @@
            Native bridge (NoorNative) is guarded everywhere — in a
            plain browser every feature degrades, never crashes.
            ============================================================ */
-        var APP_VERSION_CODE = 24;
+        var APP_VERSION_CODE = 25;
         var NOOR_VERSION_URL = 'https://jahid-5243.github.io/noor-live/version.json';
         var NOOR_STR = {
           bn: {
@@ -7882,10 +7882,10 @@
             emergPhoneInvalid:'⚠️ Number ঠিক না। দেশের code সহ দাও — যেমন +8801XXXXXXXXX (বাংলাদেশ) বা +9715XXXXXXXX (UAE)',
             familySmsSending:'Family-কে SMS পাঠাচ্ছি…',
             familySmsFail:'❌ Family-কে automatic SMS যায়নি — নিচের button-এ tap করে নিজে পাঠাও।',
-            voiceNote:'Voice SOS: এটা ON থাকলে আর app খোলা থাকলে "Accident, help me, help me" বলে চিৎকার করলেই alert শুরু হবে। "Call 999" বললে dialler খুলবে।',
+            voiceNote:'Voice SOS (আপাতত OFF রাখা আছে): এটা ON থাকলে আর app খোলা থাকলে "Accident, help me, help me" বলে চিৎকার করলেই alert শুরু হবে। "Call 999" বললে dialler খুলবে।',
             voiceOff:'🎤 Voice SOS শোনা: OFF', voiceOn:'🎤 Voice SOS শোনা: ON',
             voiceDenied:'Microphone allow করা নেই — voice SOS শুনতে পারবে না।', voiceUnsupported:'এই ফোনে / browser-এ Voice SOS নেই।',
-            bangNote:'Accident bang শোনা: শুধু খুবই জোরে শব্দ (দরজা জোরে বন্ধের চেয়েও অনেক বেশি) হলেই নিজে alert শুরু হবে — কথা বলতে হবে না। Sound meter দেখে দরজা জোরে বন্ধ করে দেখো: লাল দাগের নিচে থাকতে হবে।',
+            bangNote:'Accident bang শোনা (আপাতত OFF রাখা আছে): শুধু খুবই জোরে শব্দ (দরজা জোরে বন্ধের চেয়েও অনেক বেশি) হলেই নিজে alert শুরু হবে — কথা বলতে হবে না। Sound meter দেখে দরজা জোরে বন্ধ করে দেখো: লাল দাগের নিচে থাকতে হবে।',
             bangOff:'🔊 Accident bang শোনা: OFF', bangOn:'🔊 Accident bang শোনা: ON',
             bangSensMed:'Sensitivity: Medium (শুধু খুব জোরে)', bangSensHigh:'Sensitivity: High',
             bangDenied:'Microphone allow করা নেই — bang শোনা কাজ করবে না।', bangUnsupported:'এই ফোনে / browser-এ bang শোনা নেই।',
@@ -7927,10 +7927,10 @@
             emergPhoneInvalid:'⚠️ Number looks wrong. Use the country code — like +8801XXXXXXXXX (Bangladesh) or +9715XXXXXXXX (UAE)',
             familySmsSending:'Texting your family…',
             familySmsFail:'❌ Automatic SMS to your family failed — tap a button below to send it yourself.',
-            voiceNote:'Voice SOS: while this is on and the app is open, shout "Accident, help me, help me" and the alert starts. Say "Call 999" to open the dialler.',
+            voiceNote:'Voice SOS (OFF for now): while this is on and the app is open, shout "Accident, help me, help me" and the alert starts. Say "Call 999" to open the dialler.',
             voiceOff:'🎤 Voice SOS listening: OFF', voiceOn:'🎤 Voice SOS listening: ON',
             voiceDenied:'Microphone not allowed — voice SOS cannot listen.', voiceUnsupported:'Voice SOS is not available on this phone / browser.',
-            bangNote:'Accident bang listening: only an EXTREME bang (far louder than a door slam) starts the alert by itself — you do not need to speak. Watch the sound meter and slam the door: it must stay below the red line.',
+            bangNote:'Accident bang listening (OFF for now): only an EXTREME bang (far louder than a door slam) starts the alert by itself — you do not need to speak. Watch the sound meter and slam the door: it must stay below the red line.',
             bangOff:'🔊 Accident bang listening: OFF', bangOn:'🔊 Accident bang listening: ON',
             bangSensMed:'Sensitivity: Medium (very loud only)', bangSensHigh:'Sensitivity: High',
             bangDenied:'Microphone not allowed — bang listening cannot work.', bangUnsupported:'Bang listening is not available on this phone / browser.',
@@ -7961,10 +7961,10 @@
             emergSave:'حفظ جهة اتصال الطوارئ', saved:'تم الحفظ ✓',
             smsNote:'اسمح بالرسائل النصية حتى يرسل التطبيق رسالة إلى عائلتك تلقائيًا بعد تنبيه الحادث. بدونها تضغط زرًا واحدًا للإرسال.',
             smsBtn:'السماح برسالة SMS تلقائية للعائلة', smsGranted:'✅ الرسائل مسموحة — سيتم إرسال رسالة إلى عائلتك تلقائيًا.', smsDenied:'الرسائل غير مسموحة — بعد التنبيه تضغط زرًا واحدًا لإرسال SMS/WhatsApp.',
-            voiceNote:'الاستغاثة الصوتية: أثناء تشغيلها والتطبيق مفتوح، اصرخ "Accident, help me, help me" وسيبدأ التنبيه. قل "Call 999" لفتح الاتصال.',
+            voiceNote:'الاستغاثة الصوتية (متوقفة مؤقتًا): أثناء تشغيلها والتطبيق مفتوح، اصرخ "Accident, help me, help me" وسيبدأ التنبيه. قل "Call 999" لفتح الاتصال.',
             voiceOff:'🎤 الاستماع للاستغاثة الصوتية: متوقف', voiceOn:'🎤 الاستماع للاستغاثة الصوتية: يعمل',
             voiceDenied:'الميكروفون غير مسموح — الاستغاثة الصوتية لا تستطيع الاستماع.', voiceUnsupported:'الاستغاثة الصوتية غير متاحة على هذا الهاتف / المتصفح.',
-            bangNote:'الاستماع لصوت الحادث: صوت شديد جدًا فقط (أعلى بكثير من إغلاق الباب) يبدأ التنبيه بنفسه — لا تحتاج إلى الكلام. راقب مقياس الصوت وأغلق الباب بقوة: يجب أن يبقى تحت الخط الأحمر.',
+            bangNote:'الاستماع لصوت الحادث (متوقف مؤقتًا): صوت شديد جدًا فقط (أعلى بكثير من إغلاق الباب) يبدأ التنبيه بنفسه — لا تحتاج إلى الكلام. راقب مقياس الصوت وأغلق الباب بقوة: يجب أن يبقى تحت الخط الأحمر.',
             bangOff:'🔊 الاستماع لصوت الحادث: متوقف', bangOn:'🔊 الاستماع لصوت الحادث: يعمل',
             bangSensMed:'الحساسية: متوسطة (الصوت العالي جدًا فقط)', bangSensHigh:'الحساسية: عالية',
             bangDenied:'الميكروفون غير مسموح — الاستماع لصوت الحادث لا يعمل.', bangUnsupported:'الاستماع لصوت الحادث غير متاح على هذا الهاتف / المتصفح.',
@@ -8567,6 +8567,7 @@
            ساعدوني start the countdown; "call 999" opens the
            dialler only — never auto-dials. */
         function noorSosVoiceHeard(raw){
+          if(!noorVoiceOn) return; /* v5.2: voice reaction OFF unless turned on in More */
           var t = String(raw || '').toLowerCase().replace(/[^a-z0-9؀-ۿ ]+/g, ' ')
             .replace(/\s+/g, ' ').trim();
           if(!t) return;
@@ -8587,6 +8588,7 @@
           var src = 'impact';
           try{ var o = JSON.parse(json || '{}'); if(o && o.source) src = o.source; }catch(e){}
           noorBridge('clearPendingSos');
+          if(src === 'bang' && !noorBangOn) return; /* v5.2: stale bang ignored while OFF */
           noorSosStart(src === 'bang' ? 'bang' : (src || 'impact'));
         };
         window.NoorOnSosPermission = function(){ noorRenderSosSettings(); };
@@ -8889,6 +8891,21 @@
             if(pnEl) pnEl.textContent = prof.name;
           }
           noorRenderTexts();
+          /* v5.2 (Jahid): accident sound/voice reaction OFF for
+             now. One-time migration clears any older ON choice;
+             afterwards the More toggles work normally again.
+             Manual SOS + impact are not touched. */
+          var soundVoiceOffDone = false;
+          try{ soundVoiceOffDone = localStorage.getItem('noor_sound_voice_off_v52') === '1'; }catch(e){}
+          if(!soundVoiceOffDone){
+            try{
+              localStorage.setItem('noor_voice_sos_v1', '0');
+              localStorage.setItem('noor_bang_sos_v1', '0');
+              localStorage.setItem('noor_sound_voice_off_v52', '1');
+            }catch(e){}
+            noorVoiceSet(false, true);
+            noorBangSet(false);
+          }
           var wantVoice = false, wantBang = false;
           try{
             wantVoice = localStorage.getItem('noor_voice_sos_v1') === '1';
@@ -8901,7 +8918,8 @@
             noorBridge('clearPendingSos');
             var src = 'impact', ts = 0;
             try{ var o = JSON.parse(pending); src = o.source || src; ts = o.ts || 0; }catch(e){}
-            if(Date.now() - ts < 300000) noorSosStart(src === 'bang' ? 'bang' : (src || 'impact'));
+            if(Date.now() - ts < 300000 && !(src === 'bang' && !noorBangOn))
+              noorSosStart(src === 'bang' ? 'bang' : (src || 'impact'));
           }
           noorMeterStart();
           noorCheckUpdate(false);
